@@ -7,7 +7,7 @@
   "lecon-part-vrai": "Dans la vraie vie, une part, ça s’appelle une action. Et son prix, c’est un cours de bourse.",
   "lecon-nouvelles-1": "Une bonne nouvelle, et le prix grimpe.",
   "lecon-nouvelles-2": "Une mauvaise nouvelle, et il dégringole. Gardez un œil sur les ardoises.",
-  "lecon-nouvelles-3": "Chaque année, une nouvelle est annoncée d’avance à tout le monde. À vous d’en profiter.",
+  "lecon-nouvelles-3": "Chaque année, une nouvelle est annoncée d’avance. Elle se réalise le même automne, juste après vos achats. Les autres sont des surprises.",
   "lecon-oeufs-1": "Chaque hiver, une part du Moulin ou de la Boulangerie pond un œuf. Ça fait dix Couacs pour vous.",
   "lecon-oeufs-2": "Le Glacier ne pond pas. Il garde son argent pour grandir. Son prix peut grimper très haut, ou tomber très bas.",
   "lecon-oeufs-3": "Une part rapporte donc de deux façons. Par son prix, et par ses œufs.",
@@ -21,7 +21,6 @@
   "lecon-secret-vrai": "Attention ! Dans la vraie vie, c’est interdit. Ça s’appelle un délit d’initié.",
   "lecon-panier-1": "Voici mon préféré : le Grand Panier. Dedans, un petit morceau des trois commerces.",
   "lecon-panier-2": "Si un commerce chute, les deux autres amortissent. C’est moins risqué.",
-  "lecon-panier-3": "Moi, je remplis le mien depuis la première année. Essayez donc de me battre !",
   "lecon-panier-vrai": "Dans la vraie vie, ce panier s’appelle un fonds indiciel.",
   "lecon-renard-1": "Le renard ! Tout le monde a peur. Tous les prix viennent de perdre trente Couacs.",
   "lecon-renard-2": "Vous pouvez rester, et garder vos parts. Ou vous envoler, et tout vendre, en perdant encore trente Couacs par part.",
@@ -60,5 +59,9 @@
   "nouvelle-tout-fondu": "Tout a fondu ! Le Glacier dégringole.",
   "nouvelle-grand-soleil": "Grand soleil ! Les trois commerces montent.",
   "nouvelle-renard": "Le renard ! Tous les prix plongent.",
-  "nouvelle-coin-coin": "Beaucoup de bruit pour rien. Rien ne change."
+  "nouvelle-coin-coin": "Beaucoup de bruit pour rien. Rien ne change.",
+  "lecon-mamie-1": "Je joue depuis la première année, avec le même salaire que vous.",
+  "lecon-mamie-2": "Je n’achète que le Grand Panier, et je ne vends jamais.",
+  "lecon-mamie-3": "À partir de maintenant, vous me verrez dans le classement. Essayez donc de me battre !",
+  "lecon-panier-3": "Moi, je remplis le mien depuis la première année. Essayez donc de me battre !"
 }
