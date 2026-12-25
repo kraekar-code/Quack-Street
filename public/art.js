@@ -22,7 +22,7 @@ const shopArt = (id, winter = false) => (id === 'moulin'
 
 // Toute variation se lit de trois façons : triangle, signe et couleur.
 const delta = (n, cls = '') => (n
-  ? `<span class="var ${n > 0 ? 'up' : 'down'} ${cls}"><i>${n > 0 ? '▲' : '▼'}</i>${signed(n)}</span>`
+  ? `<span class="var ${n > 0 ? 'up' : 'down'} ${cls}"><i>${n > 0 ? '▲' : '▼'}</i>${change(n)}</span>`
   : `<span class="var ${cls}">=</span>`);
 
 const DOTS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };

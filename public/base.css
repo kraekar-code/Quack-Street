@@ -50,3 +50,6 @@ img{display:block;-webkit-user-select:none;user-select:none;-webkit-user-drag:no
 
 /* Quelqu'un qui préfère moins de mouvement garde tout le jeu, sans les animations. */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Le Couac, monnaie de la mare */
+couac-or{display:inline-block;width:.72em;height:.72em;margin-left:.16em;vertical-align:-.04em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='21' r='18' fill='%238f5f2d'/%3E%3Ccircle cx='20' cy='19' r='18' fill='%23e9a62b'/%3E%3Ccircle cx='20' cy='19' r='14.5' fill='%23ffd56a' stroke='%23b9771a' stroke-width='1.5'/%3E%3Cpath d='M10 27c0-5 3-6 4-8-2-6 1-11 7-11 5 0 7 3 7.500 6l5 2.200c.8 2.500-2.500 4-6 3.600-.5 2.500 1 4 .5 7.200z' fill='%23643a12'/%3E%3Ccircle cx='22.500' cy='13.500' r='1.700' fill='%23ffd56a'/%3E%3C/svg%3E") center/contain no-repeat;flex:none}

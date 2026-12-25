@@ -29,7 +29,7 @@ test('une TV et deux téléphones jouent ensemble', async (t) => {
   const tv = await listen('');
   assert.equal(tv.phase, 'spring');
   assert.ok(!JSON.stringify(tv).includes(a.token), 'aucun jeton ne fuit');
-  assert.deepEqual(tv.cards.map((c) => Boolean(c.kind)), [true, false, false], 'seule l’annonce publique est visible');
+  assert.deepEqual(tv.cards.map((c) => Boolean(c.kind)), [true, false], 'seule l’annonce publique est visible');
   assert.equal(tv.lesson, 'bienvenue');
   const phone = await listen(b.token);
   assert.deepEqual(phone.me, [1]);
