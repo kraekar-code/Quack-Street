@@ -67,13 +67,13 @@ function buildDeck() {
 const noShares = () => ({ moulin: 0, boulangerie: 0, glacier: 0, panier: 0 });
 const newPlayer = (name, color) => ({
   name, color, cash: 0, shares: noShares(), order: null, ready: false,
-  vote: null, net: 0, fees: 0, flights: 0, history: [],
+  vote: null, net: 0, fees: 0, flights: 0, history: [], book: null,
 });
 
 function newGame(seed) {
   return {
     v: 2, phase: 'lobby', year: 0, rng: seed | 0, players: [], mamie: null,
-    guide: true, lessons: [], seen: [], foxYears: [],
+    guide: true, reading: false, lessons: [], seen: [], foxYears: [],
     prices: { ...R.startPrices }, priceLog: [], board: [], fox: false, deck: [], cards: [],
     log: [], foxRoll: null, flights: null,
   };
@@ -163,6 +163,7 @@ function startYear(s) {
   for (const p of everyone(s)) {
     p.cash += income;
     p.net = income;
+    p.book = { start: wealth(s, p), fees: p.fees, gifts: 0 };
     p.vote = null;
     p.order = null;
   }
@@ -174,7 +175,7 @@ function startYear(s) {
 function startMarket(s) {
   setPhase(s, 'market');
   if (s.year === R.secretFrom) teach(s, 'secret');
-  if (s.year === R.basketFrom) teach(s, 'panier');
+  if (s.year === R.basketFrom) teach(s, 'panier', 'mamie');
 }
 
 // Calcule un ordre sans l'appliquer. orders : { moulin: +2, glacier: -1, ... }
@@ -230,19 +231,25 @@ function closeMarket(s) {
   m.shares.panier += n;
   if (s.year >= R.basketFrom) s.log.push({ who: 'mamie', buys: { panier: n }, sells: {} });
   setPhase(s, 'reveal');
+  s.reading = true;
   // Le renard est toujours révélé en dernier.
   s.cards.sort((a, b) => (a.kind === 'renard') - (b.kind === 'renard'));
 }
 
 const nextCard = (s) => s.cards.findIndex((c) => !c.shown);
 
+// Une nouvelle reste affichée tant que tout le monde n'a pas fini de la lire.
 function reveal(s, pid) {
   need(s.phase === 'reveal' && !s.lessons.length, 'Rien à révéler.');
+  need(!s.reading, 'Attends un instant.');
   const i = nextCard(s);
   need(i >= 0, 'Tout est déjà révélé.');
   const c = s.cards[i];
   need(pid === null || c.owner === null || c.owner === pid, 'Ce n’est pas ta carte.');
   c.shown = true;
+  c.from = allPrices(s);
+  s.reading = true;
+  s.players.forEach((p) => { p.ready = false; });
   if (SHOPS.includes(c.kind)) move(s, c.kind, c.value);
   else if (c.kind === 'soleil') moveAll(s, c.value);
   else if (c.kind === 'renard') {
@@ -251,7 +258,9 @@ function reveal(s, pid) {
     setPhase(s, 'foxvote');
     teach(s, 'renard');
   }
+  c.to = allPrices(s);
   note(s);
+  c.at = s.priceLog.length;
   rank(s);
 }
 
@@ -294,6 +303,14 @@ function startWinter(s) {
   rank(s);
 }
 
+// Le compte de l'année : d'où vient chaque Couac entre le salaire et l'hiver.
+function account(s, p) {
+  const { start, gifts } = p.book;
+  const end = wealth(s, p);
+  const fees = p.book.fees - p.fees;
+  return { start, prices: end - start - p.net - fees - gifts, eggs: p.net, fees, gifts, end };
+}
+
 function endYear(s) {
   everyone(s).forEach((p) => p.history.push(wealth(s, p)));
   if (s.year >= R.years) setPhase(s, 'end');
@@ -309,12 +326,14 @@ function give(s, pid, to, amount) {
   need(s.players[pid].cash >= amount, 'Pas assez d’argent.');
   s.players[pid].cash -= amount;
   s.players[to].cash += amount;
+  s.players[pid].book.gifts -= amount;
+  s.players[to].book.gifts += amount;
 }
 
 // « Prêt » : la partie avance quand tout le monde a suivi.
 function canReady(s) {
-  if (s.lessons.length || s.phase === 'spring' || s.phase === 'winter') return true;
-  if (s.phase === 'reveal') return nextCard(s) < 0;
+  if (s.lessons.length || ['spring', 'bilan', 'winter'].includes(s.phase)) return true;
+  if (s.phase === 'reveal') return s.reading;
   if (s.phase === 'foxroll') return s.foxRoll !== null;
   return false;
 }
@@ -328,7 +347,14 @@ function advance(s) {
     s.lessons.shift();
     s.players.forEach((p) => { p.ready = false; });
   } else if (s.phase === 'spring') startMarket(s);
-  else if (s.phase === 'reveal' || s.phase === 'foxroll') startWinter(s);
+  else if (s.phase === 'reveal') {
+    s.reading = false;
+    s.players.forEach((p) => { p.ready = false; });
+    const i = nextCard(s);
+    if (i < 0) setPhase(s, 'bilan');
+    else if (s.cards[i].owner === null) reveal(s, null);
+  } else if (s.phase === 'foxroll') setPhase(s, 'bilan');
+  else if (s.phase === 'bilan') startWinter(s);
   else if (s.phase === 'winter') endYear(s);
 }
 
@@ -354,6 +380,9 @@ function ranking(s) {
 }
 
 // Ce qu'un écran a le droit de voir. pids : joueurs tenus par l'appareil ([] pour la TV).
+// Mamie joue depuis le début, mais n'entre au classement qu'après s'être présentée.
+const metMamie = (s) => s.phase === 'end' || (s.seen.includes('mamie') && !s.lessons.includes('mamie'));
+
 function view(s, pids) {
   const mine = new Set(pids);
   const over = s.phase === 'end';
@@ -368,10 +397,11 @@ function view(s, pids) {
     };
     if (own || over) v.cash = p.cash;
     if (own) v.order = p.order;
+    if (s.phase === 'winter') v.account = account(s, p);
     if (over) Object.assign(v, { history: p.history, fees: p.fees, flights: p.flights });
     return v;
   };
-  const next = s.phase === 'reveal' ? nextCard(s) : -1;
+  const next = s.phase === 'reveal' && !s.reading ? nextCard(s) : -1;
   return {
     phase: s.phase, year: s.year, years: R.years, prices: allPrices(s), onSale: onSale(s), priceLog: s.priceLog,
     guide: s.guide, lesson: s.lessons[0] || null, opening: OPENING.indexOf(s.lessons[0]) + 1, openings: OPENING.length, seen: s.seen,
@@ -379,12 +409,11 @@ function view(s, pids) {
     canReady: canReady(s),
     nextCard: next < 0 ? null : { owner: s.cards[next].owner },
     players: s.players.map(pub),
-    // Mamie joue depuis le début, mais ne se montre qu'avec le Grand Panier.
-    mamie: s.mamie && (over || s.year >= R.basketFrom) ? pub(s.mamie, 'mamie') : null,
+    mamie: s.mamie && metMamie(s) ? pub(s.mamie, 'mamie') : null,
     cards: s.cards.map((c) => (c.shown || c.open || (c.owner !== null && mine.has(c.owner))
       ? { ...c } : { owner: c.owner, shown: false })),
     board: s.year ? everyone(s).map((p, i) => ({ who: i < s.players.length ? i : 'mamie', color: p.color, total: s.board[i], trend: s.board[i] - p.history[p.history.length - 1] }))
-      .filter((x) => x.who !== 'mamie' || over || s.year >= R.basketFrom).sort((x, y) => y.total - x.total) : [],
+      .filter((x) => x.who !== 'mamie' || metMamie(s)).sort((x, y) => y.total - x.total) : [],
     ranking: over ? ranking(s) : null,
     rules: { start: R.start, salary: R.salary, egg: R.egg, sellFee: R.sellFee, eggs: R.eggs, foxDrop: R.foxDrop, foxDie: R.foxDie, rebound: R.rebound, foxBite: R.foxBite },
   };

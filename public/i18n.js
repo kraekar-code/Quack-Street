@@ -11,6 +11,12 @@ document.documentElement.lang = LANG;
 const NB = '\u00a0';
 const money = (n) => String(Math.abs(n)).replace(/\B(?=(\d{3})+$)/g, NB);
 const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + money(n);
+// La monnaie de la mare : la pièce à côté d'un chiffre, le mot dans une phrase.
+const UNIT = LANG === 'en' ? 'Quacks' : 'Couacs';
+const COIN = `<couac-or role="img" aria-label="${UNIT}"></couac-or>`;
+const amount = (n) => money(n) + COIN;
+const change = (n) => signed(n) + COIN;
+const couacs = (n) => `${money(n)}${NB}${UNIT}`;
 const s = (n) => (n > 1 ? 's' : '');
 
 const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>';
@@ -27,19 +33,19 @@ const FR = {
   },
   season: { printemps: 'Printemps', ete: 'Été', automne: 'Automne', hiver: 'Hiver' },
   year: (y, n) => `Année ${y} sur ${n}`,
-  menu: 'Menu', free: 'libre', noShare: 'aucune part', force: 'Passer', space: 'espace',
+  menu: 'Menu', free: 'libre', noShare: 'aucune part', shares: (n) => `${n} part${s(n)}`, bought: (n, all) => (n === all ? `achetée${s(n)} cette année` : `dont ${n} cette année`), sold: (n) => `${n} vendue${s(n)} cette année`, perYear: 'par an', sharePrice: 'prix d’une part', force: 'Passer', space: 'espace',
   up: 'hausse', down: 'baisse',
   // Accueil
   scan: 'Scannez pour jouer', wifi: 'Avec chaque téléphone, sur le même Wi-Fi', start: 'Commencer la partie', players: 'De 2 à 4 joueurs',
   // Écran TV
-  steps: ['Paie', 'Achats', 'Nouvelles', 'Œufs'], oneShare: '1 part', announced: 'Annoncée pour cet automne', newsCount: (i, n) => `Nouvelle ${i} sur ${n}`,
-  showT: (n) => `${n}, montre ta nouvelle !`, mysteryT: 'Une nouvelle mystère', nextNewsT: 'Nouvelle suivante', showP: 'Touchez « Révéler » sur votre écran.', newsOf: (n) => `La nouvelle de ${n}`, noEffect: 'Aucun effet',
+  steps: ['Salaire', 'Achats', 'Nouvelles', 'Œufs'], announced: 'Pour cet automne, juste après vos achats', now: 'Ça arrive maintenant !', asSaid: 'Comme annoncé', surprise: 'Surprise !', newsWhen: 'Cet automne, après les achats', newsCount: (i, n) => `Nouvelle ${i} sur ${n}`,
+  showT: (n) => `${n}, montre ta nouvelle !`, mysteryT: 'Une nouvelle mystère', nextNewsT: 'Nouvelle suivante', showP: 'Touchez « Révéler » sur votre écran.', readT: 'Prenez le temps de lire', readP: 'Touchez « C’est lu » sur votre écran.', readBtn: 'C’est lu', recapT: 'Les nouvelles de l’année', closeT: (y) => `Fin de l’année ${y}`, newYear: (y) => `Année ${y}`, salary: 'Salaire', stake: 'Départ', accStart: 'Au début de l’année', accPrices: 'Mes parts ont changé de prix', accPricesAll: 'Prix des parts', accEggs: 'Œufs pondus', accFees: 'Frais de vente', accGifts: 'Échanges entre joueurs', accEnd: 'Fortune à la fin de l’année', toYear: (y) => `Passer à l’année ${y}`, toEnd: 'Voir le résultat final', before: 'Nouvelle précédente', after: 'Suivante', foxOut: 'Il est reparti', foxBites: 'Il a mordu encore', newsOf: (n) => `La nouvelle de ${n}`, noEffect: 'Aucun effet',
   opening: (i, n) => `Didacticiel, ${i} sur ${n}`, skipAll: 'Passer le didacticiel', understoodT: 'Tout le monde a compris ?', understoodP: 'Touchez « J’ai compris » sur votre écran.', stays: 'Je reste', flees: 'Je m’envole !',
-  mamieBuys: (n) => `Moi, je prends ${n} Grand${s(n)} Panier${s(n)}.`, mamieEggs: (n) => `Moi, j’en ai ramassé ${n}.`,
+  mamieBuys: (n) => `Moi, je prends ${n} Grand${s(n)} Panier${s(n)}.`, mamieEggs: (n) => `Moi, je gagne ${couacs(n)}.`,
   guideOn: (on) => `Explications : ${on ? 'oui' : 'non'}`,
   // Légendes des schémas
-  k300: (n) => `${n} pour chacun`, kInvest: 'on investit', kRichest: 'le plus riche gagne', kBuy: 'vous achetez 1 part', kWorthMore: 'elle vaut plus', kWorthLess: 'elle vaut moins', kOr: 'ou',
-  kGood: 'bonne nouvelle', kBad: 'mauvaise nouvelle', kEgg: 'chaque hiver', kNoEgg: 'pas d’œuf', kAlone: 'toi seul la connais', kBluff: 'garde-la, ou bluffe', kChoose: 'achète ou vends', kAll: 'tous les prix', kStay: 'rester', kFlee: 'tout vendre', kDie: 'de 1 à 4, il part',
+  k300: (n) => `${couacs(n)} chacun`, kInvest: 'on investit', kRichest: 'le plus riche gagne', kBuy: 'vous achetez 1 part', kWorthMore: 'elle vaut plus', kWorthLess: 'elle vaut moins', kOr: 'ou',
+  kSame: 'même salaire que vous', kNever: 'elle ne vend jamais', kBeat: 'essayez de la battre', kGood: 'bonne nouvelle', kBad: 'mauvaise nouvelle', kEgg: 'chaque hiver', kGrows: 'garde tout pour grandir', kAlone: 'toi seul la connais', kBluff: 'garde-la, ou bluffe', kChoose: 'achète ou vends', kAll: 'tous les prix', kStay: 'rester', kFlee: 'tout vendre', kDie: 'de 1 à 4, il part',
   // Fin de partie
   grand: 'Grand Couac !', and: ' et ', wins: (n, many) => (many ? `${n} gagnent ensemble` : `${n} gagne la partie`), beatsMamie: (n, d, many) => `${n} ${many ? 'battent' : 'bat'} Mamie Colvert de ${d}.`,
   mamieWins: (n, d) => (d ? `Mais Mamie Colvert reste la plus riche de la mare, avec ${d} de plus.` : 'Mais Mamie Colvert a fini avec exactement la même fortune.'),
@@ -57,22 +63,22 @@ const FR = {
   waitDuck: 'On attend un autre canard', ducks: (n) => `${n} canards dans la mare`, lobbyP: 'Regardez la TV : Mamie Colvert vous explique tout au fur et à mesure.', add: 'Ajouter un joueur sur cet appareil', diving: 'Prêt à plonger',
   cash: 'Mon argent', inShares: 'Mes parts', total: 'Au total', cashS: 'à dépenser', sharesS: 'valeur du jour', myShares: 'Mes parts', noShareYet: 'Tu n’as pas de part en ce moment.', each: 'l’une',
   understood: 'J’ai compris', waiting: 'On attend les autres...', lookTv: 'Regarde la TV', next: 'Continuer', help: 'C’est quoi, déjà ?',
-  payday: 'Tu reçois', payP: 'Ton argent sert à acheter des parts.',
-  secret: 'Ta nouvelle secrète', known: 'Tout le monde le sait', secretP: 'Elle arrivera à l’automne. Garde-la pour toi, ou bluffe si tu veux.', hold: 'Garde le doigt appuyé pour voir ta nouvelle', holdS: 'Elle se cache dès que tu relâches.', secretAria: 'Ma nouvelle secrète : maintenir pour voir',
-  invest: 'Que veux-tu acheter ?', investSell: 'À toi de choisir', price: 'Prix', eggEach: 'chaque hiver', noEgg: 'pas d’œuf', own: (n) => (n ? `tu en as ${n}` : 'tu n’en as pas'), less: 'Moins', more: 'Plus', sellFor: (n) => `vendre : ${n}`,
-  spend: 'Tu dépenses', receive: 'Tu reçois', left: 'Il te restera', feeNote: (n) => `Vendre coûte ${n} par part.`, okTrade: 'C’est mon choix', okNothing: 'Je garde tout comme ça', noted: 'C’est noté !', notedP: 'Quand tout le monde a choisi, on découvre les achats.', change: 'Changer d’avis',
+  payP: 'Des Couacs, la monnaie de la mare. Ils servent à acheter des parts.',
+  secret: 'Ta nouvelle secrète', known: 'Tout le monde le sait', secretP: 'Elle arrivera à l’automne. Garde-la pour toi, ou bluffe si tu veux.', hold: 'Garde le doigt appuyé pour voir ta nouvelle', holdS: 'Elle se réalisera cet automne, juste après les achats.', secretAria: 'Ma nouvelle secrète : maintenir pour voir',
+  invest: 'Que veux-tu acheter ?', investSell: 'À toi de choisir', price: 'Prix', eggEach: 'chaque hiver', noEgg: 'pas d’œuf', own: (n) => (n ? `Tu as ${n} part${s(n)}` : 'Tu n’en as pas encore'), buy: 'Acheter', sell: 'Vendre', buying: (n) => `Tu achètes ${n} part${s(n)}`, selling: (n) => `Tu vends ${n} part${s(n)}`, undoOne: 'Annuler', tooMuch: 'Il te manque de l’argent', less: 'Moins', more: 'Plus',
+  spend: 'Tu dépenses', receive: 'Tu reçois', left: 'Il te restera', feeNote: (n) => `Vendre coûte ${couacs(n)} par part.`, okTrade: 'C’est mon choix', okNothing: 'Je garde tout comme ça', noted: 'C’est noté !', notedP: 'Quand tout le monde a choisi, on découvre les achats.', change: 'Changer d’avis',
   buyL: (n, a) => `Acheter ${n} ${a}`, sellL: (n, a) => `Vendre ${n} ${a}`, nothing: 'Aucun achat, aucune vente',
-  giveBox: 'Donner de l’argent à un joueur', giveBtn: (n, w) => (w ? `Donner ${n} à ${w}` : 'Choisis un joueur'), given: (n, w) => `${n} donnés à ${w}`, 
+  giveBox: 'Donner de l’argent à un joueur', giveBtn: (n, w) => (w ? `Donner ${couacs(n)} à ${w}` : 'Choisis un joueur'), given: (n, w) => `${couacs(n)} donnés à ${w}`, 
   revealMe: 'À toi de révéler !', reveal: 'Révéler', nextNews: 'Nouvelle suivante', willShow: (n) => `${n} va montrer sa nouvelle.`,
   foxT: 'Le renard est là !', foxP: 'Personne ne verra ton choix avant la fin du vote.', stay: 'Je reste', stayS: 'Je garde mes parts et j’attends.', flee: 'Je m’envole', fleeS: (v) => `Je vends tout maintenant pour ${v}.`, pick: 'Choisis d’abord', vote: 'Valider mon vote',
   votedT: 'A voté !', votedP: 'Garde ton choix pour toi...', foxRollT: 'Va-t-il partir ?', foxRollP: 'De 1 à 4, il s’en va et les prix remontent.', roll: 'Lancer le dé', left1: 'Il est parti !', stay1: 'Il mord encore...',
-  eggsT: 'Tes œufs', eggsP: (n) => (n ? `${n} œuf${s(n)} de 10` : 'Aucune de tes parts n’a pondu cet hiver.'), collect: 'Ramasser mes œufs', okNoEgg: 'Continuer',
-  endWin: 'Grand Couac, c’est toi !', endFirst: 'Premier des joueurs !', endTie: 'Premiers ex æquo !', endRank: (r, n) => `Tu finis ${r}${r === 1 ? 'er' : 'e'} sur ${n}`, withMamie: 'Mamie Colvert comprise', myWealth: 'Ta fortune', vsMamie: (d) => (d > 0 ? `${money(d)} de plus que Mamie Colvert` : d < 0 ? `${money(d)} de moins que Mamie Colvert` : 'autant que Mamie Colvert'), endFees: 'Perdu en frais de vente', endAsk: 'Quel a été ton meilleur choix ? Et lequel était juste de la chance ?',
+  eggsP: (n) => (n ? `${n} œuf${s(n)} de ${couacs(10)}` : 'Aucune de tes parts n’a pondu cet hiver.'),
+  endWin: 'Grand Couac, c’est toi !', endFirst: 'Premier des joueurs !', endTie: 'Premiers ex æquo !', endRank: (r, n) => `Tu finis ${r}${r === 1 ? 'er' : 'e'} sur ${n}`, withMamie: 'Mamie Colvert comprise', myWealth: 'Ta fortune', vsMamie: (d) => (d > 0 ? `${couacs(d)} de plus que Mamie Colvert` : d < 0 ? `${couacs(d)} de moins que Mamie Colvert` : 'autant que Mamie Colvert'), endFees: 'Perdu en frais de vente', endAsk: 'Quel a été ton meilleur choix ? Et lequel était juste de la chance ?',
   die: (n) => `Dé : ${n}`,
   // Petit lexique des téléphones : seulement ce qui a déjà été expliqué
   glossary: {
     part: ['Une part', 'Un petit morceau d’un commerce. Si son prix monte, elle vaut plus.'],
-    oeufs: ['Un œuf', 'Ce que chaque part te donne chaque hiver : 10. Tu gardes ta part.'],
+    oeufs: ['Un œuf', 'Ce qu’une part te donne chaque hiver : 10 Couacs. Le Glacier n’en pond pas, il garde tout pour grandir.'],
     secret: ['Une nouvelle secrète', 'Ce qui va arriver à un commerce à l’automne. Toi seul le sais.'],
     panier: ['Le Grand Panier', 'Un petit morceau des trois commerces. Son prix est leur moyenne.'],
     renard: ['Le renard', 'Il fait peur et tous les prix baissent. Souvent, ils remontent ensuite.'],
@@ -103,16 +109,16 @@ const EN = {
   },
   season: { printemps: 'Spring', ete: 'Summer', automne: 'Autumn', hiver: 'Winter' },
   year: (y, n) => `Year ${y} of ${n}`,
-  menu: 'Menu', free: 'free', noShare: 'no shares', force: 'Skip', space: 'space',
+  menu: 'Menu', free: 'free', noShare: 'no shares', shares: (n) => `${n} share${n === 1 ? '' : 's'}`, bought: (n, all) => (n === all ? 'bought this year' : `${n} of them this year`), sold: (n) => `${n} sold this year`, perYear: 'a year', sharePrice: 'price of one share', force: 'Skip', space: 'space',
   up: 'up', down: 'down',
   scan: 'Scan to play', wifi: 'With each phone, on the same Wi-Fi', start: 'Start the game', players: '2 to 4 players',
-  steps: ['Payday', 'Shopping', 'News', 'Eggs'], oneShare: '1 share', announced: 'Announced for this autumn', newsCount: (i, n) => `News ${i} of ${n}`,
-  showT: (n) => `${n}, show your news!`, mysteryT: 'Mystery news', nextNewsT: 'Next piece of news', showP: 'Tap “Reveal” on your screen.', newsOf: (n) => `${n}’s news`, noEffect: 'No effect',
+  steps: ['Salary', 'Shopping', 'News', 'Eggs'], announced: 'For this autumn, right after you buy', now: 'Happening now!', asSaid: 'As announced', surprise: 'Surprise!', newsWhen: 'This autumn, after shopping', newsCount: (i, n) => `News ${i} of ${n}`,
+  showT: (n) => `${n}, show your news!`, mysteryT: 'Mystery news', nextNewsT: 'Next piece of news', showP: 'Tap “Reveal” on your screen.', readT: 'Take your time to read', readP: 'Tap “I’ve read it” on your screen.', readBtn: 'I’ve read it', recapT: 'This year’s news', closeT: (y) => `End of year ${y}`, newYear: (y) => `Year ${y}`, salary: 'Salary', stake: 'To start', accStart: 'At the start of the year', accPrices: 'My shares changed price', accPricesAll: 'Share prices', accEggs: 'Eggs laid', accFees: 'Selling fees', accGifts: 'Deals between players', accEnd: 'Fortune at the end of the year', toYear: (y) => `Go to year ${y}`, toEnd: 'See the final result', before: 'Previous news', after: 'Next', foxOut: 'It went away', foxBites: 'It bit again', newsOf: (n) => `${n}’s news`, noEffect: 'No effect',
   opening: (i, n) => `Tutorial, ${i} of ${n}`, skipAll: 'Skip the tutorial', understoodT: 'Everybody got it?', understoodP: 'Tap “Got it” on your screen.', stays: 'I’m staying', flees: 'I’m off!',
-  mamieBuys: (n) => `I will take ${n} Big Basket${s(n)}.`, mamieEggs: (n) => `I collected ${n} myself.`,
+  mamieBuys: (n) => `I will take ${n} Big Basket${s(n)}.`, mamieEggs: (n) => `I earn ${couacs(n)}.`,
   guideOn: (on) => `Explanations: ${on ? 'on' : 'off'}`,
-  k300: (n) => `${n} each`, kInvest: 'you invest', kRichest: 'the richest wins', kBuy: 'you buy 1 share', kWorthMore: 'worth more', kWorthLess: 'worth less', kOr: 'or',
-  kGood: 'good news', kBad: 'bad news', kEgg: 'every winter', kNoEgg: 'no egg', kAlone: 'only you know it', kBluff: 'keep it, or bluff', kChoose: 'buy or sell', kAll: 'every price', kStay: 'stay', kFlee: 'sell everything', kDie: '1 to 4, it leaves',
+  k300: (n) => `${couacs(n)} each`, kInvest: 'you invest', kRichest: 'the richest wins', kBuy: 'you buy 1 share', kWorthMore: 'worth more', kWorthLess: 'worth less', kOr: 'or',
+  kSame: 'same salary as you', kNever: 'she never sells', kBeat: 'try to beat her', kGood: 'good news', kBad: 'bad news', kEgg: 'every winter', kGrows: 'keeps it all to grow', kAlone: 'only you know it', kBluff: 'keep it, or bluff', kChoose: 'buy or sell', kAll: 'every price', kStay: 'stay', kFlee: 'sell everything', kDie: '1 to 4, it leaves',
   grand: 'The Grand Quack!', and: ' and ', wins: (n, many) => (many ? `${n} win together` : `${n} wins the game`), beatsMamie: (n, d, many) => `${n} ${many ? 'beat' : 'beats'} Granny Mallard by ${d}.`,
   mamieWins: (n, d) => (d ? `But Granny Mallard is still the richest on the pond, by ${d}.` : 'But Granny Mallard ends with exactly the same fortune.'),
   mamieHow: 'the Big Basket, and patience', splitInfo: (c, p) => `${c} in cash + ${p} in shares`,
@@ -127,21 +133,21 @@ const EN = {
   waitDuck: 'Waiting for another duck', ducks: (n) => `${n} ducks on the pond`, lobbyP: 'Watch the TV: Granny Mallard explains everything as you go.', add: 'Add a player on this device', diving: 'Ready to dive in',
   cash: 'My money', inShares: 'My shares', total: 'Total', cashS: 'to spend', sharesS: 'today’s value', myShares: 'My shares', noShareYet: 'You have no shares right now.', each: 'each',
   understood: 'Got it', waiting: 'Waiting for the others...', lookTv: 'Look at the TV', next: 'Continue', help: 'What was that again?',
-  payday: 'You get', payP: 'Use your money to buy shares.',
-  secret: 'Your secret news', known: 'Everybody knows', secretP: 'It will land in autumn. Keep it to yourself, or bluff if you like.', hold: 'Keep your finger down to see your news', holdS: 'It hides as soon as you let go.', secretAria: 'My secret news: hold to see',
-  invest: 'What would you like to buy?', investSell: 'Your move', price: 'Price', eggEach: 'every winter', noEgg: 'no egg', own: (n) => (n ? `you own ${n}` : 'you own none'), less: 'Less', more: 'More', sellFor: (n) => `sell: ${n}`,
-  spend: 'You spend', receive: 'You get', left: 'You will have left', feeNote: (n) => `Selling costs ${n} per share.`, okTrade: 'That is my choice', okNothing: 'I keep everything as it is', noted: 'Got it!', notedP: 'Once everyone has chosen, we will see who bought what.', change: 'Change my mind',
+  payP: 'Quacks, the money of the pond. Use them to buy shares.',
+  secret: 'Your secret news', known: 'Everybody knows', secretP: 'It will land in autumn. Keep it to yourself, or bluff if you like.', hold: 'Keep your finger down to see your news', holdS: 'It will come true this autumn, right after shopping.', secretAria: 'My secret news: hold to see',
+  invest: 'What would you like to buy?', investSell: 'Your move', price: 'Price', eggEach: 'every winter', noEgg: 'no egg', own: (n) => (n ? `You own ${n} share${n === 1 ? '' : 's'}` : 'You own none yet'), buy: 'Buy', sell: 'Sell', buying: (n) => `Buying ${n} share${n === 1 ? '' : 's'}`, selling: (n) => `Selling ${n} share${n === 1 ? '' : 's'}`, undoOne: 'Cancel', tooMuch: 'You are short of money', less: 'Less', more: 'More',
+  spend: 'You spend', receive: 'You get', left: 'You will have left', feeNote: (n) => `Selling costs ${couacs(n)} per share.`, okTrade: 'That is my choice', okNothing: 'I keep everything as it is', noted: 'Got it!', notedP: 'Once everyone has chosen, we will see who bought what.', change: 'Change my mind',
   buyL: (n, a) => `Buy ${n} ${a}`, sellL: (n, a) => `Sell ${n} ${a}`, nothing: 'No buying, no selling',
-  giveBox: 'Give money to a player', giveBtn: (n, w) => (w ? `Give ${n} to ${w}` : 'Choose a player'), given: (n, w) => `${n} given to ${w}`,
+  giveBox: 'Give money to a player', giveBtn: (n, w) => (w ? `Give ${couacs(n)} to ${w}` : 'Choose a player'), given: (n, w) => `${couacs(n)} given to ${w}`,
   revealMe: 'Your turn to reveal!', reveal: 'Reveal', nextNews: 'Next piece of news', willShow: (n) => `${n} is about to show their news.`,
   foxT: 'The fox is here!', foxP: 'Nobody will see your choice until the vote is over.', stay: 'I stay', stayS: 'I keep my shares and wait.', flee: 'I fly away', fleeS: (v) => `I sell everything now for ${v}.`, pick: 'Choose first', vote: 'Confirm my vote',
   votedT: 'Vote cast!', votedP: 'Keep your choice to yourself...', foxRollT: 'Will it leave?', foxRollP: 'From 1 to 4, it goes and prices climb back.', roll: 'Roll the die', left1: 'It has gone!', stay1: 'It bites again...',
-  eggsT: 'Your eggs', eggsP: (n) => (n ? `${n} egg${s(n)} worth 10` : 'None of your shares laid an egg this winter.'), collect: 'Collect my eggs', okNoEgg: 'Continue',
-  endWin: 'The Grand Quack is yours!', endFirst: 'First among the players!', endTie: 'Tied for first!', endRank: (r, n) => `You finish ${r} out of ${n}`, withMamie: 'Granny Mallard included', myWealth: 'Your fortune', vsMamie: (d) => (d > 0 ? `${money(d)} more than Granny Mallard` : d < 0 ? `${money(d)} less than Granny Mallard` : 'the same as Granny Mallard'), endFees: 'Lost in selling fees', endAsk: 'What was your best move? And which one was just luck?',
+  eggsP: (n) => (n ? `${n} egg${s(n)} worth ${couacs(10)}` : 'None of your shares laid an egg this winter.'),
+  endWin: 'The Grand Quack is yours!', endFirst: 'First among the players!', endTie: 'Tied for first!', endRank: (r, n) => `You finish ${r} out of ${n}`, withMamie: 'Granny Mallard included', myWealth: 'Your fortune', vsMamie: (d) => (d > 0 ? `${couacs(d)} more than Granny Mallard` : d < 0 ? `${couacs(d)} less than Granny Mallard` : 'the same as Granny Mallard'), endFees: 'Lost in selling fees', endAsk: 'What was your best move? And which one was just luck?',
   die: (n) => `Die: ${n}`,
   glossary: {
     part: ['A share', 'A small piece of a shop. If its price goes up, it is worth more.'],
-    oeufs: ['An egg', 'What each share gives you every winter: 10. You keep your share.'],
+    oeufs: ['An egg', 'What a share gives you every winter: 10 Quacks. The Ice cream stand lays none, it keeps everything to grow.'],
     secret: ['Secret news', 'What will happen to a shop in autumn. Only you know.'],
     panier: ['The Big Basket', 'A small piece of all three shops. Its price is their average.'],
     renard: ['The fox', 'It scares everyone and all prices fall. Often, they climb back afterwards.'],

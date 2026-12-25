@@ -102,7 +102,7 @@ test('le didacticiel précède la première année, puis chaque nouveauté est e
     if (told.length < 5) assert.equal(s.phase, 'spring');
     G.force(s);
   }
-  assert.deepEqual(told, ['bienvenue', 'part', 'nouvelles', 'oeufs', 'annee', 'secret', 'panier', 'renard']);
+  assert.deepEqual(told, ['bienvenue', 'part', 'nouvelles', 'oeufs', 'annee', 'secret', 'panier', 'mamie', 'renard']);
 });
 
 test('passer le didacticiel garde les explications suivantes', () => {
@@ -119,7 +119,7 @@ test('renard : −30, vote simultané, fuite avec frais, puis le dé', () => {
   toMarket(s);
   s.cards = [{ kind: 'renard', value: -30, owner: null, shown: false }];
   allTrade(s, () => ({ moulin: 1 }));
-  G.reveal(s, 0);
+  everyoneReady(s);
   assert.equal(s.phase, 'foxvote');
   assert.equal(s.prices.moulin, 70);
   G.vote(s, 0, true);
@@ -129,8 +129,30 @@ test('renard : −30, vote simultané, fuite avec frais, puis le dé', () => {
   G.rollFox(s);
   assert.equal(s.prices.moulin, s.foxRoll <= 4 ? 110 : 30);
   everyoneReady(s);
+  assert.equal(s.phase, 'bilan');
+  everyoneReady(s);
   assert.equal(s.phase, 'winter');
   assert.equal(s.players[1].net, 10, 'la part gardée a pondu');
+});
+
+test('une nouvelle attend que tout le monde ait lu, puis le bilan garde les prix avant et après', () => {
+  const s = game(2);
+  toYear(s, R.secretFrom);
+  toMarket(s);
+  allTrade(s);
+  assert.throws(() => G.reveal(s, s.cards[0].owner), /instant/);
+  let shown = 0;
+  while (s.phase === 'reveal') {
+    if (!s.reading) G.reveal(s, s.cards.find((c) => !c.shown).owner);
+    const before = s.cards.filter((c) => c.shown).length;
+    assert.ok(before - shown <= 1);
+    shown = before;
+    G.ready(s, 0);
+    assert.equal(s.cards.filter((c) => c.shown).length, shown, 'un seul joueur ne fait pas avancer');
+    G.ready(s, 1);
+  }
+  assert.equal(s.phase, 'bilan');
+  s.cards.forEach((c, i) => { if (i) assert.deepEqual(c.from, s.cards[i - 1].to); });
 });
 
 test('la vue ne révèle ni les nouvelles, ni l’argent, ni les choix des autres', () => {

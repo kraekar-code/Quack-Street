@@ -19,17 +19,17 @@ Une partie en cours est gardée même si l'ordinateur ou un téléphone redémar
 
 ## Les règles en bref
 
-Une partie dure 10 années de quatre étapes. Chacun démarre avec 300.
+Une partie dure 10 années de quatre étapes. Chacun démarre avec 300 Couacs, la monnaie de la mare.
 
-1. **Paie.** 100 par an à partir de la deuxième année.
-2. **Achats.** Tout le monde choisit en même temps sur son écran. Acheter est gratuit, vendre coûte 30 par part. On peut changer d'avis tant que les autres n'ont pas fini.
-3. **Nouvelles.** Elles sont montrées une par une, et les prix bougent.
-4. **Œufs.** Chaque part rapporte 10, sauf celles du Glacier, dont le prix bouge beaucoup plus.
+1. **Printemps, le salaire.** 100 par an à partir de la deuxième année.
+2. **Été, les achats.** Tout le monde choisit en même temps sur son écran. Acheter est gratuit, vendre coûte 30 par part. On peut changer d'avis tant que les autres n'ont pas fini.
+3. **Automne, les nouvelles.** L'une était annoncée avant les achats, les autres sont des surprises. Elles se réalisent tout de suite, une par une : on passe à la suivante quand tout le monde a lu, et les flèches de la TV (ou du clavier) permettent de revenir en arrière. Un bilan montre les prix avant et après.
+4. **Hiver, les œufs.** Chaque part rapporte 10, sauf celles du Glacier, dont le prix bouge beaucoup plus. Puis le compte de l'année montre d'où vient la fortune de chacun.
 
 Un didacticiel présente ces bases avant la première année. Ensuite, une seule idée nouvelle à la fois, expliquée quand elle arrive :
 
 - **Année 3, la nouvelle secrète.** Jusque-là, une nouvelle est annoncée d'avance à tous. Chacun en reçoit désormais une de plus, pour lui seul. En parler, se taire ou bluffer : au choix.
-- **Année 5, le Grand Panier.** Un morceau des trois commerces, au prix de leur moyenne. Mamie Colvert, qui joue toute seule, en achète depuis le début.
+- **Année 5, le Grand Panier.** Un morceau des trois commerces, au prix de leur moyenne. Mamie Colvert, qui joue toute seule, en achète depuis le début : elle se présente et entre au classement.
 - **Année 7 ou 8, le renard.** Tous les prix perdent 30. Chacun vote en secret : rester, ou s'envoler en vendant tout. Puis le dé décide : de 1 à 4, les prix remontent de 40, sinon ils perdent encore 40. Il peut revenir une fois.
 
 Le plus riche des joueurs gagne ; s'il bat aussi Mamie, c'est le Grand Couac. Le guide donne à chaque fois le vrai mot : action, dividende, fonds indiciel, krach, délit d'initié.
