@@ -52,6 +52,18 @@ function curve(log, a, w, h, { last = false } = {}) {
 // L'année du Glacier, pour une seule part : ce que l'été et l'automne ont fait, puis le chariot, puis le prix.
 const standYear = (y) => `<h2>${T.standT}<small>${T.standOne}</small></h2><ul>${[[T.season.printemps, amount(y.start)], [T.season.ete, y.summer ? change(y.summer) : '0', y.summer], [T.season.automne, y.news ? change(y.news) : '0', y.news], [y.growth ? T.newCart : T.noCart, y.growth ? change(y.growth) : '0', y.growth], [T.standEnd, amount(y.end)]].map(([l, v, n], i) => `<li class="${i === 4 ? 'total' : ''}"><span>${l}</span><b class="${n > 0 ? 'up' : n < 0 ? 'down' : ''}">${v}</b></li>`).join('')}</ul>`;
 
+// Les coups de bec, en images.
+const SHIELD = '<svg class="objet bouclier" viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="30" cy="34" rx="27" ry="21" fill="#5b7a3a"/><ellipse cx="30" cy="31" rx="25" ry="19" fill="#86a857"/><path d="M30 13l11 8v13l-11 8-11-8V21zM19 21L8 24M41 21l11 3M19 34L9 40M41 34l10 6M30 42v8" fill="none" stroke="#4a6530" stroke-width="3" stroke-linejoin="round"/></svg>';
+const becArt = (k) => ({ vol: thing('sac'), longuevue: LETTER, rachat: shopArt('boulangerie'), rumeur: img('nouvelles/coin-coin', 'objet'), cadeau: thing('billets'), carapace: SHIELD })[k];
+// Une phrase par coup joué, avec le montant exact.
+function becLine(e, name) {
+  const a = name(e.by);
+  const b = e.to === null ? '' : name(e.to);
+  if (e.shell) return T.becShell(a, b);
+  if (!e.ok) return T.becLate(a);
+  return `${T.becDid[e.card](a, b, amount(e.n), T.shop[e.shop])}${e.card === 'rumeur' ? ` ${e.n ? delta(e.n) : '0'}` : ''}`;
+}
+
 // Une nouvelle secrète voyage dans une enveloppe cachetée ; une nouvelle publique s'imprime dans la Gazette.
 const LETTER = '<span class="lettre"><i>?</i></span>';
 

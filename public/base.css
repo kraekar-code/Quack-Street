@@ -61,3 +61,4 @@ couac-or{display:inline-block;width:.72em;height:.72em;margin-left:.16em;vertica
 .lettre{position:relative;display:block;width:150px;height:100px;border-radius:8px;background:linear-gradient(#fbf5e4,#efe3c4) padding-box,repeating-linear-gradient(120deg,#c8402c 0 12px,#fbf5e4 12px 20px,#2f6f9f 20px 32px,#fbf5e4 32px 40px) border-box;border:8px solid transparent;box-shadow:0 7px 12px #0006}
 .lettre::before{content:"";position:absolute;inset:0;background:linear-gradient(#e6d6ae,#f7edd2);clip-path:polygon(0 0,100% 0,50% 68%);filter:drop-shadow(0 2px 1px #0005)}
 .lettre i{position:absolute;left:50%;top:58%;width:44px;height:44px;margin:-22px;border-radius:50%;display:grid;place-items:center;font:400 28px/1 var(--titre);color:#ffe3d6;background:radial-gradient(circle at 38% 32%,#d9553f,#9e2b1c 70%);box-shadow:0 3px 4px #0006,inset 0 0 0 4px #b53a28}
+.dor{filter:sepia(1) saturate(6) hue-rotate(-8deg) brightness(.98) drop-shadow(0 0 8px #ffca54cc)!important}

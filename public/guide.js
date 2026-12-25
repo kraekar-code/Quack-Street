@@ -50,6 +50,21 @@ const GUIDE = (LANG === 'en' ? {
       'I only buy the Big Basket, so a little of the whole market, and I never sell.',
       'From now on, you will see me in the ranking. Try to beat me!',
     ]],
+    formation: ['Learn a trade', [
+      'Here is something new to buy: training. It costs 100 Quacks, once.',
+      'After that, your salary goes up by 30 Quacks, every year.',
+      'The earlier you train, the more it pays.',
+    ]],
+    patron: ['Become the boss', [
+      'Whoever owns the most shares of a shop becomes its boss. You need at least two.',
+      'Every winter, the boss collects a golden egg: 30 Quacks.',
+      'Someone buys more than the boss? They take over. If it is a tie, the boss stays.',
+    ]],
+    becs: ['Pecks', [
+      'Every spring, you get a peck card. Play it or keep it: two cards at most.',
+      'Pinch some money, read a secret, buy a share off someone... Choose in secret, then everything happens at once.',
+      'A duck can only be targeted once a year, and never the last one in the ranking.',
+    ]],
     renard: ['The fox!', [
       'Everybody is scared: every price has just lost 30 Quacks.',
       'You can stay and keep your shares, or fly away and sell everything right now, losing 10 Quacks per share.',
@@ -62,6 +77,9 @@ const GUIDE = (LANG === 'en' ? {
     glacier: 'In real life, a price that moves a lot is called volatile.',
     secret: 'In real life, using secret news is forbidden: it is called insider trading.',
     panier: 'In real life, this basket is called an index fund.',
+    formation: 'In real life too, learning a trade is an investment. It is called human capital.',
+    patron: 'In real life, whoever owns the most shares has the most say in decisions.',
+    becs: 'In real life, spreading a false rumour to move a price is forbidden.',
     renard: 'In real life, this big scare is called a stock market crash.',
   },
   steps: {
@@ -71,6 +89,7 @@ const GUIDE = (LANG === 'en' ? {
     'achats-debut': ['What would you like to buy?', 'Choose your shares on your screen. You can also keep your money.'],
     achats: ['Time to choose', 'If you have secret news, look at it. Then buy or sell on your screen.'],
     'achats-faits': ['This is what everyone owns', 'Now, what was the weather like this summer?'],
+    becs: ['Pecks!', 'This is what just happened.'],
     'ete-chaud': ['What a hot summer!', 'The Ice cream stand sold plenty: its price soars.'],
     'ete-pluie': ['It rained all summer!', 'The Ice cream stand sold almost nothing.'],
     compte: ['Your year in full', 'This is where your fortune comes from, line by line.'],
@@ -143,6 +162,21 @@ const GUIDE = (LANG === 'en' ? {
       'Je n’achète que le Grand Panier, donc un peu de tout le marché, et je ne vends jamais.',
       'À partir de maintenant, vous me verrez dans le classement. Essayez donc de me battre !',
     ]],
+    formation: ['Se former', [
+      'Voici une nouvelle chose à acheter : une formation. Elle coûte 100 Couacs, une seule fois.',
+      'Ensuite, votre salaire augmente de 30 Couacs, chaque année.',
+      'Plus on se forme tôt, plus ça rapporte.',
+    ]],
+    patron: ['Devenir le patron', [
+      'Celui qui a le plus de parts d’un commerce en devient le patron. Il en faut au moins deux.',
+      'Chaque hiver, le patron ramasse un œuf d’or : 30 Couacs.',
+      'Quelqu’un achète plus de parts que lui ? Il prend sa place. À égalité, le patron reste.',
+    ]],
+    becs: ['Les coups de bec', [
+      'Chaque printemps, vous recevez une carte coup de bec. Jouez-la ou gardez-la : deux cartes au plus.',
+      'Chiper de l’argent, lire un secret, racheter une part... Choisissez en secret, puis tout se joue d’un coup.',
+      'Un canard n’est visé qu’une fois par an, et jamais le dernier du classement.',
+    ]],
     renard: ['Le renard !', [
       'Tout le monde a peur : tous les prix viennent de perdre 30 Couacs.',
       'Vous pouvez rester et garder vos parts, ou vous envoler : tout vendre maintenant, en perdant 10 Couacs par part.',
@@ -156,6 +190,9 @@ const GUIDE = (LANG === 'en' ? {
     glacier: 'Dans la vraie vie, un prix qui bouge beaucoup est dit volatil.',
     secret: 'Dans la vraie vie, utiliser une nouvelle secrète est interdit : c’est un délit d’initié.',
     panier: 'Dans la vraie vie, ce panier s’appelle un fonds indiciel.',
+    formation: 'Dans la vraie vie aussi, apprendre un métier est un investissement : on parle de capital humain.',
+    patron: 'Dans la vraie vie, celui qui a le plus d’actions pèse le plus dans les décisions.',
+    becs: 'Dans la vraie vie, lancer une fausse rumeur pour faire bouger un prix est interdit.',
     renard: 'Dans la vraie vie, cette grande frayeur s’appelle un krach.',
   },
   steps: {
@@ -165,6 +202,7 @@ const GUIDE = (LANG === 'en' ? {
     'achats-debut': ['Que voulez-vous acheter ?', 'Choisissez vos parts sur votre écran. Vous pouvez aussi garder votre argent.'],
     achats: ['À vous de choisir', 'Si vous avez une nouvelle secrète, regardez-la. Puis achetez ou vendez sur votre écran.'],
     'achats-faits': ['Voici ce que chacun possède', 'Et maintenant, quel temps a-t-il fait cet été ?'],
+    becs: ['Coups de bec !', 'Voici ce qui vient de se jouer.'],
     'ete-chaud': ['Quelle chaleur !', 'Le Glacier a tout vendu : son prix s’envole.'],
     'ete-pluie': ['Il a plu tout l’été !', 'Le Glacier n’a presque rien vendu.'],
     compte: ['Le bilan de votre année', 'Voici d’où vient votre fortune, ligne par ligne.'],
@@ -215,6 +253,9 @@ function sketch(key, rules) {
     }
     case 'annee': return box(thing('billets'), `<small>${Object.values(T.season)[0]}</small>${T.steps[0]}`) + sign('→') + box(shopArt('boulangerie'), `<small>${Object.values(T.season)[1]}</small>${T.steps[1]}`) + sign('→') + box(img('nouvelles/baguette-or'), `<small>${Object.values(T.season)[2]}</small>${T.steps[2]}`) + sign('→') + box(thing('oeuf'), `<small>${Object.values(T.season)[3]}</small>${T.steps[3]}`);
     case 'secret': return box(LETTER, T.kAlone) + sign('→') + box(pawn('volt', 'malin') + pawn('bivouac', 'inquiet'), T.kBluff) + sign('→') + box(shopArt('glacier'), T.kChoose);
+    case 'formation': return box(thing('billets') + slate('', -rules.schoolCost), T.kOnce) + sign('→') + box(thing('billets') + slate('', rules.raise), T.kRaise, 'bien');
+    case 'patron': return box(`${shopArt('boulangerie')}${pawn('rafale', 'content')}`, T.kMost) + sign('→') + box(`<span class="oeufmini">${thing('oeuf', 'dor')}+${rules.goldenEgg}</span>`, T.kEgg, 'bien');
+    case 'becs': return ['vol', 'longuevue', 'rachat', 'carapace'].map((k) => box(becArt(k), T.becs[k][0])).join('');
     case 'panier': return box(shopArt('moulin'), T.shop.moulin) + sign('+') + box(shopArt('boulangerie'), T.shop.boulangerie) + sign('+') + box(shopArt('glacier'), T.shop.glacier) + sign('=') + box(shopArt('panier'), T.shop.panier, 'bien');
     case 'mamie': return box(pawn('mamie') + thing('billets'), T.kSame) + sign('→') + box(shopArt('panier'), T.kNever) + sign('→') + box(thing('couronne'), T.kBeat, 'bien');
     case 'renard': return box(pawn('renard') + slate('', -rules.foxDrop), T.kAll) + sign('→') + box(pawn('cire', 'malin'), T.kStay) + sign(T.kOr) + box(pawn('rafale', 'panique'), T.kFlee) + sign('→') + box(die(4), T.kDie);

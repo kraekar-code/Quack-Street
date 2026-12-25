@@ -335,3 +335,124 @@ test('deux nouvelles de la même année ne se contredisent jamais', () => {
   assert.ok(foxes >= 3000);
   assert.equal(holders.size, 2);
 });
+
+// --- Nouveautés au choix
+const withExtras = (seed, on, n = 3) => {
+  const s = G.newGame(seed);
+  ['Ana', 'Bob', 'Cleo', 'Dan'].slice(0, n).forEach((x, i) => G.addPlayer(s, x, 'c' + i));
+  G.setExtras(s, on);
+  G.start(s);
+  G.skipLessons(s);
+  return s;
+};
+const goTo = (s, year, phase) => {
+  for (let k = 0; k < 400 && !(s.year === year && s.phase === phase && !s.lessons.length); k++) G.force(s);
+  assert.equal(`${s.year} ${s.phase}`, `${year} ${phase}`);
+};
+const sum = (s) => s.players.reduce((t, p) => t + p.cash, 0);
+
+test('sans nouveauté, la partie reste celle d’avant', () => {
+  const s = withExtras(5, {});
+  while (s.phase !== 'end') { assert.notEqual(s.phase, 'becs'); assert.deepEqual(Object.values(s.patrons), [null, null, null]); G.force(s); }
+  assert.ok(!['patron', 'becs', 'formation'].some((k) => s.seen.includes(k)));
+  assert.throws(() => G.setExtras(s, { patron: true }), G.RuleError);
+});
+
+test('patron : le plus de parts, l’égalité ne détrône pas, un œuf d’or l’hiver', () => {
+  const s = withExtras(5, { patron: true });
+  goTo(s, 2, 'market');
+  s.players.forEach((p) => { p.cash = 2000; p.shares.moulin = 0; });
+  s.players[0].shares.moulin = 1;
+  G.trade(s, 0, { moulin: 1 }); G.trade(s, 1, { moulin: 1 }); G.trade(s, 2, {});
+  assert.equal(s.patrons.moulin, 0);
+  goTo(s, 2, 'winter');
+  assert.equal(s.players[0].golds, 1);
+  const before = s.players[0].cash;
+  assert.equal(G.view(s, [0]).players[0].cash, before - G.R.goldenEgg - 2 * G.R.egg);
+  goTo(s, 3, 'market');
+  assert.equal(s.players[0].cash - before, G.R.salary);
+  G.trade(s, 0, {}); G.trade(s, 1, { moulin: 1 }); G.trade(s, 2, {});
+  assert.equal(s.patrons.moulin, 0); // 2 contre 2
+  goTo(s, 4, 'market');
+  G.trade(s, 0, {}); G.trade(s, 1, { moulin: 1 }); G.trade(s, 2, {});
+  assert.equal(s.patrons.moulin, 1);
+});
+
+test('formation : payée une fois, puis un meilleur salaire chaque année', () => {
+  const s = withExtras(5, { formation: true });
+  goTo(s, 2, 'market');
+  G.trade(s, 0, { school: 1 }); G.trade(s, 1, {}); G.trade(s, 2, {});
+  goTo(s, 3, 'market');
+  assert.equal(s.players[1].cash - s.players[0].cash, G.R.schoolCost - G.R.raise);
+  assert.throws(() => G.trade(s, 0, { school: 1 }), G.RuleError);
+  assert.ok(!G.view(s, [0]).players[0].canStudy && G.view(s, [1]).players[1].canStudy);
+});
+
+test('coups de bec : secrets jusqu’à la fin du printemps, un seul par victime, jamais le dernier', () => {
+  const s = withExtras(5, { becs: true });
+  goTo(s, 3, 'spring');
+  s.players.forEach((p, i) => { p.cash = 300 + 100 * i; p.hand = ['vol']; });
+  assert.throws(() => G.peck(s, 1, { card: 'vol', to: 0 }), G.RuleError); // le dernier est à l'abri
+  assert.throws(() => G.peck(s, 1, { card: 'longuevue', to: 2 }), G.RuleError);
+  G.peck(s, 0, { card: 'vol', to: 2 });
+  G.peck(s, 1, { card: 'vol', to: 2 });
+  for (const v of [G.view(s, []), G.view(s, [2])]) {
+    assert.ok(!JSON.stringify(v.players.slice(0, 2)).includes('vol'));
+    assert.equal(v.becs.length, 0);
+  }
+  const total = sum(s);
+  s.players.forEach((_, i) => G.ready(s, i));
+  assert.equal(s.phase, 'becs');
+  assert.equal(sum(s), total);
+  assert.equal(s.players[2].cash, 500 - G.R.steal);
+  assert.equal(s.becs.filter((e) => e.ok).length, 1);
+  assert.equal(s.players[s.becs.find((e) => !e.ok).by].hand.length, 1); // la carte revient en main
+});
+
+test('la carapace bloque un coup, et la longue-vue ne montre le secret qu’à celui qui a regardé', () => {
+  const s = withExtras(8, { becs: true });
+  goTo(s, 3, 'spring');
+  const owner = s.cards.find((c) => c.owner !== null).owner;
+  const [spy, other] = [0, 1, 2].filter((i) => i !== owner);
+  s.players[owner].cash += 500;
+  s.players[spy].hand = ['longuevue'];
+  s.players[owner].hand = [];
+  s.players[other].hand = [];
+  G.peck(s, spy, { card: 'longuevue', to: owner });
+  s.players.forEach((_, i) => G.ready(s, i));
+  const sees = (pids) => G.view(s, pids).cards.some((c) => c.owner === owner && c.kind);
+  assert.ok(sees([spy]) && sees([owner]) && !sees([other]) && !sees([]));
+  const t = withExtras(8, { becs: true });
+  goTo(t, 3, 'spring');
+  t.players.forEach((p, i) => { p.cash = 300 + 100 * i; p.hand = []; });
+  t.players[0].hand = ['vol'];
+  t.players[2].hand = ['carapace'];
+  G.peck(t, 0, { card: 'vol', to: 2 });
+  t.players.forEach((_, i) => G.ready(t, i));
+  assert.equal(t.players[2].cash, 500);
+  assert.deepEqual([t.players[0].hand, t.players[2].hand, t.becs[0].shell], [[], [], true]);
+});
+
+test('avec toutes les nouveautés, le compte de chaque année tombe juste', () => {
+  for (let seed = 1; seed < 80; seed++) {
+    const s = withExtras(seed, { patron: true, becs: true, formation: true }, 4);
+    while (s.phase !== 'end') {
+      if (s.phase === 'spring' && !s.lessons.length) s.players.forEach((p, i) => {
+        for (const card of p.hand) for (const to of [0, 1, 2, 3]) for (const shop of G.SHOPS) {
+          if (p.play) continue;
+          try { G.peck(s, i, { card, to, shop }); } catch (e) { assert.ok(e instanceof G.RuleError); }
+        }
+      });
+      if (s.phase === 'market' && !s.lessons.length) s.players.forEach((p, i) => {
+        const a = G.SHOPS[(i + seed + s.year) % 3];
+        if (p.order === null && s.phase === 'market') G.trade(s, i, p.cash >= G.price(s, a) ? { [a]: 1 } : {});
+      });
+      else G.force(s);
+      if (s.phase === 'closing') for (const p of G.view(s, []).players) {
+        const { start, end, ...rest } = p.account;
+        assert.equal(start + Object.values(rest).reduce((x, y) => x + y, 0), end, `graine ${seed}, année ${s.year}`);
+      }
+      for (const p of s.players) assert.ok(p.cash >= 0 && p.hand.length <= 2);
+    }
+  }
+});
