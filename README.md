@@ -19,14 +19,14 @@ Une partie en cours est gardée même si l'ordinateur ou un téléphone redémar
 
 ## Les règles en bref
 
-Une partie dure 10 années de quatre étapes. Chacun démarre avec 300 Couacs, la monnaie de la mare.
+Une partie dure 10 années de quatre saisons. Chacune a son moment, et son décor reste à l'écran jusqu'à la suivante. Chacun démarre avec 300 Couacs, la monnaie de la mare.
 
-1. **Printemps, le salaire.** 100 par an à partir de la deuxième année.
-2. **Été, les achats.** Tout le monde choisit en même temps sur son écran. Acheter est gratuit, vendre coûte 10 par part. On peut changer d'avis tant que les autres n'ont pas fini.
-3. **Automne, les nouvelles.** Il y en a deux par an : la première est annoncée avant les achats, la seconde est une surprise. Elles se réalisent tout de suite, une par une : on passe à la suivante quand tout le monde a lu, et les flèches de la TV (ou du clavier) permettent de revenir en arrière. Un bilan montre les prix avant et après.
-4. **Hiver, les œufs.** Chaque part rapporte 10, sauf celles du Glacier : il garde tout pour grandir, et son prix monte de 20. C'est aussi le commerce le plus risqué. Puis le compte de l'année montre d'où vient la fortune de chacun.
+1. **Printemps, la paie et la météo.** 100 par an à partir de la deuxième année. La météo de l'été s'affiche sur six cases : chaque soleil est une chance sur six qu'il fasse chaud.
+2. **Été, les achats.** Tout le monde choisit en même temps sur son écran. Acheter est gratuit, vendre coûte 10 par part. On peut changer d'avis tant que les autres n'ont pas fini. Puis on découvre le temps qu'il a fait : chaud, le Glacier gagne 50 ; pluvieux, il perd 50.
+3. **Automne, les nouvelles.** Il y en a deux par an : la première est annoncée avant les achats, la seconde est une surprise. Elles se réalisent tout de suite, une par une : elles ne se contredisent jamais, et on passe à la suivante quand tout le monde a lu, et les flèches de la TV (ou du clavier) permettent de revenir en arrière.
+4. **Hiver, les œufs.** Chaque part pond un œuf de 10, que chacun ramasse sur son écran, commerce par commerce. Personne n'est bloqué par un joueur absent : la récolte se termine 20 secondes après le premier joueur prêt, et les œufs oubliés sont comptés. Le Glacier ne pond pas : il réinvestit ce qu'il gagne. Si son prix a monté dans l'année, il s'offre un chariot de plus et gagne encore 20 ; sinon, rien. Puis le compte de l'année montre d'où vient la fortune de chacun.
 
-Un didacticiel présente ces bases avant la première année. Ensuite, une seule idée nouvelle à la fois, expliquée quand elle arrive :
+Chaque commerce a son caractère : le Moulin est prudent, la Boulangerie équilibrée, le Glacier ambitieux. Un didacticiel présente ces bases avant la première année. Ensuite, une seule idée nouvelle à la fois, expliquée quand elle arrive :
 
 - **Année 3, la nouvelle secrète.** Il n'y a plus de nouvelle publique : les deux de l'année sont envoyées à deux joueurs, à tour de rôle. Tout le monde sait qui les a. En parler, se taire ou bluffer : au choix.
 - **Année 5, le Grand Panier.** Un morceau des trois commerces, au prix de leur moyenne. Mamie Colvert, qui joue toute seule, en achète depuis le début : elle se présente et entre au classement.

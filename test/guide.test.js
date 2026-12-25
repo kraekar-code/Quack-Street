@@ -25,6 +25,8 @@ test('les montants dits par le guide sont ceux des règles', () => {
   const { R } = G;
   assert.ok(lessons.bienvenue[1][1].includes(`${R.start}`) && steps['paie-depart'][0].includes(`${R.start}`));
   assert.ok(steps.paie[1].includes(`${R.salary}`) && lessons.oeufs[1][0].includes(` ${R.egg} `));
+  assert.ok(lessons.oeufs[1][1].includes(` ${R.growth} `) && lessons.glacier[1][1].includes(` ${R.heat} `) && lessons.glacier[1][1].includes(` ${-R.rain}`));
+  assert.ok(steps['glacier-grandit'][1].includes(` ${R.growth} `));
   assert.ok(lessons.renard[1][0].includes(` ${R.foxDrop}`) && lessons.renard[1][1].includes(` ${R.sellFee} `));
   assert.ok(steps['renard-part'][1].includes(`${R.rebound}`) && steps['renard-reste'][1].includes(`${R.foxBite}`) && steps['oeufs-4'][1].includes(`${R.sellFee}`));
 });

@@ -59,7 +59,7 @@ test('tout le monde choisit en même temps, et peut changer d’avis avant le de
   G.undo(s, 0);
   G.trade(s, 0, { moulin: 1 });
   G.trade(s, 1, {});
-  assert.equal(s.phase, 'reveal');
+  assert.equal(s.phase, 'bought');
   assert.equal(s.players[0].cash, 200);
   assert.equal(s.players[0].shares.moulin, 1);
 });
@@ -102,10 +102,10 @@ test('le didacticiel précède la première année, puis chaque nouveauté est e
       assert.ok(G.canReady(s));
       assert.throws(() => G.trade(s, 0, {}), /fermé/);
     }
-    if (told.length < 5) assert.equal(s.phase, 'spring');
+    if (told.length < 6) assert.equal(s.phase, 'spring');
     G.force(s);
   }
-  assert.deepEqual(told, ['bienvenue', 'part', 'nouvelles', 'oeufs', 'annee', 'secret', 'panier', 'mamie', 'renard']);
+  assert.deepEqual(told, ['bienvenue', 'part', 'nouvelles', 'oeufs', 'glacier', 'annee', 'secret', 'panier', 'mamie', 'renard']);
 });
 
 test('passer le didacticiel garde les explications suivantes', () => {
@@ -123,6 +123,8 @@ test('renard : −30, vote simultané, fuite avec frais, puis le dé', () => {
   s.cards = [{ kind: 'renard', value: -30, owner: null, shown: false }];
   allTrade(s, () => ({ moulin: 1 }));
   everyoneReady(s);
+  assert.equal(s.phase, 'weather');
+  everyoneReady(s);
   assert.equal(s.phase, 'foxvote');
   assert.equal(s.prices.moulin, 70);
   G.vote(s, 0, true);
@@ -132,18 +134,17 @@ test('renard : −30, vote simultané, fuite avec frais, puis le dé', () => {
   G.rollFox(s);
   assert.equal(s.prices.moulin, s.foxRoll <= 4 ? 110 : 30);
   everyoneReady(s);
-  assert.equal(s.phase, 'bilan');
-  everyoneReady(s);
   assert.equal(s.phase, 'winter');
   assert.equal(s.players[1].net, 10, 'la part gardée a pondu');
 });
 
-test('une nouvelle attend que tout le monde ait lu, puis le bilan garde les prix avant et après', () => {
+test('une nouvelle attend que tout le monde ait lu, et garde les prix avant et après', () => {
   const s = game(2);
   toYear(s, R.secretFrom);
   toMarket(s);
   allTrade(s);
-  assert.throws(() => G.reveal(s, s.cards[0].owner), /instant/);
+  assert.throws(() => G.reveal(s, s.cards[0].owner), /révéler/);
+  while (s.phase !== 'reveal') G.force(s);
   let shown = 0;
   while (s.phase === 'reveal') {
     if (!s.reading) G.reveal(s, s.cards.find((c) => !c.shown).owner);
@@ -154,7 +155,7 @@ test('une nouvelle attend que tout le monde ait lu, puis le bilan garde les prix
     assert.equal(s.cards.filter((c) => c.shown).length, shown, 'un seul joueur ne fait pas avancer');
     G.ready(s, 1);
   }
-  assert.equal(s.phase, 'bilan');
+  assert.equal(s.phase, 'winter');
   s.cards.forEach((c, i) => { if (i) assert.deepEqual(c.from, s.cards[i - 1].to); });
 });
 
@@ -180,19 +181,68 @@ test('le classement ne trahit ni un don ni un choix pendant les achats', () => {
   assert.equal(JSON.stringify(G.view(s, []).board), before);
 });
 
-test('le Glacier ne pond pas : son prix monte chaque hiver, et le compte de l’année tombe juste', () => {
+test('le Glacier réinvestit ses œufs, et le compte de l’année tombe juste', () => {
   const s = game(3);
   toMarket(s);
   allTrade(s, () => ({ glacier: 2 }));
-  while (s.phase !== 'bilan') G.force(s);
-  const before = s.prices.glacier;
+  while (s.phase !== 'reveal') G.force(s);
+  let before;
+  while (s.phase !== 'winter') { G.force(s); if (s.phase !== 'winter') before = s.prices.glacier; }
+  assert.equal(s.prices.glacier, before + s.stand.growth);
+  assert.equal(s.stand.growth, before > s.stand.start ? R.growth : 0);
+  assert.equal(s.stand.start + s.stand.summer + s.stand.news + s.stand.growth, s.stand.end);
   G.force(s);
-  assert.equal(s.prices.glacier, before + R.growth.glacier);
-  const { account, cash } = G.view(s, [0]).players[0];
-  assert.equal(account.eggs, 0);
-  assert.equal(account.growth, 40);
-  assert.equal(account.start + account.prices + account.growth + account.eggs + account.fees + account.gifts, account.end);
-  assert.equal(account.end, cash + 2 * s.prices.glacier);
+  assert.equal(s.phase, 'closing');
+  const { account: a, cash } = G.view(s, [0]).players[0];
+  assert.equal(a.eggs, 0);
+  assert.equal(a.growth, 2 * s.stand.growth);
+  assert.equal(Math.abs(a.weather), 2 * R.heat);
+  assert.equal(a.start + a.prices + a.weather + a.growth + a.eggs + a.fees + a.gifts, a.end);
+  assert.equal(a.end, cash + 2 * s.prices.glacier);
+});
+
+test('la météo donne les vraies chances, et ne dit jamais d’avance le temps qu’il fera', () => {
+  const seen = {};
+  for (let seed = 0; seed < 400; seed++) {
+    const s = game(2, seed);
+    while (s.phase !== 'end') {
+      if (['spring', 'market', 'bought'].includes(s.phase)) assert.deepEqual(Object.keys(G.view(s, [0]).weather), ['suns']);
+      if (s.phase === 'weather') {
+        const { suns, value, from, to } = G.view(s, []).weather;
+        const x = seen[suns] ||= { hot: 0, all: 0 };
+        x.all++;
+        if (value > 0) x.hot++;
+        assert.equal(from.moulin, to.moulin, 'seul le Glacier dépend de l’été');
+      }
+      G.force(s);
+    }
+  }
+  for (const [suns, x] of Object.entries(seen)) assert.ok(Math.abs(x.hot / x.all - suns / 6) < 0.05, `${suns} soleils : ${x.hot}/${x.all}`);
+});
+
+test('le Glacier bouge nettement plus que les autres', () => {
+  const swing = { moulin: 0, boulangerie: 0, glacier: 0 };
+  for (let seed = 0; seed < 200; seed++) {
+    const s = game(2, seed);
+    let last = { ...s.prices };
+    while (s.phase !== 'end') {
+      const { year } = s;
+      G.force(s);
+      if (s.year !== year) { for (const a of G.SHOPS) swing[a] += Math.abs(s.prices[a] - last[a]); last = { ...s.prices }; }
+    }
+  }
+  assert.ok(swing.glacier > 2 * swing.boulangerie && swing.boulangerie > swing.moulin, JSON.stringify(swing));
+});
+
+test('au marché, la TV montre l’argent de départ de chacun, jamais un don en cours', () => {
+  const s = game(3);
+  toYear(s, 2);
+  toMarket(s);
+  const purses = () => G.view(s, []).players.map((p) => p.purse);
+  assert.deepEqual(purses(), s.players.map((p) => p.cash));
+  const before = purses();
+  G.give(s, 0, 1, 50);
+  assert.deepEqual(purses(), before);
 });
 
 test('chacun reçoit son tour de secret', () => {
@@ -239,4 +289,49 @@ test('1000 parties : montants toujours valides, et l’équilibre tient', () => 
     patient += w[0]; scared += w[1]; idle += w[2];
   }
   assert.ok(patient > scared && scared > idle, `${patient} > ${scared} > ${idle}`);
+});
+
+test('la récolte : chacun ramasse ses œufs, et un joueur absent ne perd rien ni ne bloque personne', () => {
+  const s = game(2);
+  toMarket(s);
+  allTrade(s, () => ({ moulin: 1, boulangerie: 1 }));
+  while (s.phase !== 'winter') G.force(s);
+  const total = (i) => G.view(s, []).board.find((b) => b.who === i).total;
+  const full = s.players.map((p) => G.wealth(s, p));
+  assert.deepEqual([total(0), total(1)], full.map((n) => n - 2 * R.egg), 'rien n’est compté avant la récolte');
+  G.endHarvest(s);
+  assert.equal(s.phase, 'winter', 'personne n’a fini');
+  G.pick(s, 0, { moulin: 1 });
+  G.pick(s, 0, { moulin: 1 });
+  assert.equal(total(0), full[0] - R.egg);
+  G.pick(s, 0, { moulin: 99, glacier: 5 });
+  assert.equal(total(0), full[0] - R.egg, 'jamais plus d’œufs que de parts');
+  assert.throws(() => G.pick(s, 0, { moulin: -1 }));
+  G.ready(s, 0);
+  assert.equal(total(0), full[0]);
+  G.endHarvest(s);
+  assert.equal(s.phase, 'closing');
+  assert.equal(total(1), full[1], 'les œufs oubliés sont comptés');
+  assert.equal(G.view(s, [1]).players[1].cash, s.players[1].cash);
+});
+
+test('deux nouvelles de la même année ne se contredisent jamais', () => {
+  let foxes = 0;
+  const holders = new Set();
+  for (let seed = 0; seed < 3000; seed++) {
+    const s = game(2 + (seed % 3), seed);
+    while (s.phase !== 'end') {
+      if (s.phase === 'spring' && !s.lessons.length) {
+        const [a, b] = s.cards;
+        assert.ok(a.kind && b.kind && a.kind !== b.kind, `${a.kind} deux fois`);
+        const all = [a, b].find((c) => ['soleil', 'renard'].includes(c.kind));
+        if (all) assert.ok(a.value * b.value >= 0, `${a.title} et ${b.title}`);
+        const fox = s.cards.findIndex((c) => c.kind === 'renard');
+        if (fox >= 0) { foxes++; holders.add(fox); }
+      }
+      G.force(s);
+    }
+  }
+  assert.ok(foxes >= 3000);
+  assert.equal(holders.size, 2);
 });

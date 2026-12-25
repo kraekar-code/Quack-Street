@@ -16,7 +16,7 @@ document.title = T.game;
 let S = null;
 let source = null;
 // Les sons du téléphone sont les mêmes quoi que l'on choisisse : ils ne trahissent ni la nouvelle ni le vote.
-Son.prepare(['toc', 'tic', 'tour', 'valide', 'erreur', 'des']);
+Son.prepare(['toc', 'oeuf', 'tic', 'tour', 'valide', 'erreur', 'des']);
 let turnKey = null; // le dernier « à toi » annoncé
 let tab = 0; // position dans S.me : plusieurs joueurs peuvent partager un iPad
 let orders = {};
@@ -27,9 +27,11 @@ let gift = { to: null, amount: 10, open: false };
 let help = false; // le petit lexique est déplié
 let sending = false;
 let stamp = '';
+let suspense = 0; // le temps que la TV montre d'abord le ciel de l'été, ou l'arrivée de l'hiver
+let nests = {}; // les œufs que ce joueur a déjà ramassés, commerce par commerce
 
 const message = (title, text) => `<img class="logo" src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.webp" alt="${T.game}"><h1>${title}</h1><p class="mot">${text}</p>`;
-function forget() { orders = {}; ballot = null; hide(); }
+function forget() { orders = {}; nests = {}; ballot = null; hide(); }
 
 function connect() {
   if (source) source.close();
@@ -44,10 +46,15 @@ function connect() {
     }
     if (tab >= S.me.length) tab = 0;
     const now = `${S.year}/${S.phase}/${S.lesson}`;
-    if (now !== stamp) { stamp = now; forget(); }
+    if (now !== stamp) {
+      const pause = { weather: 5000, winter: 2700 }[S.phase];
+      if (pause && stamp) { suspense = Date.now() + pause; setTimeout(render, pause + 50); }
+      stamp = now;
+      forget();
+    }
     // Sur un appareil partagé, on affiche le joueur qui a encore quelque chose à faire.
     const mine = S.me[tab];
-    const busy = (i) => !S.lesson && ((S.phase === 'market' && !S.players[i].ordered) || (S.phase === 'foxvote' && !S.players[i].voted));
+    const busy = (i) => !S.lesson && ((S.phase === 'market' && !S.players[i].ordered) || (S.phase === 'foxvote' && !S.players[i].voted) || (S.phase === 'winter' && !S.players[i].ready));
     const active = S.nextCard ? S.nextCard.owner : S.me.length > 1 && !busy(mine) && S.me.some(busy) ? S.me.find(busy) : null;
     if (S.me.length > 1 && S.me.includes(active) && S.me[tab] !== active) { tab = S.me.indexOf(active); forget(); }
     render();
@@ -64,7 +71,7 @@ function callMe(active) {
   if (key === turnKey) return;
   const first = turnKey === null;
   turnKey = key;
-  if (first || S.lesson || !(S.me.includes(active) || ['market', 'foxvote'].includes(S.phase))) return;
+  if (first || S.lesson || !(S.me.includes(active) || ['market', 'foxvote', 'winter'].includes(S.phase))) return;
   Son.joue('tour');
   try { if (Son.reglages.bruits) navigator.vibrate?.([40, 70, 60]); } catch { /* sans vibreur */ }
 }
@@ -121,7 +128,7 @@ function secret() {
   const c = S.cards.find((x) => x.owner === pid());
   if (!S.holders.includes(pid())) return S.holders.length ? `<p class="mot">${T.noSecret(S.holders.map(name).join(', '))}</p>` : '';
   if (!c || !c.kind) return '';
-  return `<div class="secret" role="button" tabindex="0" aria-label="${T.secretAria}"><div class="dos">${pawn(me().color)}<span>${T.hold}</span><small>${T.holdS}</small></div>${newsCard(c)}</div>`;
+  return `<div class="secret" role="button" tabindex="0" aria-label="${T.secretAria}"><div class="dos">${LETTER}<b>${T.secret}</b><span>${T.hold}</span><small>${T.holdS}</small></div>${newsCard(c)}</div>`;
 }
 const readyBtn = (label) => foot(me().ready ? btn(T.waiting, '', '', true) : btn(label, 'ready'));
 // Un gros chiffre, et une phrase.
@@ -129,7 +136,7 @@ const readyBtn = (label) => foot(me().ready ? btn(T.waiting, '', '', true) : btn
 function closing(p) {
   const a = p.account;
   const row = (label, n, note = '') => `<li><span>${label}${note && `<small>${note}</small>`}</span><b class="${n > 0 ? 'up' : n < 0 ? 'down' : ''}">${n ? change(n) : '0'}</b></li>`;
-  return `<div class="panneau planche"><ul class="liste seule compte"><li><span>${T.accStart}</span><b>${amount(a.start)}</b></li>${row(T.accPrices, a.prices)}${row(T.accEggs, a.eggs, T.eggsP(a.eggs / S.rules.egg))}${a.growth ? row(T.accGrowth, a.growth) : ''}${a.fees ? row(T.accFees, a.fees) : ''}${a.gifts ? row(T.accGifts, a.gifts) : ''}<li class="total"><span>${T.accEnd}</span><b>${amount(a.end)}</b></li></ul></div>`;
+  return `<div class="panneau planche"><ul class="liste seule compte"><li><span>${T.accStart}</span><b>${amount(a.start)}</b></li>${row(T.accPrices, a.prices)}${a.weather ? row(T.accWeather, a.weather) : ''}${row(T.accEggs, a.eggs, T.eggsP(a.eggs / S.rules.egg))}${a.growth ? row(T.accGrowth, a.growth) : ''}${a.fees ? row(T.accFees, a.fees) : ''}${a.gifts ? row(T.accGifts, a.gifts) : ''}<li class="total"><span>${T.accEnd}</span><b>${amount(a.end)}</b></li></ul></div>`;
 }
 const big = (n, text, art = '') => `<div class="panneau planche gros">${art}<strong class="${n > 0 ? 'up' : n < 0 ? 'down' : ''}">${n ? change(n) : '0'}</strong><p>${text}</p></div>`;
 
@@ -145,13 +152,19 @@ function order() {
   return { net, fees, any: ASSETS.some((a) => orders[a]) };
 }
 // Ce que tout le monde sait déjà, en une ligne.
-const newsLine = (c, label) => `<div class="connue planche">${img(`nouvelles/${newsId(c)}`)}<div><small>${label}</small><b>${T.news[newsId(c)][0]}</b></div>${T.shop[c.kind] ? shopArt(c.kind) : ''}${delta(c.value)}</div>`;
+const newsLine = (c, label) => {
+  const mine = ['weather', 'reveal'].includes(S.phase) && c.to ? ASSETS.reduce((t, a) => t + me().shares[a] * (c.to[a] - c.from[a]), 0) : 0;
+  return `<article>${img(`nouvelles/${newsId(c)}`)}<div><h2>${T.news[newsId(c)][0]}</h2><p>${label}</p>${mine ? `<b class="${mine > 0 ? 'up' : 'down'}">${T.yours(change(mine))}</b>` : ''}</div><div class="effet">${T.shop[c.kind] ? shopArt(c.kind) : ''}${delta(c.value)}${c.value ? `<small>${T.perShare}</small>` : ''}</div></article>`;
+};
+const gazette = (articles) => (articles ? `<section class="gazette papier"><header>${T.gazette}</header>${articles}</section>` : '');
+// La météo de l'été, telle que la TV l'annonce : les chances, et ce qu'on y gagne ou perd.
+const forecast = () => `<div class="prevision planche"><h2>${T.forecastT} <small>${T.outlook[S.weather.suns]}</small></h2>${sky(S.weather.suns)}<p><span>${thing('soleil')}${shopArt('glacier')}${delta(S.rules.heat)}</span><span>${thing('pluie')}${shopArt('glacier')}${delta(S.rules.rain)}</span></p></div>`;
 function known() {
   const c = S.cards.find((x) => x.open);
-  return c ? newsLine(c, T.newsWhen) : '';
+  return c ? gazette(newsLine(c, T.newsWhen)) : '';
 }
 // Les nouvelles déjà montrées cette année, la dernière en premier : chacun relit à son rythme.
-const told = () => S.cards.filter((c) => c.shown).reverse().map((c) => newsLine(c, T.news[newsId(c)][1])).join('');
+const told = () => gazette(S.cards.filter((c) => c.shown).reverse().concat(S.weather.to ? summerNews(S.weather) : []).map((c) => newsLine(c, T.news[newsId(c)][1])).join(''));
 const orderLines = (o) => ASSETS.filter((a) => o[a]).map((a) => li(o[a] > 0 ? T.buyL(o[a], T.shop[a]) : T.sellL(-o[a], T.shop[a]), change(o[a] > 0 ? -o[a] * S.prices[a] : -o[a] * Math.max(0, S.prices[a] - S.rules.sellFee)))).join('');
 function market() {
   const p = me();
@@ -162,10 +175,51 @@ function market() {
   const rows = S.onSale.map((a) => {
     const o = orders[a] || 0;
     const egg = S.rules.eggs[a];
-    return `<div class="rangee planche ${o ? 'bouge' : ''}">${shopArt(a)}<div class="quoi"><h3>${T.shop[a]}</h3><small>${T.risk[a]}</small></div><div class="ardoisine"><span>${T.price}</span><b>${amount(S.prices[a])}</b>${curve(S.priceLog, a, 90, 34)}</div><div class="oeufine ${egg ? '' : 'sans'}">${egg ? `${thing('oeuf')}<b>${egg}</b><small>${T.eggEach}</small>` : `<b class="up">+${S.rules.growth[a] || 0}</b><small>${T.grows}</small>`}</div><div class="mien">${o ? `<b>${o > 0 ? T.buying(o) : T.selling(-o)}</b><button data-a="zero" data-k="${a}">${T.undoOne}</button>` : T.own(p.shares[a])}</div><div class="agir"><button data-a="more" data-k="${a}" aria-label="${T.buy} : ${T.shop[a]}" ${o >= 0 && left >= S.prices[a] ? '' : 'disabled'}><b>${T.buy}</b><span>${change(-S.prices[a])}</span></button>${p.shares[a] ? `<button data-a="less" data-k="${a}" aria-label="${T.sell} : ${T.shop[a]}" ${o <= 0 && p.shares[a] + o > 0 ? '' : 'disabled'}><b>${T.sell}</b><span>${change(Math.max(0, S.prices[a] - S.rules.sellFee))}</span></button>` : ''}</div></div>`;
+    return `<div class="rangee planche ${o ? 'bouge' : ''}">${shopArt(a)}<div class="quoi"><h3>${T.shop[a]}</h3><small>${T.risk[a]}</small></div><div class="ardoisine"><span>${T.price}</span><b>${amount(S.prices[a])}</b>${curve(S.priceLog, a, 90, 34)}</div><div class="oeufine ${egg ? '' : 'sans'}">${egg ? `${thing('oeuf')}<b>${egg}</b><small>${T.eggEach}</small>` : `<b class="up">+${S.rules.growth}</b><small>${T.growEach}</small>`}</div>${a === 'glacier' ? `<div class="meteo-ligne">${sky(S.weather.suns)}<span>${delta(S.rules.heat)}<i>${T.kOr}</i>${delta(S.rules.rain)}</span></div>` : ''}<div class="mien">${o ? `<b>${o > 0 ? T.buying(o) : T.selling(-o)}</b><button data-a="zero" data-k="${a}">${T.undoOne}</button>` : T.own(p.shares[a])}</div><div class="agir"><button data-a="more" data-k="${a}" aria-label="${T.buy} : ${T.shop[a]}" ${o >= 0 && left >= S.prices[a] ? '' : 'disabled'}><b>${T.buy}</b><span>${o < 0 ? T.undoFirst : left < S.prices[a] ? T.missing(amount(S.prices[a] - left)) : change(-S.prices[a])}</span></button>${p.shares[a] ? `<button data-a="less" data-k="${a}" aria-label="${T.sell} : ${T.shop[a]}" ${o <= 0 && p.shares[a] + o > 0 ? '' : 'disabled'}><b>${T.sell}</b><span>${o > 0 ? T.undoFirst : p.shares[a] + o > 0 ? change(Math.max(0, S.prices[a] - S.rules.sellFee)) : T.soldAll}</span></button>` : ''}</div></div>`;
   }).join('');
-  return `<h1>${owns ? T.investSell : T.invest}</h1>${known()}${secret()}${rows}<div class="panneau planche bilan">${net ? `<span>${net < 0 ? T.spend : T.receive}</span><b>${amount(net)}</b>` : ''}<span>${T.left}</span><b class="${left < 0 ? 'down' : ''}">${amount(left)}</b>${ASSETS.some((a) => orders[a] < 0) ? `<small>${T.feeNote(S.rules.sellFee)}</small>` : ''}</div>${foot(btn(left < 0 ? T.tooMuch : any ? T.okTrade : T.okNothing, 'trade', any ? '' : 'doux', left < 0))}`;
+  // L'argent qui reste ne quitte jamais l'écran, même en faisant défiler la page.
+  const purse = `<div class="bourse planche ${left < 0 ? 'vide' : ''}"><span>${T.left}</span><strong>${amount(left)}</strong><small>${net ? T.before0(amount(p.cash)) : T.allLeft}</small></div>`;
+  return `${known()}${secret()}<h1>${owns ? T.investSell : T.invest}</h1>${purse}${rows}${ASSETS.some((a) => orders[a] < 0) ? `<p class="mot">${T.feeNote(S.rules.sellFee)}</p>` : ''}${foot(btn(left < 0 ? T.tooMuch : any ? T.okTrade : T.okNothing, 'trade', any ? '' : 'doux', left < 0))}`;
 }
+
+// --- La récolte : un œuf par part, à toucher un par un ou en glissant le doigt.
+const laying = (p) => ASSETS.filter((a) => S.rules.eggs[a] && p.shares[a]);
+function nest(a) {
+  const done = nests[a] ||= new Set();
+  for (let i = 0; done.size < me().picked[a]; i++) done.add(i); // page rouverte en pleine récolte
+  return done;
+}
+const gathered = (p) => laying(p).reduce((t, a) => t + nest(a).size, 0);
+const allEggs = (p) => laying(p).reduce((t, a) => t + p.shares[a], 0);
+// Ce que je viens de ramasser et que la TV n'a pas encore compté.
+const inHand = (p) => (S.phase === 'winter' && p.picked ? (gathered(p) - laying(p).reduce((t, a) => t + p.picked[a], 0)) * S.rules.egg : 0);
+function harvest(p) {
+  if (Date.now() < suspense) return `<h1>${T.lookTv}</h1>`;
+  const n = gathered(p);
+  const all = allEggs(p);
+  const rows = laying(p).map((a) => `<div class="nid planche">${shopArt(a, true)}<div><h3>${T.shop[a]}</h3><div class="oeufs">${Array.from({ length: p.shares[a] }, (_, i) => `<button class="oeuf ${nest(a).has(i) ? 'pris' : ''}" data-egg="${a}" data-i="${i}" aria-label="${T.eggAria(T.shop[a])}" ${nest(a).has(i) ? 'disabled' : ''}>${thing('oeuf')}<b>${change(S.rules.egg)}</b></button>`).join('')}</div></div></div>`).join('');
+  const cart = `<div class="panneau planche glace">${standYear(S.stand)}${p.growth ? `<p>${T.standShares(p.shares.glacier)} : <b class="up">${change(p.growth)}</b></p>` : ''}</div>`;
+  const count = all ? `<div class="bourse planche"><span>${T.picked}</span><strong class="up">${n ? change(n * S.rules.egg) : '0'}</strong><small>${T.pickedOf(n, all)}</small></div>` : '';
+  return `<h1>${!all ? T.noEggs : n < all ? T.harvestT : T.harvestDone}</h1>${n < all ? `<p class="mot">${T.harvestP}</p>` : ''}${count}${rows}${n < all ? foot(btn(T.pickAll, 'rafle', 'doux')) : readyBtn(T.next)}${cart}`;
+}
+function gather(el) {
+  const { egg: a, i } = el.dataset;
+  if (S.phase !== 'winter' || nest(a).has(Number(i))) return;
+  nest(a).add(Number(i));
+  el.classList.add('pris', 'saute');
+  Son.joue('oeuf', { vitesse: 1 + Math.min(12, gathered(me())) * 0.04 });
+  try { if (Son.reglages.bruits) navigator.vibrate?.(14); } catch { /* sans vibreur */ }
+  // Le total ramassé, et non un œuf de plus : un message perdu ou en double ne change rien.
+  const picked = Object.fromEntries(laying(me()).map((k) => [k, nest(k).size]));
+  fetch(`/api/act?code=${code}`, { method: 'POST', body: JSON.stringify({ token: tokens[tab], type: 'pick', picked }) }).catch(() => toast(T.noTv));
+  setTimeout(render, 380);
+}
+const eggAt = (e) => document.elementFromPoint(e.clientX, e.clientY)?.closest('.oeuf');
+let sliding = false;
+document.addEventListener('pointerdown', (e) => { const el = e.target.closest('.oeuf'); sliding = Boolean(el); if (el) gather(el); });
+document.addEventListener('pointermove', (e) => { const el = sliding && eggAt(e); if (el) gather(el); });
+for (const type of ['pointerup', 'pointercancel', 'blur']) addEventListener(type, () => { sliding = false; });
+document.addEventListener('click', (e) => { const el = e.target.closest('.oeuf'); if (el) gather(el); }); // clavier
 
 function giveBox() {
   if (S.phase !== 'market' || S.lesson || me().ordered || !S.seen.includes('secret')) return '';
@@ -186,8 +240,11 @@ function phase() {
     return `<h1>${title}</h1><div class="panneau planche rappel">${lines.map((l) => `<p>${l}</p>`).join('')}</div>${readyBtn(T.understood)}`;
   }
   switch (S.phase) {
-    case 'spring': return `<h1>${T.newYear(S.year)}</h1>${big(p.net, `<b>${S.year === 1 ? T.stake : T.salary}</b><br>${T.payP}`, thing('billets'))}${readyBtn(T.next)}`;
+    case 'spring': return `<h1>${T.newYear(S.year)}</h1>${big(p.net, `<b>${S.year === 1 ? T.stake : T.salary}</b><br>${T.payP}`, thing('billets'))}${forecast()}${readyBtn(T.next)}`;
     case 'market': return market();
+    case 'bought': return `<h1>${T.lookTv}</h1>${readyBtn(T.next)}`;
+    // Le temps de l'été se découvre d'abord ensemble, sur la TV.
+    case 'weather': return Date.now() < suspense ? `<h1>${T.lookTv}</h1><p class="mot">${T.whatWeather}</p>` : `<h1>${S.weather.value > 0 ? T.hotT : T.rainT}</h1>${gazette(newsLine(summerNews(S.weather), T.news[newsId(summerNews(S.weather))][1]))}${readyBtn(T.next)}`;
     case 'reveal': {
       if (!S.nextCard) { const seen = told(); return `<h1>${T.lookTv}</h1>${seen}${readyBtn(seen ? T.readBtn : T.next)}`; }
       const o = S.nextCard.owner;
@@ -195,7 +252,6 @@ function phase() {
       if (o === null) return `<h1>${T.lookTv}</h1>${foot(btn(T.nextNews, 'reveal'))}`;
       return `<h1>${T.lookTv}</h1><p class="mot">${T.willShow(name(o))}</p>`;
     }
-    case 'bilan': return `<h1>${T.recapT}</h1>${told()}${readyBtn(T.next)}`;
     case 'foxvote': {
       if (p.voted) return `<h1>${T.votedT}</h1>${pawn('renard', 'malin', 'vedette')}<p class="mot">${T.votedP}</p>`;
       const sale = ASSETS.reduce((t, a) => t + p.shares[a] * Math.max(0, S.prices[a] - S.rules.sellFee), 0);
@@ -205,7 +261,8 @@ function phase() {
     case 'foxroll': return S.foxRoll === null
       ? `<h1>${T.foxRollT}</h1>${pawn('renard', 'malin', 'vedette')}<p class="mot">${T.foxRollP}</p>${foot(btn(T.roll, 'foxroll'))}`
       : `<h1>${S.foxGone ? T.left1 : T.stay1}</h1><div class="le-de">${die(S.foxRoll)}</div>${readyBtn(T.next)}`;
-    case 'winter': return `<h1>${T.closeT(S.year)}</h1>${closing(p)}${readyBtn(S.year < S.years ? T.toYear(S.year + 1) : T.toEnd)}`;
+    case 'winter': return harvest(p);
+    case 'closing': return `<h1>${T.closeT(S.year)}</h1>${closing(p)}${readyBtn(S.year < S.years ? T.toYear(S.year + 1) : T.toEnd)}`;
     case 'end': {
       const granny = S.ranking.find((x) => x.who === 'mamie').wealth;
       const mine = S.ranking.find((x) => x.who === pid()).wealth;
@@ -268,7 +325,8 @@ function show(html) {
 function render() {
   $('tabs').innerHTML = S.me.length > 1 ? S.me.map((i, k) => `<button data-a="tab" data-i="${k}" class="${k === tab ? 'on' : ''}" style="--p:var(--${S.players[i].color})">${pawn(S.players[i].color)}${name(i)}</button>`).join('') : '';
   if (!S.me.length || adding) { show(S.phase === 'lobby' ? joinForm() : message(T.started, T.startedP)); return; }
-  const p = me();
+  const p = { ...me() };
+  p.cash += inHand(p);
   // Argent + parts = total : la même addition, au même endroit, du début à la fin.
   const sum = `<div class="somme"><span class="argent"><small>${T.cash}</small><strong>${amount(p.cash)}</strong><em>${T.cashS}</em></span><i>+</i><span class="enparts"><small>${T.inShares}</small><strong>${amount(worth(p))}</strong><em>${T.sharesS}</em></span><i>=</i><span class="total"><small>${T.total}</small><strong>${amount(p.cash + worth(p))}</strong></span></div>`;
   const head = `<header class="moi planche" style="--p:var(--${p.color})"><div class="portrait">${pawn(p.color, moodOf(p))}</div><div><b>${esc(p.name)}</b><em>${S.year ? T.year(S.year, S.years) : T.diving}</em></div>${S.year ? sum : ''}</header>`;
@@ -308,6 +366,7 @@ document.addEventListener('click', async (e) => {
   else if (a === 'more' || a === 'less') { orders[k] = (orders[k] || 0) + (a === 'more' ? 1 : -1); render(); }
   else if (a === 'zero') { delete orders[k]; render(); }
   else if (a === 'trade') { if (await act({ type: 'trade', orders })) scrollTo(0, 0); }
+  else if (a === 'rafle') [...document.querySelectorAll('.oeuf:not(.pris)')].forEach((el, n) => setTimeout(() => { const x = document.querySelector(`[data-egg=${el.dataset.egg}][data-i="${el.dataset.i}"]`); if (x) gather(x); }, n * 70));
   else if (a === 'undo') { orders = { ...me().order }; act({ type: 'undo' }); }
   else if (a === 'ballot') { ballot = k; render(); }
   else if (a === 'vote') { const flee = ballot === 'flee'; if (await act({ type: 'vote', flee })) { ballot = null; render(); } }
