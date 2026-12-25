@@ -1,8 +1,8 @@
 """Atelier son de Couac Street : jouer une partition, sculpter un bruit, écrire un MP3.
 
-Rien n'est enregistré ni téléchargé : les musiques sont écrites note par note dans
-musiques.py et jouées par FluidSynth avec la banque libre MuseScore_General (MIT) ;
-les bruitages de bruitages.py sont calculés ici, à partir de sinus et de bruit.
+Les musiques sont écrites note par note dans musiques.py et jouées par FluidSynth avec la
+banque libre MuseScore_General (MIT). Les bruitages de bruitages.py sont calculés ici, à partir
+de sinus et de bruit, sauf les couacs : ce sont de vrais canards (prises/canards.mp3, CC0).
 """
 import os
 import re
@@ -12,7 +12,7 @@ import wave
 
 import mido
 import numpy as np
-from scipy.signal import butter, fftconvolve, sosfilt
+from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
 
 SR = 44100
 BANQUE = os.environ.get('BANQUE_SON', '/usr/share/sounds/sf3/MuseScore_General.sf3')
@@ -171,7 +171,7 @@ def goutte(f=500, d=0.12, monte=2.2):
 def voix(d, f0, formants, rape=0.35, air=0.12, attaque=0.012, chute=0.05, pente=0.9):
     """Une gorge : des harmoniques sculptées par des formants mobiles.
 
-    f0 et chaque formant sont des lignes brisées ; `rape` donne le côté éraillé du canard.
+    f0 et chaque formant sont des lignes brisées ; `rape` donne le côté éraillé.
     """
     n = int(d * SR)
     t = temps(d)
@@ -190,12 +190,30 @@ def voix(d, f0, formants, rape=0.35, air=0.12, attaque=0.012, chute=0.05, pente=
     return x * e * np.linspace(1, 0.65, n) / np.abs(x).max()
 
 
-def couac(f=300, d=0.2, ouvert=1.0, chute=0.7, rape=0.4):
-    """« Cou-ac » : la bouche s'ouvre d'un coup puis claque."""
-    return voix(d, [(0, f * 0.82), (0.16, f * 1.08), (0.5, f), (1, f * chute)],
-                [([(0, 450), (0.22, 950 * ouvert), (0.75, 1000 * ouvert), (1, 600)], 170, 1.0),
-                 ([(0, 850), (0.25, 1750 * ouvert), (0.75, 1650 * ouvert), (1, 1200)], 220, 0.8),
-                 ([(0, 2500), (1, 2900 * ouvert)], 350, 0.45)], rape=rape)
+_prises = {}
+
+
+def canard(debut, fin, vitesse=1.0):
+    """Un extrait de l'enregistrement de vrais canards, entre deux instants en secondes.
+
+    `vitesse` change un peu la taille du canard : 0.9 plus gros, 1.1 plus petit.
+    """
+    if 'canards' not in _prises:
+        brut = subprocess.run(['ffmpeg', '-v', 'quiet', '-i', os.path.join(os.path.dirname(__file__), 'prises', 'canards.mp3'),
+                               '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], check=True, stdout=subprocess.PIPE).stdout
+        _prises['canards'] = filtre(np.frombuffer(brut, '<f4').astype(float), bas=170, ordre=4)  # sans le ronflement du lieu
+    x = _prises['canards'][int(debut * SR):int(fin * SR)]
+    x = resample_poly(x, 100, round(100 * vitesse))
+    t = np.arange(len(x)) / SR
+    return x * np.minimum(1, t / 0.006) * np.minimum(1, (t[-1] - t) / 0.03) / np.abs(x).max()
+
+
+# Des couacs isolés, nets, pour les foules.
+SEULS = ((0.37, 0.71), (0.79, 1.15), (1.40, 1.66), (1.87, 2.14), (5.38, 5.46), (5.67, 5.90), (6.12, 6.27), (18.30, 18.44), (18.49, 18.67), (19.19, 19.34))
+
+
+def couac(k, vitesse=1.0):
+    return canard(*SEULS[k % len(SEULS)], vitesse)
 
 
 def pose(total, *couches):

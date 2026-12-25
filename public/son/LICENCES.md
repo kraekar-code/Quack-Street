@@ -2,11 +2,12 @@
 
 **Couac Street, projet [kraekar-code/Quack-Street](https://github.com/kraekar-code/Quack-Street), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr).**
 
-Tout est original : aucun enregistrement, aucune musique existante, aucun générateur de musique.
+Tout est original, sauf les couacs : ce sont de vrais canards. Aucune musique existante, aucun générateur de musique.
 
 | Fichiers | Origine |
 | --- | --- |
 | `m-*.mp3` | Musiques écrites note par note dans `outils/son/musiques.py`, jouées par FluidSynth avec la banque d'instruments MuseScore_General |
+| `couac-*.mp3`, et les couacs entendus dans `envol`, `tuile`, `fanfare-couac`, `fanfare-gagne`, `n-file-attente`, `n-coin-coin` | Extraits de [« Ducks »](https://bigsoundbank.com/ducks-s0276.html), enregistré par Denis Chardonnet, BigSoundBank (Joseph Sardin), licence CC0. Découpés, filtrés, hauteur légèrement ajustée |
 | les autres | Bruitages calculés par `outils/son/bruitages.py` (sinus et bruit filtrés), certains accompagnés de quelques notes de la même banque |
 
 ## La banque d'instruments

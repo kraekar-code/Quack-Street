@@ -9,7 +9,7 @@ import sys
 
 import numpy as np
 
-from atelier import (SR, Morceau, bois, couac, courbe, ecris, env, filtre, goutte, hasard, pose, salle, souffle, temps,
+from atelier import (SR, Morceau, bois, canard, couac, courbe, ecris, env, filtre, goutte, hasard, pose, salle, souffle, temps,
                      tinte, voix)
 
 
@@ -26,29 +26,25 @@ def joue(bpm, *parties, percu=(), queue=1.5):
 
 
 # --- Les canards -----------------------------------------------------------
-def c_bivouac():  # posé : deux couacs graves, il a tout calculé
-    return pose(0.95, (0, couac(205, 0.24, 0.86), 0.9), (0.42, couac(188, 0.32, 0.84, 0.62), 1))
+# De vrais canards : chacun a son phrasé, choisi dans l'enregistrement, et à peine sa taille.
+def c_bivouac():  # posé : deux longs couacs graves
+    return pose(1.2, (0, canard(0.37, 0.71, 0.88), 1), (0.52, canard(0.79, 1.15, 0.86), 1))
 
 
-def c_rafale():  # pressée : trois couacs en escalier
-    return pose(0.75, (0, couac(290, 0.11), 0.8), (0.15, couac(335, 0.11), 0.9), (0.3, couac(400, 0.24, 1.08, 0.75), 1))
+def c_rafale():  # pressée : trois couacs d'affilée, sans respirer
+    return pose(0.8, (0, canard(18.28, 18.92, 1.05), 1))
 
 
-def c_cire():  # rieur : la voix remonte, avec une goutte
-    haut = voix(0.32, [(0, 250), (0.4, 285), (1, 420)],
-                [([(0, 450), (0.3, 950), (1, 1050)], 170, 1), ([(0, 900), (0.3, 1750), (1, 2000)], 220, 0.8), ([(0, 2600), (1, 3000)], 350, 0.45)])
-    return pose(0.95, (0, couac(265, 0.16), 0.9), (0.24, haut, 1), (0.6, goutte(700, 0.13), 0.5), (0.74, goutte(950, 0.1), 0.35))
+def c_cire():  # rieur : la cascade qui descend
+    return pose(1.7, (0, canard(1.39, 3.06), 1))
 
 
-def c_volt():  # électrique : une rafale de petits couacs aigus
-    return pose(0.75, *((k * 0.085, couac(470 + 22 * k, 0.065, 1.2, 0.8, 0.3), 0.75 + 0.05 * k) for k in range(5)), (0.45, couac(560, 0.16, 1.22, 0.65, 0.3), 1))
+def c_volt():  # vif : des coups de bec aigus
+    return pose(0.9, (0, canard(5.37, 5.47, 1.2), 0.9), (0.12, canard(5.37, 5.47, 1.25), 0.9), (0.27, canard(5.66, 5.90, 1.2), 1), (0.52, canard(6.11, 6.28, 1.22), 1))
 
 
-def c_mamie():  # chevrotante : un long couac de grande dame
-    n = 40
-    tremble = [(i / n, 172 * (1 + 0.07 * np.sin(i * 1.9)) * (1.05 - 0.25 * i / n)) for i in range(n + 1)]
-    x = voix(0.75, tremble, [([(0, 420), (0.2, 820), (0.8, 860), (1, 500)], 150, 1), ([(0, 800), (0.25, 1500), (1, 1100)], 200, 0.7), ([(0, 2400), (1, 2600)], 300, 0.4)], rape=0.5, chute=0.15)
-    return pose(1.15, (0, couac(195, 0.14, 0.85), 0.7), (0.24, x, 1))
+def c_mamie():  # enrouée : la voix rauque et basse du colvert
+    return pose(1.2, (0, canard(8.58, 8.92, 0.94), 0.9), (0.5, canard(9.70, 10.06, 0.9), 1))
 
 
 # --- Gestes ----------------------------------------------------------------
@@ -185,7 +181,7 @@ def n_meule_cassee():
 
 
 def n_file_attente():
-    foule = [(hasard.uniform(0.2, 0.9), couac(hasard.uniform(200, 420), 0.09, 1, 0.8), 0.22, hasard.uniform(-0.9, 0.9)) for _ in range(9)]
+    foule = [(hasard.uniform(0.2, 0.9), couac(i, hasard.uniform(0.85, 1.2)), 0.22, hasard.uniform(-0.9, 0.9)) for i in range(9)]
     return nouvelle([*((t, tinte(1900, 0.6), 0.45, p) for t, p in ((0, -0.3), (0.32, 0.1), (0.64, 0.3))), *foule], 2, 1.1)
 
 
@@ -230,7 +226,7 @@ def n_grand_soleil():
 
 
 def n_coin_coin():  # beaucoup de bruit pour rien
-    bavards = [(0.02 + i * 0.075 + hasard.uniform(0, 0.03), couac(hasard.uniform(190, 520), 0.08, hasard.uniform(0.85, 1.2)), 0.65, hasard.uniform(-0.9, 0.9)) for i in range(14)]
+    bavards = [(0.02 + i * 0.14 + hasard.uniform(0, 0.04), couac(3 * i + 4, hasard.uniform(0.9, 1.3)), 0.65, hasard.uniform(-0.9, 0.9)) for i in range(9)]
     return pose(2.1, *bavards, (1.35, bois(700, 0.09), 0.9), (1.55, bois(700, 0.09), 0.9))
 
 
@@ -259,7 +255,7 @@ def renard_reste():
 
 
 def envol():
-    cris = [(0.02 + 0.14 * i, couac(hasard.uniform(330, 560), 0.12, 1.15, 0.85), 0.75 - 0.08 * i, -0.8 + 0.27 * i) for i in range(7)]
+    cris = [(0.02 + 0.14 * i, couac(i + 4, hasard.uniform(1, 1.3)), 0.75 - 0.08 * i, -0.8 + 0.27 * i) for i in range(7)]
     return pose(2.0, *ailes(18, 0.075, 1.4), *cris, (0, eau(0.6), 0.5), (0.25, glisse(420, 1500, 1.1), 0.22))
 
 
@@ -299,7 +295,7 @@ def derniere():
 def fanfare_couac():
     chef = joue(132, (56, 114, 66, 2, 'C5:.33 C5:.33 C5:.34 F5:1! A5:.5 G5:.5 A5:.5 C6:2!', 100), (61, 104, 60, 3, 'F4+A4+C5:1! F4+A4:.5 E4+Bb4:.5 F4+A4:.5 A4+C5+F5:2!', 94), (58, 110, 64, 3, 'F2:1 D2:.5 C2:.5 F2:.5 F2:2!', 96),
                 (9, 94, 76, 5.5, 'F6:.25 A6:.25 C7:.25 F7:1.25', 84), percu=[*((k / 8, 38, 34 + 3 * k) for k in range(16)), (3, 49, 92), (5.5, 49, 104), (5.5, 36, 104)], queue=2)
-    choeur = [(2.65 + 0.02 * i, couac(f, 0.42, o, 0.7), 0.35, p) for i, (f, o, p) in enumerate(((200, 0.86, -0.7), (300, 1, -0.2), (400, 1.1, 0.3), (510, 1.2, 0.7)))]
+    choeur = [(2.65 + 0.02 * i, couac(k, v), 0.35, p) for i, (k, v, p) in enumerate(((0, 0.86, -0.7), (1, 1, -0.2), (2, 1.05, 0.3), (5, 1.2, 0.7)))]
     return pose(5.4, (0, chef, 2.2), *choeur, *((3.3 + 0.12 * i, bois(900 + 200 * (i % 3), 0.05), 0.35, -0.8 + 0.3 * i) for i in range(6)))
 
 
@@ -328,7 +324,7 @@ def paie():
 def tuile():
     """Elle glisse sur le toit, tombe... et quelqu'un la reçoit."""
     casse = [(0.72 + hasard.exponential(0.06), tinte(hasard.uniform(900, 2600), 0.12, ((1, 1, 8), (1.7, 0.7, 10), (2.9, 0.5, 12))), 0.4, hasard.uniform(-0.8, 0.8)) for _ in range(9)]
-    return pose(1.6, (0, grince(0.35, 70, 120), 0.4, -0.4), (0.3, glisse(1500, 380, 0.42), 0.35), (0.72, filtre(souffle(0.2, 150, 2500) * env(0.2, 0.002, 7), haut=2500) * 3, 1), *casse, (1.0, couac(260, 0.3, 0.95, 0.5), 0.7))
+    return pose(1.6, (0, grince(0.35, 70, 120), 0.4, -0.4), (0.3, glisse(1500, 380, 0.42), 0.35), (0.72, filtre(souffle(0.2, 150, 2500) * env(0.2, 0.002, 7), haut=2500) * 3, 1), *casse, (1.0, couac(0, 0.95), 0.8))
 
 
 def oeuf():

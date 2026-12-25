@@ -46,4 +46,4 @@ Pour jouer en anglais (Quack Street), touchez « English version » sur l'écran
 
 ## Crédits
 
-Direction artistique « La Mare en boîte », projet kraekar-code/Quack-Street, CC BY 4.0 : origine et adaptations dans [`public/art/LICENCES.md`](public/art/LICENCES.md). Musiques et bruitages originaux, CC BY 4.0 : fabrication et instruments dans [`public/son/LICENCES.md`](public/son/LICENCES.md). Polices Bree Serif et Nunito Sans (SIL Open Font License 1.1, textes dans `public/fonts/`). QR codes par qrcode-generator de Kazuhiko Arase (licence MIT).
+Direction artistique « La Mare en boîte », projet kraekar-code/Quack-Street, CC BY 4.0 : origine et adaptations dans [`public/art/LICENCES.md`](public/art/LICENCES.md). Musiques et bruitages originaux, CC BY 4.0, et vrais canards enregistrés par Denis Chardonnet (BigSoundBank, CC0) : fabrication et instruments dans [`public/son/LICENCES.md`](public/son/LICENCES.md). Polices Bree Serif et Nunito Sans (SIL Open Font License 1.1, textes dans `public/fonts/`). QR codes par qrcode-generator de Kazuhiko Arase (licence MIT).
