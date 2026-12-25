@@ -62,3 +62,14 @@ couac-or{display:inline-block;width:.72em;height:.72em;margin-left:.16em;vertica
 .lettre::before{content:"";position:absolute;inset:0;background:linear-gradient(#e6d6ae,#f7edd2);clip-path:polygon(0 0,100% 0,50% 68%);filter:drop-shadow(0 2px 1px #0005)}
 .lettre i{position:absolute;left:50%;top:58%;width:44px;height:44px;margin:-22px;border-radius:50%;display:grid;place-items:center;font:400 28px/1 var(--titre);color:#ffe3d6;background:radial-gradient(circle at 38% 32%,#d9553f,#9e2b1c 70%);box-shadow:0 3px 4px #0006,inset 0 0 0 4px #b53a28}
 .dor{filter:sepia(1) saturate(6) hue-rotate(-8deg) brightness(.98) drop-shadow(0 0 8px #ffca54cc)!important}
+
+/* Le cap des dix ans, et une part coupée en deux */
+.double{list-style:none;margin:0;padding:0}
+.double li{display:grid;grid-template-columns:1.5em 1fr auto auto auto;gap:.4em;align-items:center;padding:.35em 0;border-top:2px solid #d9b57a}
+.double li:first-child{border-top:0}
+.double img,.double svg,.double .lettre{width:1.4em;height:1.4em;object-fit:contain}
+.double s{color:var(--soft)}.double b{font-weight:900;white-space:nowrap}
+.double .vers,.coupe .vers{display:block;width:1em;height:.8em;background:var(--gold);-webkit-clip-path:polygon(0 32%,55% 32%,55% 0,100% 50%,55% 100%,55% 68%,0 68%);clip-path:polygon(0 32%,55% 32%,55% 0,100% 50%,55% 100%,55% 68%,0 68%)}
+.coupe{display:flex;align-items:center;justify-content:center;gap:1em}
+.coupe>span{text-align:center}.coupe .art{display:inline-block;width:4.4em}.coupe .art img{max-width:100%}
+.coupe b{display:block;font-weight:900;font-size:1.25em;white-space:nowrap}.coupe small{color:var(--soft);font-weight:800}

@@ -18,6 +18,8 @@ const amount = (n) => money(n) + COIN;
 const change = (n) => signed(n) + COIN;
 const couacs = (n) => `${money(n)}${NB}${UNIT}`;
 const s = (n) => (n > 1 ? 's' : '');
+// Les montants qui doublent tous les dix ans : « {steal} » devient le montant du moment.
+const fill = (t) => t.replace(/\{(\w+)\}/g, (_, k) => money(S.rules[k]));
 
 const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>';
 
@@ -26,9 +28,9 @@ const FR = {
   pitch: 'Des canards, des commerces et un renard.',
   shop: { moulin: 'Moulin', boulangerie: 'Boulangerie', glacier: 'Glacier', panier: 'Grand Panier' },
   becs: {
-    vol: ['Pickpocket', 'Prends 30 Couacs à un joueur.'], longuevue: ['Longue-vue', 'Lis la nouvelle secrète d’un joueur.'],
+    vol: ['Pickpocket', 'Prends {steal} Couacs à un joueur.'], longuevue: ['Longue-vue', 'Lis la nouvelle secrète d’un joueur.'],
     rachat: ['Offre forcée', 'Achète une part à un joueur, au prix du jour.'], rumeur: ['Fausse rumeur', 'Fais baisser un commerce de 20.'],
-    cadeau: ['Coup de chance', 'Reçois 30 Couacs.'], parapluie: ['Parapluie', 'Bloque tout seul le prochain coup contre toi.'],
+    cadeau: ['Coup de chance', 'Reçois {gift} Couacs.'], parapluie: ['Parapluie', 'Bloque tout seul le prochain coup contre toi.'],
   },
   becDid: {
     vol: (a, b, n) => `${a} chipe ${n} à ${b}`, longuevue: (a, b) => `${a} lit le secret de ${b}`, rachat: (a, b, n, x) => `${a} rachète une part à ${b} (${x}) pour ${n}`,
@@ -51,6 +53,10 @@ const FR = {
   accGold: 'Œufs d’or de patron', accBecs: 'Coups de bec', accSchool: 'Métier', accBlow: 'Coups durs', accInterest: 'Prix de l’emprunt', accBills: 'Coups durs et emprunt', accEggsAll: 'Œufs ramassés', accBetween: 'Entre joueurs',
   extras: 'Nouveautés', extrasT: 'Que voulez-vous ajouter ?', extrasP: 'Une nouveauté de plus à chaque partie, c’est le mieux pour apprendre.', fresh: 'Nouveau !',
   extra: { patron: ['Les patrons', 'Qui a le plus de parts dirige le commerce et gagne un œuf d’or.'], becs: ['Les coups de bec', 'Une carte chaque printemps, à jouer contre les autres.'], metiers: ['Les métiers', 'Un métier unique : un meilleur salaire et un petit pouvoir.'], durs: ['Les coups durs', 'Une facture surprise : sans assez d’argent, il faut vendre.'], emprunt: ['L’emprunt', 'De l’argent tout de suite, à rendre plus cher trois ans après.'] },
+  tellRanks: 'La récolte de l’année, puis le classement...', tellHarvest: 'La récolte de l’année...', veiled: 'surprise cet hiver', harvestYear: (y) => `La récolte de l’année ${y}`, accStand: 'Le Glacier', accCosts: 'Dépenses', accGoldAll: 'Œufs d’or', accYear: 'En tout, cette année', ranksT: (y) => `Classement, année ${y}`, passes: (n) => `dépasse ${n}`, newLead: 'prend la tête !', keepsLead: 'reste en tête', seeHarvest: 'Revoir la récolte', seeRanks: 'Voir le classement', lead: 'Et en tête...',
+  lengthT: 'Durée', length: (n) => `${n} ans`, lengthS: { 10: 'environ 10 à 15 min', 20: 'environ 20 à 30 min', 30: 'environ 30 à 45 min' },
+  buyMax: (n) => `Max (${n})`, sellAll: (n) => `Tout (${n})`, five: '+ 5', five0: '− 5',
+  stop: { dixans: (y) => `${y} ans déjà !`, division: () => 'Une part en devient deux' }, doubles: 'Tout ceci double', oneShare: '1 part', twoShares: '2 parts', splitP: 'Ta fortune ne change pas.', splitYou: (n, a) => `Tu as maintenant ${n} parts : ${a}`, blowT: 'Coups durs', splitEggs: 'et deux fois plus d’œufs',
   kPay: 'on paie', kRush: 'vente en urgence', kNow: 'tout de suite', kLater: (n) => `${n} ans après`, kMost: 'le plus de parts',
   titleGold: (n) => `Grand patron : ${n} œuf${s(n)} d’or`, titleBec: (n) => `Roi du coup de bec : ${n} coup${s(n)}`,
   risk: { moulin: 'Prudent', boulangerie: 'Équilibrée', glacier: 'Ambitieux', panier: 'Mélange des trois' },
@@ -112,10 +118,10 @@ const FR = {
     glacier: ['La météo', 'Six cases : chaque soleil est une chance sur six qu’il fasse chaud. Chaud, le Glacier gagne 50 ; pluvieux, il perd 50.'],
     secret: ['Une nouvelle secrète', 'Ce qui va arriver cet automne. Deux joueurs en reçoivent une chaque année, à tour de rôle.'],
     panier: ['Le Grand Panier', 'Un petit morceau des trois commerces. Son prix est leur moyenne.'],
-    patron: ['Le patron', 'Celui qui a le plus de parts d’un commerce, deux au moins. Il gagne un œuf d’or de 30 chaque hiver.'],
-    metiers: ['Le métier', 'Il coûte 100 une seule fois, ajoute 20 à ton salaire chaque année et donne un pouvoir. Chaque métier est unique.'],
-    durs: ['Un coup dur', 'Une facture en fin d’automne. Chacun en reçoit deux dans la partie, sans savoir quand.'],
-    emprunt: ['L’emprunt', 'Tu reçois 200, tu rends 260 trois ans après. Ta dette est retirée de ta fortune.'],
+    patron: ['Le patron', 'Celui qui a le plus de parts d’un commerce, deux au moins. Il gagne un œuf d’or de {goldenEgg} chaque hiver.'],
+    metiers: ['Le métier', 'Il coûte {schoolCost} une seule fois, ajoute {raise} à ton salaire chaque année et donne un pouvoir. Chaque métier est unique.'],
+    durs: ['Un coup dur', 'Une facture en fin d’automne. Chacun en reçoit deux tous les dix ans, sans savoir quand.'],
+    emprunt: ['L’emprunt', 'Tu reçois {loan}, tu rends {owed} trois ans après. Ta dette est retirée de ta fortune.'],
     becs: ['Un coup de bec', 'Une carte à jouer au printemps. On ne vise ni deux fois le même canard, ni le dernier.'],
     renard: ['Le renard', 'Il fait peur et tous les prix baissent. Souvent, ils remontent ensuite.'],
     total: ['Au total', 'Ton argent, plus ce que valent tes parts aujourd’hui. Le plus grand total gagne.'],
@@ -138,9 +144,9 @@ const EN = {
   pitch: 'Ducks, shops and one sly fox.',
   shop: { moulin: 'Windmill', boulangerie: 'Bakery', glacier: 'Ice cream stand', panier: 'Big Basket' },
   becs: {
-    vol: ['Pickpocket', 'Take 30 Quacks from a player.'], longuevue: ['Spyglass', 'Read a player’s secret news.'],
+    vol: ['Pickpocket', 'Take {steal} Quacks from a player.'], longuevue: ['Spyglass', 'Read a player’s secret news.'],
     rachat: ['Forced offer', 'Buy a share off a player, at today’s price.'], rumeur: ['False rumour', 'Make a shop drop by 20.'],
-    cadeau: ['Lucky break', 'Get 30 Quacks.'], parapluie: ['Umbrella', 'Blocks the next peck against you, all by itself.'],
+    cadeau: ['Lucky break', 'Get {gift} Quacks.'], parapluie: ['Umbrella', 'Blocks the next peck against you, all by itself.'],
   },
   becDid: {
     vol: (a, b, n) => `${a} pinches ${n} from ${b}`, longuevue: (a, b) => `${a} reads ${b}’s secret`, rachat: (a, b, n, x) => `${a} buys a share off ${b} (${x}) for ${n}`,
@@ -163,6 +169,10 @@ const EN = {
   accGold: 'Boss’s golden eggs', accBecs: 'Pecks', accSchool: 'Trade', accBlow: 'Hard knocks', accInterest: 'Cost of the loan', accBills: 'Hard knocks and loan', accEggsAll: 'Eggs collected', accBetween: 'Between players',
   extras: 'Extras', extrasT: 'What would you like to add?', extrasP: 'One new thing per game is the best way to learn.', fresh: 'New!',
   extra: { patron: ['Bosses', 'Whoever has the most shares runs the shop and earns a golden egg.'], becs: ['Pecks', 'A card every spring, to play against the others.'], metiers: ['Trades', 'A trade of your own: a better salary and a little power.'], durs: ['Hard knocks', 'A surprise bill: without enough money, you must sell.'], emprunt: ['The loan', 'Money right away, to pay back with extra three years later.'] },
+  tellRanks: 'The year’s harvest, then the ranking...', tellHarvest: 'The year’s harvest...', veiled: 'surprise this winter', harvestYear: (y) => `The harvest of year ${y}`, accStand: 'Ice cream stand', accCosts: 'Costs', accGoldAll: 'Golden eggs', accYear: 'In all, this year', ranksT: (y) => `Ranking, year ${y}`, passes: (n) => `overtakes ${n}`, newLead: 'takes the lead!', keepsLead: 'still in the lead', seeHarvest: 'See the harvest again', seeRanks: 'See the ranking', lead: 'And the leader is...',
+  lengthT: 'Length', length: (n) => `${n} years`, lengthS: { 10: 'about 10 to 15 min', 20: 'about 20 to 30 min', 30: 'about 30 to 45 min' },
+  buyMax: (n) => `Max (${n})`, sellAll: (n) => `All (${n})`, five: '+ 5', five0: '− 5',
+  stop: { dixans: (y) => `${y} years already!`, division: () => 'One share becomes two' }, doubles: 'All of this doubles', oneShare: '1 share', twoShares: '2 shares', splitP: 'Your fortune does not change.', splitYou: (n, a) => `You now own ${n} shares: ${a}`, blowT: 'Hard knocks', splitEggs: 'and twice as many eggs',
   kPay: 'you pay', kRush: 'rushed sale', kNow: 'right away', kLater: (n) => `${n} years later`, kMost: 'the most shares',
   titleGold: (n) => `Big boss: ${n} golden egg${s(n)}`, titleBec: (n) => `Top pecker: ${n} peck${s(n)}`,
   risk: { moulin: 'Careful', boulangerie: 'Balanced', glacier: 'Ambitious', panier: 'Mix of all three' },
@@ -217,10 +227,10 @@ const EN = {
     glacier: ['The forecast', 'Six boxes: each sun is one chance in six of a hot summer. Hot, the Ice cream stand gains 50; rainy, it loses 50.'],
     secret: ['Secret news', 'What will happen this autumn. Two players get one each year, taking turns.'],
     panier: ['The Big Basket', 'A small piece of all three shops. Its price is their average.'],
-    patron: ['The boss', 'Whoever has the most shares of a shop, two at least. They earn a golden egg of 30 every winter.'],
-    metiers: ['A trade', 'It costs 100 once, adds 20 to your salary every year and gives you a power. Each trade is unique.'],
-    durs: ['A hard knock', 'A bill at the end of autumn. Everyone gets two per game, without knowing when.'],
-    emprunt: ['The loan', 'You get 200 and pay back 260 three years later. Your debt is taken off your wealth.'],
+    patron: ['The boss', 'Whoever has the most shares of a shop, two at least. They earn a golden egg of {goldenEgg} every winter.'],
+    metiers: ['A trade', 'It costs {schoolCost} once, adds {raise} to your salary every year and gives you a power. Each trade is unique.'],
+    durs: ['A hard knock', 'A bill at the end of autumn. Everyone gets two every ten years, without knowing when.'],
+    emprunt: ['The loan', 'You get {loan} and pay back {owed} three years later. Your debt is taken off your wealth.'],
     becs: ['A peck', 'A card to play in spring. No duck is targeted twice, and never the last one.'],
     renard: ['The fox', 'It scares everyone and all prices fall. Often, they climb back afterwards.'],
     total: ['Total', 'Your money, plus what your shares are worth today. The biggest total wins.'],

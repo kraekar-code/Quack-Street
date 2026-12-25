@@ -4,7 +4,7 @@ const stage = $('stage');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const SEASON = {
   lobby: 'printemps', spring: 'printemps', becs: 'printemps', bills: 'automne', market: 'ete', bought: 'ete', weather: 'ete',
-  reveal: 'automne', foxvote: 'automne', foxroll: 'automne', winter: 'hiver', closing: 'hiver', end: 'hiver',
+  reveal: 'automne', foxvote: 'automne', foxroll: 'automne', winter: 'hiver', closing: 'hiver', etape: 'hiver', end: 'hiver',
 };
 const YEAR = ['printemps', 'ete', 'automne', 'hiver'];
 const seasonOf = (st) => SEASON[st.phase];
@@ -141,7 +141,7 @@ function drawPrices() {
 
 // Ce que le Glacier réinvestit se voit : après une bonne année, son œuf devient un chariot de plus, qui reste.
 function drawCarts() {
-  const n = S.carts;
+  const n = Math.min(S.carts, 9); // dans les longues parties, la file s'arrête à neuf
   const grew = S.phase === 'winter' && S.stand.growth > 0;
   const born = grew && !calm.matches;
   $('chariots').classList.toggle('ouvre', born);
@@ -358,6 +358,9 @@ function cause() {
   return T.shop[c.kind] || T.news[newsId(c)][0];
 }
 let atWinter = null; // les fortunes en entrant dans l'hiver : la récolte s'y ajoute sous les yeux de tous
+// De l'automne au bilan, les totaux sont cachés : on voit ce qui tombe, pas encore qui passe devant.
+const VEILED = ['reveal', 'foxvote', 'foxroll', 'bills', 'winter', 'closing'];
+let order = []; // l'ordre d'avant l'automne, qui ne trahit rien
 let settle = null; // le moment où les places changent, une fois la cause lue
 function drawBoard() {
   const el = $('rangs');
@@ -395,8 +398,13 @@ function rankRows(keep) {
   const el = $('rangs');
   if (!el.querySelector('h3')) el.insertAdjacentHTML('afterbegin', `<h3>${T.fortune}<small>${T.fortuneIs}</small></h3>`);
   for (const old of el.querySelectorAll('.place')) if (!S.board.some((b) => b.color === old.dataset.c)) old.remove();
+  const veil = VEILED.includes(S.phase);
+  set(el.querySelector('h3 small'), veil ? T.veiled : T.fortuneIs);
+  el.classList.toggle('voile', veil);
+  if (!veil) order = S.board.map((b) => b.color);
+  else if (!order.length) order = S.players.map((p) => p.color).concat('mamie'); // page rouverte en plein automne
   el.style.height = `${S.board.length * 56 + 60}px`;
-  S.board.forEach((b, i) => {
+  (veil ? [...S.board].sort((a, b) => order.indexOf(a.color) - order.indexOf(b.color)) : S.board).forEach((b, i) => {
     let row = el.querySelector(`[data-c="${b.color}"]`);
     if (!row) {
       el.insertAdjacentHTML('beforeend', `<div class="place" data-c="${b.color}" style="--p:var(--${b.color})"></div>`);
@@ -404,10 +412,10 @@ function rankRows(keep) {
     }
     const place = 1 + S.board.filter((o) => o.total > b.total).length;
     row.style.transform = `translateY(${i * 56 + 42}px)`;
-    row.classList.toggle('tete', place === 1);
+    row.classList.toggle('tete', !veil && place === 1);
     const note = keep || rowFor === boardKey() ? row.querySelector('span')?.innerHTML || '' : '';
     delete row.dataset.html;
-    set(row, `<i>${place}</i>${pawn(b.color)}<b>${amount(b.total)}</b><span>${note}</span>`);
+    set(row, `<i>${veil ? '' : place}</i>${pawn(b.color)}<b>${veil ? '?' : amount(b.total)}</b><span>${note}</span>`);
   });
   rowFor = boardKey();
 }
@@ -435,7 +443,8 @@ function cue() {
     case 'becs': return say('becs');
     case 'bills': return say('factures');
     case 'weather': return say(S.weather.value > 0 ? 'ete-chaud' : 'ete-pluie');
-    case 'closing': return say('compte');
+    case 'closing': return say(finale && finale.act === 2 ? 'classement' : 'compte');
+    case 'etape': return say(S.stop.kind);
     case 'reveal': {
       if (!S.nextCard) return { id: null, t: T.readT, p: T.readP };
       const o = S.nextCard.owner;
@@ -527,26 +536,159 @@ function drawNews() {
   set(el, `<header>${T.gazette}</header><div class="scene ${c.value > 0 ? '' : c.value < 0 ? 'mauvaise' : 'neutre'}">${img(`nouvelles/${id}`)}${now}</div><div class="recit"><span class="qui">${label}${soon ? '' : pager}</span><h1>${T.news[id][0]}</h1><p>${T.news[id][1]}</p>${effect}</div>${soon || !single ? '' : `<div class="tableau">${curve(S.priceLog.slice(0, c.at), c.kind, 330, 330, { last: true })}</div>`}`);
 }
 
-// --- La fin de l'année : d'où vient la fortune de chacun, ligne par ligne.
+// --- La fin de l'année, en deux temps : la récolte de chacun, ligne par ligne, puis le classement, du dernier au premier.
+let finale = null; // { year, act, timer }
+const LINE = 850; // une ligne de la récolte
+const PLACE = 1000; // une place du classement
+const lastYear = () => S.year === S.years; // la dernière année, le classement est gardé pour la fin
 function drawClosing() {
-  const el = $('compte');
-  el.hidden = S.phase !== 'closing';
-  stage.classList.toggle('bouclee', !el.hidden);
-  if (el.hidden) return;
-  // Le bilan reste court : les œufs ensemble, et tout ce qui s'est passé entre joueurs sur une ligne.
-  const all = S.players.concat(S.mamie || []).map((p) => ({ ...p, account: { ...p.account, eggs: p.account.eggs + p.account.gold, between: p.account.gifts + p.account.becs, bills: p.account.blow + p.account.interest } }));
-  const row = (label, key, icon) => (['fees', 'between', 'weather', 'growth', 'school', 'bills'].includes(key) && !all.some((p) => p.account[key]) ? ''
-    : `<tr><th scope="row">${icon}${label}</th>${all.map(({ account: a }) => `<td class="${a[key] > 0 ? 'up' : a[key] < 0 ? 'down' : ''}">${a[key] ? change(a[key]) : '0'}</td>`).join('')}</tr>`);
-  const sum = (label, key, cls) => `<tr class="${cls}"><th scope="row">${label}</th>${all.map((p) => `<td>${amount(p.account[key])}</td>`).join('')}</tr>`;
-  el.classList.toggle('dense', ['fees', 'between', 'weather', 'growth', 'school', 'bills'].filter((k) => all.some((p) => p.account[k])).length > 2);
-  el.classList.toggle('serre', ['fees', 'between', 'weather', 'growth', 'school', 'bills'].filter((k) => all.some((p) => p.account[k])).length > 4);
-  set(el, `<table><thead><tr><th><h1>${T.closeT(S.year)}</h1><small>${T.accAll}</small></th>${all.map((p) => `<th scope="col" style="--p:var(--${p.color})">${pawn(p.color, mood(p))}<span>${esc(p.color === 'mamie' ? T.pawn.mamie.split(" ")[0] : p.name)}</span></th>`).join('')}</tr></thead><tbody>${sum(T.accStart, 'start', 'debut')}${row(T.accPricesAll, 'prices', shopArt('moulin'))}${row(T.accWeather, 'weather', shopArt('glacier'))}${row(T.accEggsAll, 'eggs', thing('oeuf'))}${row(T.accGrowth, 'growth', shopArt('glacier'))}${row(T.accFees, 'fees', '')}${row(T.accSchool, 'school', thing('sac'))}${row(T.accBills, 'bills', BILL)}${row(T.accBetween, 'between', thing('sac'))}${sum(T.accEnd, 'end', 'total')}</tbody></table>`);
+  const on = S.phase === 'closing';
+  stage.classList.toggle('bouclee', on);
+  if (!on) {
+    if (finale) clearTimeout(finale.timer);
+    finale = null;
+    $('compte').hidden = $('classement').hidden = true;
+    return;
+  }
+  if (finale && finale.year === S.year) return;
+  finale = { year: S.year, act: 1, timer: 0, over: false };
+  $('compte').classList.remove('fini');
+  $('classement').classList.remove('fini');
+  layHarvest();
+  layRanks();
+  showAct(1);
+  if (calm.matches || !prev) { // sans animation, ou page rouverte : tout est déjà là
+    endHarvestShow();
+    if (!lastYear()) { if (prev) finale.timer = setTimeout(ranksNow, 6000); else ranksNow(); }
+  } else finale.timer = setTimeout(() => playHarvest(0), 1000);
+}
+function showAct(n) {
+  finale.act = n;
+  $('compte').hidden = n !== 1;
+  $('classement').hidden = n !== 2;
+}
+const lines = () => [...$('compte').querySelectorAll('tbody tr:not(.total)')];
+// Les petits montants entre joueurs, et toutes les dépenses, tiennent chacun sur une ligne : le détail est sur le téléphone.
+function layHarvest() {
+  const all = S.players.concat(S.mamie || []);
+  const get = {
+    salary: (a) => a.salary, eggs: (a) => a.eggs, gold: (a) => a.gold, stand: (a) => a.weather + a.growth, prices: (a) => a.prices,
+    costs: (a) => a.fees + a.school + a.blow + a.interest, between: (a) => a.gifts + a.becs,
+  };
+  const row = (key, label, icon, art) => (['stand', 'gold', 'costs', 'between'].includes(key) && !all.some((p) => get[key](p.account)) ? ''
+    : `<tr data-art="${art}"><th scope="row">${icon}${label}</th>${all.map((p) => { const n = get[key](p.account); return `<td data-n="${n}" class="${n > 0 ? 'up' : n < 0 ? 'down' : ''}"><b>${n ? change(n) : '0'}</b></td>`; }).join('')}</tr>`);
+  $('compte').innerHTML = `<table><thead><tr><th><h1>${T.harvestYear(S.year)}</h1></th>${all.map((p) => `<th scope="col" style="--p:var(--${p.color})">${pawn(p.color, 'content')}<span>${esc(p.color === 'mamie' ? T.pawn.mamie.split(' ')[0] : p.name)}</span></th>`).join('')}</tr></thead><tbody>${row('salary', S.year === 1 ? T.stake : T.salary, thing('billets'), 'billets')}${row('eggs', T.accEggsAll, thing('oeuf'), 'oeuf')}${row('gold', T.accGoldAll, thing('oeuf', 'dor'), 'dor')}${row('stand', T.accStand, shopArt('glacier'), '')}${row('prices', T.accPricesAll, shopArt('moulin'), '')}${row('between', T.accBetween, becArt('rumeur'), '')}${row('costs', T.accCosts, BILL, '')}<tr class="total"><th scope="row">${T.accYear}</th>${all.map(() => '<td data-now="0">0</td>').join('')}</tr></tbody></table>${lastYear() ? '' : `<button class="btn doux acte" data-m="acte">${T.seeRanks}</button>`}`;
+  $('compte').style.setProperty('--ligne', `${Math.min(78, Math.floor(560 / (lines().length + 1)))}px`); // tout tient au-dessus de Mamie
+}
+// Un nombre qui défile, toujours dans le même temps, qu'il soit petit ou grand.
+function roll(el, to, html, ms = 500) {
+  const from = Number(el.dataset.now) || 0;
+  el.dataset.now = to;
+  const t0 = performance.now();
+  const id = (el.roll = (el.roll || 0) + 1);
+  const tick = (t) => {
+    if (el.roll !== id) return;
+    const k = calm.matches ? 1 : Math.min(1, Math.max(0, (t - t0) / ms));
+    el.innerHTML = html(Math.round((from + (to - from) * k) / 10) * 10);
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+const total = (n) => (n ? `<b class="${n > 0 ? 'up' : 'down'}">${change(n)}</b>` : '0');
+function addLine(tr) {
+  tr.classList.add('vue');
+  const sums = $('compte').querySelectorAll('.total td');
+  [...tr.querySelectorAll('td')].forEach((td, i) => roll(sums[i], (Number(sums[i].dataset.now) || 0) + Number(td.dataset.n), total));
+}
+function playHarvest(k) {
+  const all = lines();
+  if (k >= all.length) { endHarvestShow(); if (!lastYear()) finale.timer = setTimeout(ranksNow, 2200); return; }
+  const tr = all[k];
+  addLine(tr);
+  const cells = [...tr.querySelectorAll('td')];
+  const gains = cells.some((c) => Number(c.dataset.n) > 0);
+  const coins = tr.dataset.art === 'billets';
+  if (coins) Son.joue('paie'); else if (tr.dataset.art) Son.joue('oeuf'); else Son.joue(gains ? 'pret' : 'vente');
+  if (tr.dataset.art) cells.forEach((c, i) => drop(c, tr.dataset.art, i));
+  finale.timer = setTimeout(() => playHarvest(k + 1), LINE);
+}
+// Les billets et les œufs tombent du canard jusque dans sa case.
+function drop(cell, art, i) {
+  const n = Number(cell.dataset.n);
+  if (n <= 0) return;
+  const many = Math.min(5, art === 'oeuf' ? Math.ceil(n / S.rules.egg) : art === 'dor' ? n / S.rules.goldenEgg : 2);
+  const x = cell.offsetLeft + cell.offsetWidth / 2;
+  const top = 120;
+  const y = cell.offsetParent === null ? 300 : cell.closest('tr').offsetTop;
+  for (let k = 0; k < many; k++) {
+    $('compte').insertAdjacentHTML('beforeend', `<span class="tombe" style="left:${x + (k - (many - 1) / 2) * 34}px;top:${top}px">${thing(art === 'dor' ? 'oeuf' : art, art === 'dor' ? 'dor' : '')}</span>`);
+    const el = $('compte').lastElementChild;
+    el.animate([{ transform: 'translateY(-30px) scale(.5)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: `translateY(${y - top}px) rotate(${k % 2 ? 160 : -160}deg)`, opacity: 1, offset: 0.85 }, { transform: `translateY(${y - top + 20}px) scale(.3)`, opacity: 0 }], { duration: 620, delay: k * 45 + i * 35, easing: 'ease-in', fill: 'both' }).onfinish = () => el.remove();
+  }
+}
+function endHarvestShow() {
+  lines().filter((tr) => !tr.classList.contains('vue')).forEach(addLine);
+  $('compte').classList.add('fini');
+}
+// Le classement : caché depuis l'automne. Chaque place se découvre, et le premier se fait attendre.
+function layRanks() {
+  const now = S.board;
+  const was = new Map(now.map((b) => [b.who, b.total - b.trend]));
+  const place = (who, of) => 1 + now.filter((o) => of(o.who) > of(who)).length;
+  const today = (w) => now.find((b) => b.who === w).total;
+  const h = Math.min(132, Math.floor(610 / now.length));
+  $('classement').innerHTML = `<h1>${T.ranksT(S.year)}</h1><div class="echelle" style="--h:${h}px">${now.map((b) => {
+    const p = place(b.who, today);
+    const o = place(b.who, (w) => was.get(w));
+    const beaten = now.filter((x) => x.who !== b.who && was.get(x.who) > was.get(b.who) && x.total < b.total).map((x) => who(x.who).split(' ')[0]);
+    const lead = p === 1 ? (o === 1 ? T.keepsLead : T.newLead) : '';
+    const say = [lead, beaten.length && T.passes(beaten.join(', '))].filter(Boolean).join(' · ');
+    return `<div class="marche ${p === 1 ? 'premier' : ''}" data-c="${b.color}" data-to="${b.total}" data-from="${was.get(b.who)}" data-d="${o - p}" style="--p:var(--${b.color})"><i>${p}</i><span class="cache">?</span><div class="devoile">${p === 1 ? thing('couronne', 'tiare') : ''}${pawn(b.color, p === 1 || o > p ? 'content' : o < p ? 'inquiet' : 'malin')}<div><b>${who(b.who)}</b>${say ? `<small>${say}</small>` : ''}</div><em class="${o > p ? 'up' : o < p ? 'down' : ''}">${o > p ? `▲ ${o - p}` : o < p ? `▼ ${p - o}` : '='}</em><strong data-now="${was.get(b.who)}">${amount(was.get(b.who))}</strong><u class="${b.trend > 0 ? 'up' : b.trend < 0 ? 'down' : ''}">${b.trend ? change(b.trend) : '0'}</u></div></div>`;
+  }).join('')}</div><button class="btn doux acte" data-m="acte">${T.seeHarvest}</button>`;
+}
+function unveil(row) {
+  row.classList.remove('tremble');
+  row.classList.add('vue');
+  roll(row.querySelector('strong'), Number(row.dataset.to), amount, 700);
+}
+function ranksNow() {
+  if (!finale) return;
+  clearTimeout(finale.timer);
+  showAct(2);
+  if (finale.over) return;
+  drawBand();
+  speak(0);
+  const rows = [...$('classement').querySelectorAll('.marche')].reverse();
+  if (calm.matches || !prev) { rows.forEach(unveil); $('classement').classList.add('fini'); finale.over = true; return; }
+  const next = (k) => {
+    if (!finale) return;
+    const row = rows[k];
+    const lead = row.classList.contains('premier');
+    const show = () => {
+      unveil(row);
+      const up = Number(row.dataset.d);
+      if (lead) { Son.joue('s-ete'); if (row.dataset.c !== 'mamie') parle(row.dataset.c, { dans: 0.4 }); } else Son.joue(up > 0 ? 'pret' : up < 0 ? 'passe' : 'toc');
+      if (k + 1 < rows.length) finale.timer = setTimeout(() => next(k + 1), PLACE);
+      else { finale.over = true; $('classement').classList.add('fini'); }
+    };
+    if (lead && !rows[k - 1]?.classList.contains('premier')) { row.classList.add('tremble'); Son.joue('de'); finale.timer = setTimeout(show, 1500); } else show();
+  };
+  finale.timer = setTimeout(() => next(0), 900);
 }
 // L'hiver, l'année du Glacier tient en cinq lignes : on voit pourquoi il s'offre un chariot, ou pas.
 function drawStand() {
   const el = $('glace');
   el.hidden = S.phase !== 'winter';
   if (!el.hidden) set(el, standYear(S.stand));
+}
+// Entre deux années : le cap des dix ans avec la course des fortunes, ou une part coupée en deux.
+function drawStop() {
+  const el = $('etape');
+  el.hidden = S.phase !== 'etape';
+  if (el.hidden) { delete el.dataset.html; return; }
+  stage.classList.add('bouclee');
+  el.className = `planche ${S.stop.kind}`;
+  set(el, `<h1>${S.stop.kind === 'dixans' ? T.stop.dixans(S.year) : `${T.stop.division()} : ${T.shop[S.stop.shop]}`}</h1>${S.stop.kind === 'dixans' ? `<div class="bilan">${chart()}<div><h2>${T.doubles}</h2>${doubling(S.stop)}</div></div>` : halves(S.stop)}`);
 }
 // La météo : les chances au printemps, puis le temps qu'il a vraiment fait à la fin de l'été.
 function drawWeather() {
@@ -589,7 +731,7 @@ const joinUrl = () => `${base}/j?code=${room.code}${LANG === 'en' ? '&lang=en' :
 function drawHome() {
   $('accueil').hidden = S.phase !== 'lobby';
   if (S.phase !== 'lobby') return;
-  set($('accueil'), `<img class="logo" src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.webp" alt="${T.game}"><div class="devise"><h1>${T.tagline}</h1></div><div class="entree planche"><h2>${T.scan}</h2><p>${T.wifi}</p>${qr(joinUrl())}<div class="code">${S.code}</div><p class="url">${esc(joinUrl().replace(/^https?:\/\//, ''))}</p><div class="reglages"><button class="btn doux" data-m="guide">${T.guideOn(S.guide)}</button><button class="btn doux" data-m="lang">${T.other}</button><button class="btn doux large" data-m="extras">${T.extras} : ${EXTRAS.filter((k) => S.extras[k]).map((k) => T.extra[k][0]).join(', ') || '0'}</button></div>${S.players.length >= 2 ? `<button class="btn" id="start">${T.start}</button>` : `<p class="attend">${T.players}</p>`}</div>`);
+  set($('accueil'), `<img class="logo" src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.webp" alt="${T.game}"><div class="devise"><h1>${T.tagline}</h1></div><div class="entree planche"><h2>${T.scan}</h2><p>${T.wifi}</p>${qr(joinUrl())}<div class="code">${S.code}</div><p class="url">${esc(joinUrl().replace(/^https?:\/\//, ''))}</p><div class="reglages"><button class="btn doux" data-m="guide">${T.guideOn(S.guide)}</button><button class="btn doux" data-m="lang">${T.other}</button><button class="btn doux large" data-m="extras">${T.extras} : ${EXTRAS.filter((k) => S.extras[k]).map((k) => T.extra[k][0]).join(', ') || '0'}</button></div><div class="duree" role="group" aria-label="${T.lengthT}">${[10, 20, 30].map((n) => `<button class="btn doux ${S.years === n ? 'mise' : ''}" data-m="years" data-n="${n}" aria-pressed="${S.years === n}"><b>${T.length(n)}</b><small>${T.lengthS[n]}</small></button>`).join('')}</div>${S.players.length >= 2 ? `<button class="btn" id="start">${T.start}</button>` : `<p class="attend">${T.players}</p>`}</div>`);
 }
 
 // --- Fin de partie
@@ -635,19 +777,21 @@ const RACE = 6; // la course des fortunes se déroule avant l'annonce du gagnant
 function chart() {
   const W = 960;
   const H = 440;
-  const L = 86;
+  const L = 100;
   const R = 200;
   const top0 = 14;
   const B = 40;
   const all = [...S.players, { ...S.mamie, name: T.pawn.mamie.split(' ')[0] }];
   const max = Math.max(...all.flatMap((p) => p.history));
-  const step = [100, 200, 500, 1000, 2000, 5000].find((x) => max / x <= 5) || 10000;
+  const step = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000].find((x) => max / x <= 5) || 100000;
   const top = Math.ceil(max / step) * step;
-  const x = (i) => L + ((W - L - R) * i) / S.years;
+  const span = S.phase === 'end' ? S.years : S.year; // en cours de route, la course remplit tout le graphique
+  const x = (i) => L + ((W - L - R) * i) / span;
   const y = (v) => H - B - ((H - top0 - B) * v) / top;
   let grid = '';
   for (let v = 0; v <= top; v += step) grid += `<path d="M${L} ${y(v)}H${W - R}" stroke="#d9b57a" stroke-width="2"/><text x="${L - 12}" y="${y(v) + 9}" text-anchor="end">${money(v)}</text>`;
-  for (let i = 1; i <= S.years; i++) grid += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${i}</text>`;
+  const every = { 10: 1, 20: 2, 30: 5 }[span];
+  for (let i = every; i <= span; i += every) grid += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${i}</text>`;
   // Étiquettes écartées pour ne jamais se chevaucher.
   const labels = all.map((p) => ({ p, y: y(p.history[p.history.length - 1]) })).sort((a, b) => a.y - b.y);
   for (let i = 1; i < labels.length; i++) labels[i].y = Math.max(labels[i].y, labels[i - 1].y + 32);
@@ -685,6 +829,7 @@ function draw() {
   landEggs();
   drawNews();
   drawClosing();
+  drawStop();
   drawStand();
   drawWeather();
   drawLesson();
@@ -724,7 +869,7 @@ function music() {
     case 'bills': return play('automne', 0, 0.85);
     case 'foxvote': return play('renard', 4.3);
     case 'foxroll': return S.foxGone ? Son.musique(null) : play('renard', 0);
-    case 'winter': case 'closing': return play('hiver', 2.4);
+    case 'winter': case 'closing': case 'etape': return play('hiver', 2.4);
     default: return play(winner().grand ? 'victoire' : 'mamie', 5 + (calm.matches ? 0 : RACE), 1, 1);
   }
 }
@@ -816,6 +961,7 @@ const act = (body) => post(`/api/act?code=${room.code}`, { host: room.host, ...b
 let busy = false;
 async function force() {
   if (busy || held || !S || ['lobby', 'end'].includes(S.phase)) return;
+  if (finale && finale.act === 1 && !finale.over && !lastYear()) { endHarvestShow(); ranksNow(); return; }
   busy = true;
   try { await act({ type: 'force' }); } finally { setTimeout(() => { busy = false; }, 400); }
 }
@@ -837,6 +983,9 @@ async function openRoom(fresh) {
     r = await post('/api/room');
     room = r;
     await sendExtras(savedExtras().on);
+    let years = 10;
+    try { years = Number(localStorage.getItem('couac:duree')) || 10; } catch { /* idem */ }
+    await act({ type: 'years', years });
     try { localStorage.setItem('couac:tv', JSON.stringify({ code: r.code, host: r.host })); } catch { /* idem */ }
   }
   room = r;
@@ -893,6 +1042,8 @@ document.addEventListener('click', async (e) => {
   if (m === 'musique' || m === 'bruits' || m === 'voix') { Son.regle(m, (Son.reglages[m] + 2) % 3); mainMenu(); if (m === 'bruits') Son.joue('toc'); }
   if (m === 'screen') { menu(''); fullScreen(); }
   if (m === 'page') turnPage(Number(b.dataset.d));
+  if (m === 'years') { const years = Number(b.dataset.n); await act({ type: 'years', years }); try { localStorage.setItem('couac:duree', years); } catch { /* idem */ } }
+  if (m === 'acte' && finale) { if (finale.act === 1) ranksNow(); else showAct(1); }
   if (m === 'extras') extrasMenu();
   if (m === 'extra') {
     const on = EXTRAS.filter((k) => S.extras[k] !== (k === b.dataset.k));

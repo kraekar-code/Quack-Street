@@ -2,7 +2,7 @@
 
 Un jeu de société familial pour apprendre à investir, au bord d'une mare aux canards. La mare, les prix et les événements s'affichent sur la TV. Chaque joueur a son argent, ses parts et ses nouvelles secrètes sur son téléphone. Tout s'explique pas à pas, sans lire de règles avant.
 
-2 à 4 joueurs, dès 10 ans, environ 45 minutes visées.
+2 à 4 joueurs, dès 10 ans, 10, 20 ou 30 ans de jeu au choix (de 10 à 45 minutes environ).
 
 ## Jouer
 
@@ -19,7 +19,7 @@ Une partie en cours est gardée même si l'ordinateur ou un téléphone redémar
 
 ## Les règles en bref
 
-Une partie dure 10 années de quatre saisons. Chacune a son moment, et son décor reste à l'écran jusqu'à la suivante. Chacun démarre avec 300 Couacs, la monnaie de la mare.
+Une partie dure 10, 20 ou 30 années de quatre saisons, au choix sur l'écran d'accueil. Chacune a son moment, et son décor reste à l'écran jusqu'à la suivante. Chacun démarre avec 300 Couacs, la monnaie de la mare.
 
 1. **Printemps, la paie et la météo.** 100 par an à partir de la deuxième année. La météo de l'été s'affiche sur six cases : chaque soleil est une chance sur six qu'il fasse chaud.
 2. **Été, les achats.** Tout le monde choisit en même temps sur son écran. Acheter est gratuit, vendre coûte 10 par part. On peut changer d'avis tant que les autres n'ont pas fini. Puis on découvre le temps qu'il a fait : chaud, le Glacier gagne 50 ; pluvieux, il perd 50.
@@ -32,6 +32,16 @@ Chaque commerce a son caractère : le Moulin est prudent, la Boulangerie équili
 - **Année 5, le Grand Panier.** Un morceau des trois commerces, au prix de leur moyenne. Mamie Colvert, qui joue toute seule, en achète depuis le début : elle se présente et entre au classement.
 - **Année 7 ou 8, le renard.** Tous les prix perdent 30. Chacun vote en secret : rester, ou s'envoler en vendant tout. Puis le dé décide : de 1 à 4, les prix remontent de 40, sinon ils perdent encore 40. Il peut revenir une fois.
 
+### La fin de l'année, en deux temps
+
+D'abord la récolte : le salaire, les œufs, les œufs d'or, puis le prix des parts et les dépenses s'ajoutent un par un devant chaque canard. Ensuite le classement, du dernier au premier, avec qui monte, qui descend et qui dépasse qui. Les totaux sont cachés depuis l'automne pour garder le suspense. La barre d'espace passe à la suite.
+
+### Les parties de 20 et 30 ans
+
+- **Tous les dix ans, la vie augmente.** Le salaire, l'œuf d'or, les coups de bec, les métiers, les factures et l'emprunt doublent.
+- **Une part trop chère devient deux.** À partir de 400, elle est coupée en deux parts à moitié prix : la fortune ne change pas.
+- Les factures et le renard reviennent tout au long de la partie.
+
 ### Les nouveautés, une par partie
 
 Sur l'écran d'accueil, « Nouveautés » ajoute des règles au choix. La première partie commence avec les patrons, puis le jeu en propose une de plus après chaque partie finie.
@@ -39,7 +49,7 @@ Sur l'écran d'accueil, « Nouveautés » ajoute des règles au choix. La premi�
 - **Les patrons.** Qui a le plus de parts d'un commerce (deux au moins) le dirige et ramasse un œuf d'or de 30 chaque hiver. À égalité, le patron en place reste.
 - **Les coups de bec.** Dès l'année 3, une carte chaque printemps, à jouer en secret ou à garder (deux au plus) : prendre 30 à un joueur, lire sa lettre, lui acheter une part de force, lancer une fausse rumeur, recevoir 30, se protéger. On ne vise ni deux fois le même canard dans l'année, ni le dernier du classement.
 - **Les métiers.** Dès l'année 2, apprendre un métier coûte 100, ajoute 20 à chaque salaire suivant et donne un pouvoir. Un seul par joueur, et chacun est unique : journaliste (une lettre secrète de plus), météorologue (une météo juste 5 fois sur 6), négociant (vend sans frais), fermier (un œuf de plus par commerce).
-- **Les coups durs.** Dès l'année 3, chacun reçoit deux factures dans la partie, de 60 à 90, à la fin d'un automne. Si l'argent manque, il faut vendre en urgence : 30 de frais par part, jamais plus de la moitié du prix. Mamie en reçoit aussi. Personne ne descend sous zéro.
+- **Les coups durs.** Dès l'année 3, chacun reçoit deux factures tous les dix ans, de 60 à 90, à la fin d'un automne. Si l'argent manque, il faut vendre en urgence : 30 de frais par part, jamais plus de la moitié du prix. Mamie en reçoit aussi. Personne ne descend sous zéro.
 - **L'emprunt.** Dès l'année 4, recevoir 200 et rendre 260 trois ans après. La dette est retirée de la fortune.
 
 Le plus riche des joueurs gagne ; s'il bat aussi Mamie, c'est le Grand Couac. Le guide donne à chaque fois le vrai mot : action, dividende, fonds indiciel, krach, délit d'initié.

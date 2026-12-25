@@ -237,3 +237,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 #trades{padding:0;border-radius:18px;background-color:transparent}#trades.bouge{background:linear-gradient(#ffe9ad,#ffdb83)}#trades .rangee{box-shadow:none;background:none}#trades summary{list-style:none;padding:0;margin:0;background:none;border:0;color:inherit;font:inherit;box-shadow:none}#trades summary::-webkit-details-marker{display:none}#trades div+.rangee,#trades>.rangee{padding-top:0}
 @media(max-width:340px){.vente{gap:6px;padding:8px 8px 10px}.vente .pas{gap:4px}.vente .pas button{width:40px;height:44px}.vente output{min-width:40px;font-size:17px}.vente b{font-size:17px}}
 #trades,#trades summary{color:var(--ink)}#trades summary{display:block;position:relative;min-height:0}#trades summary .rangee{padding-right:42px}#trades summary::after{position:absolute;right:20px;top:26px;border-color:var(--bark)}
+
+/* Acheter ou vendre beaucoup d'un coup */
+.lots{grid-column:1/-1;display:flex;gap:10px}.lots span{flex:1 1 0;min-width:0;display:flex;gap:5px}.lots span:empty{visibility:hidden}
+.lots button{flex:1 1 auto;min-width:0;min-height:44px;padding:4px 3px 6px;border-radius:12px;font-size:15px;font-weight:900;color:var(--ink);background:#fff6df;box-shadow:inset 0 0 0 2px #c9a469;white-space:nowrap}
+.centre{text-align:center}

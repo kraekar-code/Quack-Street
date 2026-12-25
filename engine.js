@@ -4,6 +4,8 @@
 
 const SHOPS = ['moulin', 'boulangerie', 'glacier'];
 const ASSETS = [...SHOPS, 'panier'];
+// La durée se choisit avant la partie, par tranches de dix ans.
+const YEARS = [10, 20, 30];
 const R = {
   years: 10,
   start: 300,
@@ -49,6 +51,10 @@ const R = {
   loan: 200,
   owed: 260,
   loanYears: 3,
+  // Les longues parties. Tous les dix ans, la vie augmente : ces montants doublent, pour compter encore face aux fortunes.
+  growing: ['salary', 'schoolCost', 'raise', 'goldenEgg', 'steal', 'gift', 'loan', 'owed'],
+  // Et une part devenue trop chère est coupée en deux, pour rester facile à acheter.
+  splitAt: 400,
 };
 const EXTRAS = ['patron', 'becs', 'metiers', 'durs', 'emprunt'];
 // Un métier par joueur, et un joueur par métier.
@@ -106,7 +112,7 @@ const newPlayer = (name, color) => ({
 
 function newGame(seed) {
   return {
-    v: 4, phase: 'lobby', year: 0, rng: seed | 0, players: [], mamie: null,
+    v: 5, phase: 'lobby', year: 0, years: R.years, stops: [], cut: { moulin: 1, boulangerie: 1, glacier: 1, panier: 1 }, rng: seed | 0, players: [], mamie: null,
     guide: true, reading: false, lessons: [], seen: [], foxYears: [],
     prices: { ...R.startPrices }, priceLog: [], board: [], fox: false, deck: [], cards: [],
     log: [], foxRoll: null, flights: null, weather: null, stand: null, carts: 0,
@@ -114,8 +120,13 @@ function newGame(seed) {
   };
 }
 
+// Les montants doublent à chaque nouvelle dizaine d'années.
+const decade = (y) => Math.max(0, Math.floor((y - 1) / 10));
+const scale = (s) => 2 ** decade(s.year);
+const sum = (s, k) => R[k] * scale(s);
+// Le Grand Panier suit les trois commerces, même quand leurs parts ont été coupées en deux.
 const price = (s, a) => a === 'panier'
-  ? Math.floor((s.prices.moulin + s.prices.boulangerie + s.prices.glacier) / 30) * 10
+  ? Math.floor(SHOPS.reduce((t, x) => t + s.prices[x] * s.cut[x], 0) / (30 * s.cut.panier)) * 10
   : s.prices[a];
 const allPrices = (s) => Object.fromEntries(ASSETS.map((a) => [a, price(s, a)]));
 // La fortune : l'argent et les parts, moins ce que l'on doit encore.
@@ -149,6 +160,7 @@ function start(s) {
   // Un renard est certain, sans que l'on sache quand ; un second est possible.
   const first = R.foxFrom + Math.floor(random(s) * 2);
   s.foxYears = [first, first + 2 + Math.floor(random(s) * 2)];
+  for (let y = s.foxYears[1]; s.years > 10 && y < s.years;) { y += 4 + Math.floor(random(s) * 3); s.foxYears.push(y); }
   if (s.extras.durs) planBlows(s);
   note(s);
   everyone(s).forEach((p) => p.history.push(R.start));
@@ -157,7 +169,9 @@ function start(s) {
 
 // Qui reçoit une facture, et quand : autant pour chacun, jamais deux la même année tant que c'est possible.
 function planBlows(s) {
-  const years = Array.from({ length: R.years - R.blowFrom + 1 }, (_, i) => R.blowFrom + i);
+  for (let y = 1; y < s.years; y += 10) planDecade(s, Array.from({ length: 10 }, (_, i) => y + i).filter((x) => x >= R.blowFrom));
+}
+function planDecade(s, years) {
   const who = shuffle(s, s.players.flatMap((_, i) => Array(R.blows).fill(i)));
   const plan = (y, w) => { (s.blowPlan[y] ||= []).push({ who: w, what: Math.floor(random(s) * BLOWS.length) }); };
   shuffle(s, years).slice(0, who.length).forEach((y, k) => plan(y, who[k]));
@@ -189,7 +203,10 @@ const agree = (a, b) => a.kind !== b.kind && !((everywhere(a) || everywhere(b)) 
 
 // Deux nouvelles par an, jamais plus. D'abord publiques, puis secrètes : jamais les deux sortes à la fois.
 function deal(s) {
-  const draw = (ok) => s.deck.splice(s.deck.findIndex(ok), 1)[0];
+  const draw = (ok) => {
+    if (!s.deck.some(ok)) s.deck = shuffle(s, buildDeck()); // paquet épuisé : on remélange
+    return s.deck.splice(s.deck.findIndex(ok), 1)[0];
+  };
   if (s.year < R.secretFrom) {
     // Une bonne nouvelle annoncée à tous, puis une surprise sur un autre commerce.
     const first = draw((c) => SHOPS.includes(c.kind) && c.value > 0);
@@ -213,11 +230,11 @@ function startYear(s) {
   s.fox = false;
   s.foxRoll = null;
   s.flights = null;
-  const income = s.year === 1 ? R.start : R.salary;
+  const income = s.year === 1 ? R.start : sum(s, 'salary');
   for (const p of everyone(s)) {
-    p.net = income + (p.school ? R.raise : 0);
+    p.net = income + (p.school ? sum(s, 'raise') : 0);
     p.cash += p.net;
-    p.book = { start: wealth(s, p), fees: p.fees, gifts: 0, weather: 0, growth: 0, gold: 0, becs: 0, school: 0, blow: 0, interest: 0 };
+    p.book = { start: wealth(s, p) - p.net, salary: p.net, fees: p.fees, gifts: 0, weather: 0, growth: 0, gold: 0, becs: 0, school: 0, blow: 0, interest: 0 };
     p.play = null;
     p.vote = null;
     p.order = null;
@@ -297,11 +314,11 @@ function playBecs(s) {
       if (shell >= 0) { target.hand.splice(shell, 1); e.ok = false; e.shell = true; continue; }
     }
     if (card === 'vol') {
-      e.n = Math.min(R.steal, target.cash);
+      e.n = Math.min(sum(s, 'steal'), target.cash);
       target.cash -= e.n; target.book.becs -= e.n;
       p.cash += e.n; p.book.becs += e.n;
     } else if (card === 'cadeau') {
-      e.n = R.gift;
+      e.n = sum(s, 'gift');
       p.cash += e.n; p.book.becs += e.n;
     } else if (card === 'longuevue') s.spies.push({ by, to });
     else if (card === 'rachat') {
@@ -334,10 +351,10 @@ function updatePatrons(s) {
   }
 }
 const golds = (s, i) => SHOPS.filter((a) => s.patrons[a] === i).length;
-const canStudy = (s, p) => s.extras.metiers && s.year >= R.schoolFrom && s.year < R.years && !p.school;
+const canStudy = (s, p) => s.extras.metiers && s.year >= R.schoolFrom && s.year < s.years && !p.school;
 // Un métier choisi par un autre n'est plus libre, même pendant les achats.
 const openTrades = (s, p) => TRADES.filter((t) => !s.players.some((q) => q !== p && (q.school === t || (q.order && q.order.school === t))));
-const canBorrow = (s, p) => s.extras.emprunt && !p.loan && s.year >= R.loanFrom && s.year + R.loanYears <= R.years;
+const canBorrow = (s, p) => s.extras.emprunt && !p.loan && s.year >= R.loanFrom && s.year + R.loanYears <= s.years;
 
 function startMarket(s) {
   setPhase(s, 'market');
@@ -374,11 +391,11 @@ function quote(s, pid, orders) {
   if (orders && orders.school) {
     need(canStudy(s, p), 'Pas de formation en ce moment.');
     need(openTrades(s, p).includes(orders.school), 'Ce métier est déjà pris.');
-    net -= R.schoolCost;
+    net -= sum(s, 'schoolCost');
   }
   if (orders && orders.loan) {
     need(orders.loan === true && canBorrow(s, p), 'Pas d’emprunt en ce moment.');
-    net += R.loan;
+    net += sum(s, 'loan');
   }
   need(p.cash + net >= 0, 'Pas assez d’argent.');
   return { net, fees, buys, sells };
@@ -405,8 +422,8 @@ function closeMarket(s) {
     p.fees += q.fees;
     ASSETS.forEach((a) => { p.shares[a] += p.order[a]; });
     const { school = null, loan = false } = p.order;
-    if (school) { p.school = school; p.book.school = -R.schoolCost; }
-    if (loan) { p.loan = { owed: R.owed, due: s.year + R.loanYears }; p.book.interest = R.loan - R.owed; }
+    if (school) { p.school = school; p.book.school = -sum(s, 'schoolCost'); }
+    if (loan) { p.loan = { owed: sum(s, 'owed'), due: s.year + R.loanYears }; p.book.interest = sum(s, 'loan') - sum(s, 'owed'); }
     p.order = null;
     s.log.push({ who: i, buys: q.buys, sells: q.sells, school, loan });
   });
@@ -418,7 +435,7 @@ function closeMarket(s) {
     m.book.school = -R.schoolCost;
   }
   // Avec les coups durs, elle garde de quoi payer une facture : elle n'a jamais à vendre.
-  const aside = s.extras.durs && s.year >= R.blowFrom ? 100 : 0;
+  const aside = s.extras.durs && s.year >= R.blowFrom ? 100 * scale(s) : 0;
   const n = Math.max(0, Math.floor((m.cash - aside) / price(s, 'panier')));
   m.cash -= n * price(s, 'panier');
   m.shares.panier += n;
@@ -509,7 +526,7 @@ function rollFox(s) {
 
 // --- Ce que l'on doit, on le paie : un coup dur, ou un emprunt à rendre. Sans assez d'argent, on vend.
 function startBills(s) {
-  for (const { who, what } of s.blowPlan[s.year] || []) s.bills.push({ who, kind: BLOWS[what][0], amount: BLOWS[what][1] });
+  for (const { who, what } of s.blowPlan[s.year] || []) s.bills.push({ who, kind: BLOWS[what][0], amount: BLOWS[what][1] * scale(s) });
   s.players.forEach((p, who) => { if (p.loan && p.loan.due === s.year) s.bills.push({ who, kind: 'emprunt', amount: p.loan.owed }); });
   if (!s.bills.length) { startWinter(s); return; }
   s.bills.forEach((b) => Object.assign(b, { paid: null, sells: {}, forced: false }));
@@ -570,7 +587,7 @@ function startWinter(s) {
     p.picked = { ...(p === s.mamie ? p.shares : noShares()), gold: 0 };
     p.golds = golds(s, s.players.indexOf(p));
     p.goldTotal += p.golds;
-    p.book.gold = p.golds * R.goldenEgg;
+    p.book.gold = p.golds * sum(s, 'goldenEgg');
     p.cash += p.net + p.book.gold;
   }
   // On ne réinvestit que ce que l'on a gagné : après une mauvaise année, pas de nouveau chariot.
@@ -589,7 +606,7 @@ function startWinter(s) {
 // La récolte : chacun ramasse ses œufs, commerce par commerce. Ils sont déjà à lui : ce qu'il oublie
 // l'attend quand même, donc un joueur lent ou absent ne perd rien et ne bloque personne.
 const laid = (p, a) => (R.eggs[a] && p.shares[a] ? p.shares[a] + (p.school === 'fermier' ? R.farmEgg : 0) : 0);
-const waitingEggs = (s, p) => (s.phase === 'winter' ? (p.golds - p.picked.gold) * R.goldenEgg + ASSETS.reduce((t, a) => t + (laid(p, a) - Math.min(laid(p, a), p.picked[a])) * R.eggs[a], 0) : 0);
+const waitingEggs = (s, p) => (s.phase === 'winter' ? (p.golds - p.picked.gold) * sum(s, 'goldenEgg') + ASSETS.reduce((t, a) => t + (laid(p, a) - Math.min(laid(p, a), p.picked[a])) * R.eggs[a], 0) : 0);
 function pick(s, pid, picked) {
   if (s.phase !== 'winter') return; // un œuf ramassé juste après la fin de la récolte : il est déjà compté
   const p = s.players[pid];
@@ -605,17 +622,37 @@ function endHarvest(s) {
   if (s.phase === 'winter' && s.players.some((p) => p.ready)) advance(s);
 }
 
-// Le compte de l'année : d'où vient chaque Couac entre le salaire et l'hiver.
+// Le compte de l'année : d'où vient chaque Couac, du salaire jusqu'à l'hiver.
 function account(s, p) {
-  const { start, gifts, weather, growth, gold, becs, school, blow, interest } = p.book;
+  const { start, salary, gifts, weather, growth, gold, becs, school, blow, interest } = p.book;
   const end = wealth(s, p);
   const fees = p.book.fees - p.fees;
-  return { start, prices: end - start - p.net - weather - growth - fees - gifts - gold - becs - school - blow - interest, weather, growth, eggs: p.net, gold, becs, school, blow, interest, fees, gifts, end };
+  return { start, salary, prices: end - start - salary - p.net - weather - growth - fees - gifts - gold - becs - school - blow - interest, weather, growth, eggs: p.net, gold, becs, school, blow, interest, fees, gifts, end };
 }
 
 function endYear(s) {
   everyone(s).forEach((p) => p.history.push(wealth(s, p)));
-  if (s.year >= R.years) setPhase(s, 'end');
+  if (s.year >= s.years) { setPhase(s, 'end'); return; }
+  s.stops = s.year % 10 ? [] : [{ kind: 'dixans', from: scale(s), to: scale(s) * 2 }];
+  // Une part trop chère est coupée en deux : deux fois plus de parts, deux fois moins chères, et la même fortune.
+  if (s.year >= 10) for (const a of ASSETS) if (price(s, a) >= R.splitAt && price(s, a) % 20 === 0) s.stops.push({ kind: 'division', shop: a, from: price(s, a), to: price(s, a) / 2 });
+  if (s.stops.length) openStop(s);
+  else startYear(s);
+}
+// Entre deux années, une étape à la fois : le cap des dix ans, ou une part coupée en deux.
+function openStop(s) {
+  const { kind, shop: a } = s.stops[0];
+  if (kind === 'division') {
+    s.cut[a] *= 2;
+    if (a !== 'panier') s.prices[a] /= 2;
+    everyone(s).forEach((p) => { p.shares[a] *= 2; });
+    s.priceLog.forEach((l) => { l[a] /= 2; }); // la courbe garde sa forme
+  }
+  setPhase(s, 'etape');
+}
+function nextStop(s) {
+  s.stops.shift();
+  if (s.stops.length) openStop(s);
   else startYear(s);
 }
 
@@ -634,7 +671,7 @@ function give(s, pid, to, amount) {
 
 // « Prêt » : la partie avance quand tout le monde a suivi.
 function canReady(s) {
-  if (s.lessons.length || ['spring', 'becs', 'bought', 'weather', 'winter', 'closing'].includes(s.phase)) return true;
+  if (s.lessons.length || ['spring', 'becs', 'bought', 'weather', 'winter', 'closing', 'etape'].includes(s.phase)) return true;
   if (s.phase === 'reveal') return s.reading;
   if (s.phase === 'foxroll') return s.foxRoll !== null;
   if (s.phase === 'bills') return s.bills.every((b) => b.paid !== null);
@@ -664,6 +701,7 @@ function advance(s) {
   else if (s.phase === 'bills') startWinter(s);
   else if (s.phase === 'winter') setPhase(s, 'closing');
   else if (s.phase === 'closing') endYear(s);
+  else if (s.phase === 'etape') nextStop(s);
 }
 
 // Bouton « Continuer » de la TV : débloque la partie si un téléphone est absent.
@@ -679,6 +717,11 @@ function force(s) {
 function setExtras(s, on) {
   need(s.phase === 'lobby', 'La partie a déjà commencé.');
   for (const k of EXTRAS) if (on && typeof on[k] === 'boolean') s.extras[k] = on[k];
+}
+function setYears(s, n) {
+  need(s.phase === 'lobby', 'La partie a déjà commencé.');
+  need(YEARS.includes(n), 'Durée inconnue.');
+  s.years = n;
 }
 function setGuide(s, on) {
   s.guide = Boolean(on);
@@ -717,12 +760,13 @@ function view(s, pids) {
     if (s.phase === 'market') v.purse = s.board[i] - ASSETS.reduce((t, a) => t + p.shares[a] * price(s, a), 0);
     if (s.phase === 'winter') Object.assign(v, { growth: p.book.growth, golds: p.golds, eggs: Object.fromEntries(ASSETS.map((a) => [a, laid(p, a)])), picked: { ...Object.fromEntries(ASSETS.map((a) => [a, Math.min(laid(p, a), p.picked[a])])), gold: p.picked.gold } });
     if (s.phase === 'closing') v.account = account(s, p);
-    if (over) Object.assign(v, { history: p.history, fees: p.fees, flights: p.flights, pecks: p.pecks, goldTotal: p.goldTotal });
+    if (over || s.phase === 'etape') v.history = p.history;
+    if (over) Object.assign(v, { fees: p.fees, flights: p.flights, pecks: p.pecks, goldTotal: p.goldTotal });
     return v;
   };
   const next = s.phase === 'reveal' && !s.reading ? nextCard(s) : -1;
   return {
-    phase: s.phase, year: s.year, years: R.years, prices: allPrices(s), onSale: onSale(s), priceLog: s.priceLog,
+    phase: s.phase, year: s.year, years: s.years, stop: s.phase === 'etape' ? s.stops[0] : null, prices: allPrices(s), onSale: onSale(s), priceLog: s.priceLog,
     guide: s.guide, lesson: s.lessons[0] || null, opening: OPENING.indexOf(s.lessons[0]) + 1, openings: OPENING.length, seen: s.seen,
     fox: s.fox, foxRoll: s.foxRoll, foxGone: s.foxRoll !== null && s.foxRoll <= R.foxDie, flights: s.flights, log: s.log,
     canReady: canReady(s),
@@ -737,11 +781,11 @@ function view(s, pids) {
     board: s.year ? everyone(s).map((p, i) => ({ who: i < s.players.length ? i : 'mamie', color: p.color, total: s.board[i] - waitingEggs(s, p), trend: s.board[i] - p.history[p.history.length - 1] }))
       .filter((x) => x.who !== 'mamie' || metMamie(s)).sort((x, y) => y.total - x.total) : [],
     ranking: over ? ranking(s) : null,
-    rules: { start: R.start, salary: R.salary, egg: R.egg, sellFee: R.sellFee, eggs: R.eggs, growth: R.growth, heat: R.heat, rain: R.rain, foxDrop: R.foxDrop, foxDie: R.foxDie, rebound: R.rebound, foxBite: R.foxBite, goldenEgg: R.goldenEgg, patronMin: R.patronMin, schoolCost: R.schoolCost, raise: R.raise, farmEgg: R.farmEgg, sure: R.sure, blows: R.blows, rush: R.rush, loan: R.loan, owed: R.owed, loanYears: R.loanYears, steal: R.steal, gift: R.gift, rumour: R.rumour },
+    rules: { ...Object.fromEntries(R.growing.map((k) => [k, sum(s, k)])), start: R.start, egg: R.egg, sellFee: R.sellFee, eggs: R.eggs, growth: R.growth, heat: R.heat, rain: R.rain, foxDrop: R.foxDrop, foxDie: R.foxDie, rebound: R.rebound, foxBite: R.foxBite, patronMin: R.patronMin, farmEgg: R.farmEgg, sure: R.sure, blows: R.blows, rush: R.rush, loanYears: R.loanYears, rumour: R.rumour },
   };
 }
 
 module.exports = {
-  R, SHOPS, ASSETS, EXTRAS, BECS, TRADES, BLOWS, canStudy, openTrades, canBorrow, owes, settle, cheapest, RuleError, setExtras, peck, canAim, shielded, buildDeck, newGame, addPlayer, start, price, resale, wealth, quote, trade, undo,
+  R, YEARS, setYears, SHOPS, ASSETS, EXTRAS, BECS, TRADES, BLOWS, canStudy, openTrades, canBorrow, owes, settle, cheapest, RuleError, setExtras, peck, canAim, shielded, buildDeck, newGame, addPlayer, start, price, resale, wealth, quote, trade, undo,
   rollFox, reveal, vote, give, ready, pick, endHarvest, force, setGuide, skipLessons, ranking, view, canReady,
 };

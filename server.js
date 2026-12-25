@@ -33,7 +33,7 @@ function createServer({ saveFile = null } = {}) {
     try {
       for (const r of JSON.parse(fs.readFileSync(saveFile, 'utf8'))) {
         if (Date.now() - r.touched >= ROOM_TTL) continue;
-        if (r.game.v !== 4) continue; // partie d'avant les règles simplifiées
+        if (r.game.v !== 5) continue; // partie commencée avec d'anciennes règles
         rooms.set(r.code, r);
       }
     } catch (e) {
@@ -95,6 +95,7 @@ function createServer({ saveFile = null } = {}) {
     if (isHost && body.type === 'harvested') { G.endHarvest(g); return {}; }
     if (isHost && body.type === 'skip') { G.skipLessons(g); return {}; }
     if (isHost && body.type === 'extras') { G.setExtras(g, body.on); return {}; }
+    if (isHost && body.type === 'years') { G.setYears(g, body.years); return {}; }
     if (isHost && body.type === 'guide') { G.setGuide(g, body.on); return {}; }
     if (isHost && body.type === 'handover') {
       // Un téléphone est tombé en panne : un nouveau lien pour reprendre ce canard.
