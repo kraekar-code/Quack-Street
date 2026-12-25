@@ -28,17 +28,21 @@ const delta = (n, cls = '') => (n
 const DOTS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const die = (n) => `<span class="die" role="img" aria-label="${T.die(n)}">${Array.from({ length: 9 }, (_, i) => `<i class="${DOTS[n].includes(i) ? 'on' : ''}"></i>`).join('')}</span>`;
 
-// Quels billets prendre : 120 -> [[1, 100], [1, 20]]
-function notes(n) {
-  const out = [];
-  for (const b of [500, 100, 50, 20, 10]) {
-    const k = Math.floor(n / b);
-    n -= k * b;
-    if (k) out.push([k, b]);
-  }
-  return out;
+// La courbe d'un prix, à la craie, depuis le début de la partie. Le dernier mouvement est en couleur.
+function curve(log, a, w, h, { last = false } = {}) {
+  const v = log.map((p) => p[a]);
+  if (v.length < 2) return '';
+  const low = Math.min(...v);
+  const high = Math.max(...v, low + 40);
+  const m = h * 0.12;
+  const x = (i) => m + ((w - 2 * m) * i) / (v.length - 1);
+  const y = (n) => h - m - ((h - 2 * m) * (n - low)) / (high - low);
+  const pts = (from, to) => v.slice(from, to).map((n, i) => `${x(from + i).toFixed(1)},${y(n).toFixed(1)}`).join(' ');
+  const way = Math.sign(v[v.length - 1] - (last ? v[v.length - 2] : v[0]));
+  const tint = way > 0 ? 'up' : way < 0 ? 'down' : '';
+  const grid = [0.25, 0.5, 0.75].map((k) => `<path d="M0 ${h * k}H${w}"/>`).join('');
+  return `<svg class="cours ${tint}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><g class="lignes">${grid}</g><polyline class="${last ? 'avant' : 'trait'}" points="${pts(0, v.length)}"/>${last ? `<polyline class="trait" pathLength="1" points="${pts(v.length - 2, v.length)}"/>` : ''}<circle cx="${x(v.length - 1)}" cy="${y(v[v.length - 1])}" r="${h * 0.07}"/></svg>`;
 }
-const noteRow = (n) => `<span class="coupures">${notes(n).map(([k, b]) => `<span class="coupure n${b}">${k > 1 ? `<small>${k} ×</small>` : ''}<b>${b}</b></span>`).join('')}</span>`;
 
 function newsCard(c, extra = '') {
   const id = newsId(c);

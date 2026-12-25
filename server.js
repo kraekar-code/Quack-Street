@@ -13,10 +13,8 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.txt': 'text/plain; charset=utf-8',
 };
-// Les quatre canards à choisir. Les anciennes couleurs restent comprises (parties sauvegardées avant la v0.2).
+// Les quatre canards à choisir.
 const PAWNS = ['bivouac', 'rafale', 'cire', 'volt'];
-const OLD_COLORS = { bleu: 'cire', rouge: 'rafale', jaune: 'bivouac', violet: 'volt' };
-const pawnOf = (color) => OLD_COLORS[color] || color;
 const ROOM_TTL = 24 * 3600 * 1000;
 const MAX_ROOMS = 200;
 
@@ -35,7 +33,7 @@ function createServer({ saveFile = null } = {}) {
     try {
       for (const r of JSON.parse(fs.readFileSync(saveFile, 'utf8'))) {
         if (Date.now() - r.touched >= ROOM_TTL) continue;
-        r.game.players.forEach((p) => { p.color = pawnOf(p.color); });
+        if (r.game.v !== 2) continue; // partie d'avant les règles simplifiées
         rooms.set(r.code, r);
       }
     } catch (e) {
@@ -81,7 +79,7 @@ function createServer({ saveFile = null } = {}) {
   function act(room, body) {
     const g = room.game;
     if (body.type === 'join') {
-      const color = pawnOf(body.color);
+      const { color } = body;
       if (!PAWNS.includes(color)) throw new G.RuleError('Choisis ton canard.');
       const token = crypto.randomUUID();
       room.tokens[G.addPlayer(g, body.name, color)] = token;
@@ -93,7 +91,9 @@ function createServer({ saveFile = null } = {}) {
       G.start(g);
       return {};
     }
-    if (isHost && body.type === 'force') { G.force(g, Date.now()); return {}; }
+    if (isHost && body.type === 'force') { G.force(g); return {}; }
+    if (isHost && body.type === 'skip') { G.skipLessons(g); return {}; }
+    if (isHost && body.type === 'guide') { G.setGuide(g, body.on); return {}; }
     if (isHost && body.type === 'handover') {
       // Un téléphone est tombé en panne : un nouveau lien pour reprendre ce canard.
       if (!room.tokens[body.pid]) throw new G.RuleError('Joueur inconnu.');
@@ -103,12 +103,12 @@ function createServer({ saveFile = null } = {}) {
     const pid = room.tokens.indexOf(body.token);
     if (!body.token || pid < 0) throw new G.RuleError('Rejoins d’abord la partie.');
     switch (body.type) {
-      case 'ready': G.ready(g, pid, Date.now()); break;
+      case 'ready': G.ready(g, pid); break;
       case 'trade': G.trade(g, pid, body.orders); break;
+      case 'undo': G.undo(g, pid); break;
       case 'foxroll': G.rollFox(g); break;
       case 'reveal': G.reveal(g, pid); break;
       case 'vote': G.vote(g, pid, body.flee === true); break;
-      case 'roll': G.rollWinter(g, pid); break;
       case 'give': G.give(g, pid, body.to, body.amount); break;
       default: throw new G.RuleError('Action inconnue.');
     }
