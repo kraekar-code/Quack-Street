@@ -7,21 +7,27 @@ let tokens = [];
 try { tokens = JSON.parse(localStorage.getItem(KEY)) || []; } catch { /* stockage indisponible */ }
 if (params.get('t')) {
   tokens = [params.get('t')];
-  history.replaceState(null, '', `/j?code=${code}`);
+  history.replaceState(null, '', `/j?code=${code}${LANG === 'en' ? '&lang=en' : ''}`);
 }
 const remember = () => { try { localStorage.setItem(KEY, JSON.stringify(tokens)); } catch { /* idem */ } };
 remember();
+document.title = T.game;
 
 let S = null;
 let source = null;
 let tab = 0; // position dans S.me : plusieurs joueurs peuvent partager un iPad
-let peek = false;
 let orders = {};
+let checking = false; // l'ordre est relu avant d'être envoyé
+let ballot = null; // choix du vote, tant qu'il n'est pas validé
 let adding = false;
 let form = { name: '', color: null };
 let gift = { to: null, amount: 10, open: false };
+let again = false; // « Revoir ma nouvelle » est déplié
 let sending = false;
 let stamp = '';
+
+const message = (title, text) => `<img class="logo" src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.webp" alt="${T.game}"><h1>${title}</h1><p class="mot">${text}</p>`;
+function forget() { orders = {}; checking = false; ballot = null; again = false; hide(); }
 
 function connect() {
   if (source) source.close();
@@ -36,155 +42,200 @@ function connect() {
     }
     if (tab >= S.me.length) tab = 0;
     const now = `${S.year}/${S.phase}/${S.turn}`;
-    if (now !== stamp) { stamp = now; peek = false; orders = {}; }
+    if (now !== stamp) { stamp = now; forget(); }
     // Sur un appareil partagé, on affiche le joueur dont c'est le tour.
     const active = S.phase === 'market' ? S.order[S.turn] : S.nextCard && S.nextCard.owner;
-    if (S.me.length > 1 && S.me.includes(active) && S.me[tab] !== active) { tab = S.me.indexOf(active); peek = false; }
+    if (S.me.length > 1 && S.me.includes(active) && S.me[tab] !== active) { tab = S.me.indexOf(active); forget(); }
     render();
   };
   source.onerror = () => {
-    if (source.readyState === EventSource.CLOSED) $('app').innerHTML = '<h1>Partie introuvable</h1><p class="big">Scanne de nouveau le QR code affiché sur la TV.</p>';
+    if (source.readyState === EventSource.CLOSED) show(message(T.gone, T.goneP));
   };
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && code) connect(); });
 
-function toast(t) {
+// --- La nouvelle secrète : on la voit tant que le doigt reste posé, jamais autrement.
+let holding = null;
+function hide() {
+  holding = null;
+  document.querySelectorAll('.secret.vue').forEach((el) => el.classList.remove('vue'));
+}
+function reveal(el) { holding = el; el.classList.add('vue'); }
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('.secret');
+  if (el) { e.preventDefault(); reveal(el); }
+});
+for (const type of ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'pagehide']) addEventListener(type, hide);
+addEventListener('blur', hide);
+document.addEventListener('visibilitychange', () => { hide(); if (!document.hidden && code) connect(); });
+document.addEventListener('contextmenu', (e) => { if (e.target.closest('.secret')) e.preventDefault(); });
+document.addEventListener('keydown', (e) => { if ([' ', 'Enter'].includes(e.key) && e.target.classList.contains('secret')) { e.preventDefault(); reveal(e.target); } });
+document.addEventListener('keyup', hide);
+
+function toast(t, good) {
   $('toast').textContent = t;
-  $('toast').classList.add('on');
+  $('toast').className = good ? 'on bon' : 'on';
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => $('toast').classList.remove('on'), 2600);
+  toast.t = setTimeout(() => $('toast').classList.remove('on'), 2800);
 }
 async function act(body) {
   if (sending) return null;
   sending = true;
   try {
-    const r = await fetch(`/api/act?code=${code}`, { method: 'POST', body: JSON.stringify({ token: tokenOf(), ...body }) });
+    const r = await fetch(`/api/act?code=${code}`, { method: 'POST', body: JSON.stringify({ token: tokens[tab], ...body }) });
     const j = await r.json();
-    if (!r.ok) { toast(j.error); return null; }
+    if (!r.ok) { toast(errorText(j.error)); return null; }
     return j;
-  } catch { toast('La TV ne répond pas. Vérifie le Wi-Fi.'); return null; } finally { sending = false; }
+  } catch { toast(T.noTv); return null; } finally { sending = false; }
 }
-// S.me est rangé dans le même ordre que les jetons.
-const tokenOf = () => tokens[tab];
 
 const pid = () => S.me[tab];
 const me = () => S.players[pid()];
-const btn = (label, a, cls = '', off = false) => `<button class="go ${cls}" data-a="${a}" ${off ? 'disabled' : ''}>${label}</button>`;
+const name = (i) => esc(S.players[i].name);
+const btn = (label, a, cls = '', off = false) => `<button class="btn ${cls}" data-a="${a}" ${off ? 'disabled' : ''}>${label}</button>`;
+const foot = (...parts) => `<div class="bas">${parts.join('')}</div>`;
+const worth = (p) => ASSETS.reduce((t, a) => t + p.shares[a] * S.prices[a], 0);
 
-function pay(p, extra = '') {
-  const n = p.net;
-  if (!n) return `<div class="pay"><strong>Rien à payer</strong>${extra}</div>`;
-  return `<div class="pay"><p>${n > 0 ? 'Prends à la banque' : 'Donne à la banque'}</p><strong class="${n > 0 ? 'up' : 'down'}">${Math.abs(n)}</strong><p>${notes(Math.abs(n))}</p>${extra}</div>`;
+function till(n, extra = '') {
+  if (!n) return `<div class="panneau planche caisse"><strong>${T.nothing}</strong>${extra}</div>`;
+  return `<div class="panneau planche caisse"><p>${n > 0 ? T.take : T.give}</p><strong class="${n > 0 ? 'up' : 'down'}">${money(n)}</strong>${noteRow(Math.abs(n))}${extra}</div>`;
 }
-const li = (a, b) => `<li><span>${a}</span><b>${b}</b></li>`;
-function shares(p) {
-  const h = ASSETS.filter((a) => p.shares[a]).map((a) => `<span>${shopArt(a)}${p.shares[a]} ${SHOP[a].name}</span>`).join('');
-  return h ? `<div class="shares">${h}</div>` : '';
+const li = (label, value, icon = '') => `<li>${icon && thing(icon)}<span>${label}</span><b>${value}</b></li>`;
+function portfolio(p) {
+  const rows = ASSETS.filter((a) => p.shares[a]).map((a) => `<div>${shopArt(a)}<span><b>${p.shares[a]} ${T.shop[a]}</b> <small>${money(S.prices[a])} ${T.each}</small></span><b>${money(p.shares[a] * S.prices[a])}</b></div>`).join('');
+  return `<section class="panneau planche parts"><h2>${T.myShares}</h2>${rows || `<p>${T.noShareYet}</p>`}</section>`;
 }
 function secret() {
   const c = S.cards.find((x) => x.owner === pid());
   if (!c || !c.kind) return '';
-  return `<button class="secret" data-a="peek" aria-label="Voir ou cacher ma nouvelle">${peek ? cardFace(c) : `<div class="hide">${duck(me().color)}Touche pour voir<br>ta nouvelle</div>`}</button>`;
+  return `<div class="secret" role="button" tabindex="0" aria-label="${T.secretAria}"><div class="dos">${pawn(me().color)}${T.hold}<small>${T.holdS}</small></div>${newsCard(c)}</div>`;
 }
-const readyBtn = (label) => (me().ready ? btn('On attend les autres...', '', '', true) : btn(label, 'ready'));
+const secretBox = () => { const s = secret(); return s && `<details id="again" ${again ? 'open' : ''}><summary>${T.again2}</summary>${s}</details>`; };
+const readyBtn = (label) => foot(me().ready ? btn(T.waiting, '', '', true) : btn(label, 'ready'));
 
-function net() {
-  let t = 0;
+// --- Marché
+function order() {
+  let net = 0;
+  let fees = 0;
   for (const a of ASSETS) {
     const n = orders[a] || 0;
-    t += n > 0 ? -n * S.prices[a] : -n * Math.max(0, S.prices[a] - S.rules.sellFee);
+    if (n > 0) net -= n * S.prices[a];
+    else { net -= n * Math.max(0, S.prices[a] - S.rules.sellFee); fees -= n * Math.min(S.rules.sellFee, S.prices[a]); }
   }
-  return t;
+  return { net, fees, any: ASSETS.some((a) => orders[a]) };
 }
 function market() {
   const p = me();
-  const mine = S.order[S.turn] === pid();
-  const played = S.log.some((l) => l.who === pid());
-  if (!mine) {
-    return `<h1>${played ? 'C’est noté !' : `${esc(S.players[S.order[S.turn]].name)} réfléchit...`}</h1>${played ? pay(p) : '<p class="big">Regarde bien ses achats : ils en disent long sur sa nouvelle.</p>'}${secret()}`;
+  if (S.order[S.turn] !== pid()) {
+    const played = S.log.some((l) => l.who === pid());
+    return played ? `<h1>${T.noted}</h1>${till(p.net)}${secretBox()}` : `<h1>${T.thinks(name(S.order[S.turn]))}</h1><p class="mot">${T.watch}</p>${secret()}`;
   }
-  const n = net();
-  const left = p.cash + n;
+  const { net, fees, any } = order();
+  const left = p.cash + net;
+  const reserve = `<span>${T.left}</span><b class="${left < S.food ? 'peu' : ''}">${money(left)}</b><span>${T.foodW}</span><b>${S.food}</b>`;
+  if (checking) {
+    const lines = ASSETS.filter((a) => orders[a]).map((a) => li(orders[a] > 0 ? T.buyL(orders[a], T.shop[a]) : T.sellL(-orders[a], T.shop[a]), signed(orders[a] > 0 ? -orders[a] * S.prices[a] : -orders[a] * Math.max(0, S.prices[a] - S.rules.sellFee))));
+    return `<h1>${any ? T.confirmT : T.passT}</h1>${any ? till(net, `<ul class="liste">${lines.join('')}${fees ? li(T.fees, money(fees)) : ''}</ul>`) : `<p class="mot">${T.passP}</p>`}<div class="panneau planche bilan">${reserve}</div>${foot(btn(T.confirm, 'trade'), btn(T.edit, 'edit', 'doux'))}`;
+  }
   const rows = ASSETS.map((a) => {
     const o = orders[a] || 0;
     const canBuy = o < 0 || (!p.blocked && left >= S.prices[a]);
-    const e = S.rules.eggs[a];
-    return `<div class="row" style="--c:${SHOP[a].color}">${shopArt(a)}<div><b>${SHOP[a].name}</b><small>prix ${S.prices[a]}${e ? `, œufs ${e}` : ''}</small><small>tu en as ${p.shares[a]}</small></div><div class="step"><button data-a="less" data-k="${a}" aria-label="Moins" ${p.shares[a] + o <= 0 ? 'disabled' : ''}>−</button><output>${signed(o)}</output><button data-a="more" data-k="${a}" aria-label="Plus" ${canBuy ? '' : 'disabled'}>+</button></div></div>`;
+    return `<div class="rangee planche ${o ? 'bouge' : ''}">${shopArt(a)}<div><h3>${T.shop[a]}</h3><div class="info"><b>${money(S.prices[a])}</b> ${T.eggs(S.rules.eggs[a])}<br>${T.own(p.shares[a])}</div></div><div class="pas"><button data-a="less" data-k="${a}" aria-label="${T.less} : ${T.shop[a]}" ${p.shares[a] + o <= 0 ? 'disabled' : ''}>−</button><output>${signed(o)}</output><button data-a="more" data-k="${a}" aria-label="${T.more} : ${T.shop[a]}" ${canBuy ? '' : 'disabled'}>+</button></div></div>`;
   }).join('');
-  const busyOrder = ASSETS.some((a) => orders[a]);
-  return `<h1>À toi d’investir</h1>${p.blocked ? '<p class="big warn">Tu t’es envolé : pas d’achat cet été.</p>' : ''}${rows}<p class="sum">${n === 0 ? 'Aucun billet à échanger' : n < 0 ? `Tu donnes ${-n} à la banque` : `Tu prends ${n} à la banque`}<small class="${left < S.food ? 'warn' : ''}">Il te restera ${left}. Nourriture cet hiver : ${S.food}.${ASSETS.some((a) => orders[a] < 0) ? ` Vendre coûte ${S.rules.sellFee} par part.` : ''}</small></p>${btn(busyOrder ? 'Valider' : 'Ne rien faire', 'trade')}<details><summary>Revoir ma nouvelle</summary><div style="display:grid;justify-items:center;padding-top:10px">${secret()}</div></details>`;
+  return `<h1>${T.invest}</h1>${p.blocked ? `<p class="mot alerte">${T.blocked}</p>` : ''}${rows}<div class="panneau planche bilan">${net ? `<span>${net < 0 ? T.youGive : T.youTake}</span><b>${money(net)}</b>` : ''}${reserve}${ASSETS.some((a) => orders[a] < 0) ? `<small>${T.feeNote(S.rules.sellFee)}</small>` : ''}</div>${foot(btn(any ? T.check : T.nothingToDo, 'check', any ? '' : 'doux'), secretBox())}`;
 }
+
 function giveBox() {
-  if (['lobby', 'end'].includes(S.phase)) return '';
+  if (['lobby', 'end'].includes(S.phase) || checking) return '';
   const others = S.players.map((p, i) => [p, i]).filter(([, i]) => i !== pid());
-  return `<details id="gift" ${gift.open ? 'open' : ''}><summary>Donner des billets à un joueur</summary><div class="give"><div class="to">${others.map(([p, i]) => `<button data-a="to" data-i="${i}" class="${gift.to === i ? 'on' : ''}" style="--p:var(--${p.color})">${esc(p.name)}</button>`).join('')}</div><div class="step"><button data-a="giveLess" aria-label="Moins">−</button><output>${gift.amount}</output><button data-a="giveMore" aria-label="Plus">+</button></div>${btn('Donner', 'give', 'soft', gift.to === null)}</div></details>`;
+  return `<details id="gift" ${gift.open ? 'open' : ''}><summary>${T.giveBox}</summary><div class="don"><div class="a">${others.map(([p, i]) => `<button data-a="to" data-i="${i}" class="${gift.to === i ? 'on' : ''}">${pawn(p.color)}${esc(p.name)}</button>`).join('')}</div><div class="pas"><button data-a="giveLess" aria-label="${T.less}">−</button><output>${gift.amount}</output><button data-a="giveMore" aria-label="${T.more}">+</button></div>${btn(T.giveBtn(gift.amount, gift.to === null ? '' : name(gift.to)), 'give', 'doux', gift.to === null)}</div></details>`;
 }
 
 function phase() {
   const p = me();
   switch (S.phase) {
-    case 'spring': return `<h1>Jour de paie !</h1>${pay(p, `<ul>${p.detail.first ? li('Pour démarrer', '+' + p.detail.first) : ''}${li('Salaire', '+' + p.detail.salary)}${li('Intérêts de tes billets', '+' + p.detail.interest)}</ul>`)}${readyBtn('J’ai mes billets')}`;
-    case 'talk': return `<h1>Ta nouvelle secrète</h1>${secret()}<p class="big">Elle arrivera à l’automne. Dis la vérité, bluffe ou vends-la.</p>${readyBtn('Fini de parler')}`;
+    case 'spring': return `<h1>${T.payday}</h1>${till(p.net, `<ul class="liste">${p.detail.first ? li(T.starting, '+' + p.detail.first) : ''}${li(T.salaryL, '+' + p.detail.salary)}${li(T.interestL, '+' + p.detail.interest)}</ul>`)}${readyBtn(T.gotCash)}`;
+    case 'talk': return `<h1>${T.secret}</h1>${secret()}<p class="mot">${T.secretP}</p>${readyBtn(T.talked)}`;
     case 'market': return market();
     case 'foxroll': return S.foxRoll === null
-      ? `<h1>Le renard est encore là</h1><p class="big">De 1 à 4, il s’en va et les commerces remontent de ${S.rules.rebound}.</p>${btn('Lancer le dé', 'foxroll')}`
-      : `<h1>${S.foxRoll <= 4 ? 'Il est parti !' : 'Il reste...'}</h1><div class="dieBox">${die(S.foxRoll)}</div>${readyBtn('Continuer')}`;
+      ? `<h1>${T.foxHere}</h1>${pawn('renard', 'malin', 'vedette')}<p class="mot">${T.foxHereP(S.rules.rebound)}</p>${foot(btn(T.roll, 'foxroll'))}`
+      : `<h1>${S.foxRoll <= 4 ? T.left1 : T.stay1}</h1><div class="le-de">${die(S.foxRoll)}</div>${readyBtn(T.next)}`;
     case 'reveal': {
-      const paid = p.detail && p.detail.trade && p.net ? pay(p) : '';
-      if (!S.nextCard) return `<h1>L’hiver approche</h1>${paid}${readyBtn('Continuer')}`;
+      const paid = p.detail && p.detail.trade && p.net ? till(p.net) : '';
+      if (!S.nextCard) return `<h1>${T.winterNear}</h1>${paid}${readyBtn(T.next)}`;
       const o = S.nextCard.owner;
-      if (o === pid()) return `<h1>À toi de révéler !</h1>${secret()}${btn('Révéler', 'reveal')}`;
-      if (o === null) return `<h1>Une nouvelle mystère</h1><p class="big">Personne ne l’a vue. Qui la retourne ?</p>${paid}${btn('Révéler', 'reveal')}`;
-      return `<h1>Regarde la TV</h1><p class="big">${esc(S.players[o].name)} va montrer sa nouvelle.</p>${paid}`;
+      if (o === pid()) return `<h1>${T.revealMe}</h1>${secret()}${foot(btn(T.reveal, 'reveal'))}`;
+      if (o === null) return `<h1>${T.mysteryQ}</h1><p class="mot">${T.mysteryP}</p>${paid}${foot(btn(T.reveal, 'reveal'))}`;
+      return `<h1>${T.lookTv}</h1><p class="mot">${T.willShow(name(o))}</p>${paid}`;
     }
     case 'foxvote': {
-      if (S.flights) return `<h1>${p.vote === 'flee' ? 'Tu t’es envolé' : 'Tu es resté'}</h1>${p.vote === 'flee' ? pay(p) : '<p class="big">Tu gardes tes parts. Reste à attendre que le renard parte.</p>'}${readyBtn('Continuer')}`;
-      if (p.voted) return '<h1>A voté !</h1><p class="big">Garde ton choix pour toi...</p>';
-      const v = ASSETS.reduce((t, a) => t + p.shares[a] * S.prices[a], 0);
-      return `<h1>Le renard est là !</h1><p class="big">Personne ne verra ton choix avant la fin du vote.</p>${btn('Je reste<br><small style="font-size:16px;font-weight:600">je garde toutes mes parts</small>', 'stay', 'green')}${btn(`Je m’envole<br><small style="font-size:16px;font-weight:600">je vends tout pour ${v}, sans achat l’été prochain</small>`, 'flee', 'red')}`;
+      if (S.flights) return `<h1>${p.vote === 'flee' ? T.youFled : T.youStayed}</h1>${p.vote === 'flee' ? till(p.net) : `${pawn(p.color, 'malin', 'vedette')}<p class="mot">${T.keepShares}</p>`}${readyBtn(T.next)}`;
+      if (p.voted) return `<h1>${T.votedT}</h1>${pawn('renard', 'malin', 'vedette')}<p class="mot">${T.votedP}</p>`;
+      const choice = (id, mood, title, text) => `<button class="choix planche ${ballot === id ? 'on' : ''}" data-a="ballot" data-k="${id}" aria-pressed="${ballot === id}">${pawn(p.color, mood)}<div><b>${title}</b><span>${text}</span></div><i></i></button>`;
+      return `<h1>${T.foxT}</h1><p class="mot">${T.foxP}</p>${choice('stay', 'malin', T.stay, T.stayS)}${choice('flee', 'panique', T.flee, T.fleeS(money(worth(p))))}${foot(btn(ballot ? T.vote : T.pick, 'vote', '', !ballot))}`;
     }
     case 'winter': {
-      if (p.die === null) return `<h1>Lance ton dé d’hiver</h1><p class="big">Sur un 1, c’est la tuile : 50 à payer en plus de la nourriture.</p>${btn('Lancer le dé', 'roll')}`;
+      if (p.die === null) return `<h1>${T.rollWinter}</h1>${thing('sac', 'vedette')}<p class="mot">${T.rollWinterP}</p>${foot(btn(T.roll, 'roll'))}`;
       const d = p.detail;
-      const forced = Object.entries(d.forced).map(([a, n]) => li(`Vente forcée : ${n} ${SHOP[a].name}`, '')).join('');
-      return `<h1>${p.die === 1 ? 'Aïe, une tuile !' : 'Ouf, hiver tranquille'}</h1><div class="dieBox">${die(p.die)}</div>${pay(p, `<ul>${li('Œufs', '+' + d.eggs)}${li('Nourriture', '−' + d.food)}${d.mishap ? li('Tuile', '−' + d.mishap) : ''}${forced}${d.waived ? li('Dette effacée', d.waived) : ''}</ul>`)}${S.canReady ? readyBtn('C’est réglé') : btn('On attend les autres dés...', '', '', true)}`;
+      const forced = Object.entries(d.forced).map(([a, n]) => li(T.forced(n, T.shop[a]), '')).join('');
+      return `<h1>${p.die === 1 ? T.ouch : T.phew}</h1><div class="le-de">${die(p.die)}</div>${till(p.net, `<ul class="liste">${li(T.eggsL, '+' + d.eggs, 'oeuf')}${li(T.food, '−' + d.food, 'sac')}${d.mishap ? li(T.mishapL, '−' + d.mishap) : ''}${forced}${d.waived ? li(T.waived, d.waived) : ''}</ul>`)}${S.canReady ? readyBtn(T.settled) : foot(btn(T.waitDice, '', '', true))}`;
     }
     case 'end': {
       const r = S.ranking.findIndex((x) => x.who === pid());
-      return `<h1>${r === 0 ? 'Grand Couac, c’est toi !' : `Tu finis ${r + 1}e sur ${S.ranking.length}, Mamie comprise`}</h1><div class="pay"><p>Ta fortune</p><strong>${S.ranking[r].wealth}</strong><p>dont ${p.cash} en billets</p></div><p class="big">Quel a été ton meilleur choix ? Et lequel était juste de la chance ?</p>`;
+      const granny = S.ranking.find((x) => x.who === 'mamie').wealth;
+      const mine = S.ranking[r].wealth;
+      const first = S.ranking.find((x) => x.who !== 'mamie').who === pid();
+      return `<h1>${r === 0 ? T.endWin : first ? T.endFirst : T.endRank(r + 1, S.ranking.length)}</h1><div class="panneau planche resultat">${r === 0 ? thing('couronne', 'couronne') : ''}${pawn(p.color, first ? 'content' : 'malin')}<p>${T.myWealth}</p><strong>${money(mine)}</strong><p>${T.inCash(money(p.cash))}</p><ul class="liste">${li(T.vsMamie(mine - granny), '')}${li(T.endFees, money(p.fees))}${li(T.endFlights, p.flights)}</ul></div>${portfolio(p)}<p class="mot">${T.endAsk}</p>`;
     }
     default: return '';
   }
 }
 
-function joinForm() {
-  const free = S.colors.filter((c) => !S.players.some((p) => p.color === c));
-  if (!free.length) return '<h1>La mare est pleine</h1><p class="big">Quatre joueurs sont déjà installés.</p>';
-  if (!free.includes(form.color)) form.color = free[0];
-  return `<h1>Choisis ton canard</h1><input id="name" maxlength="12" placeholder="Ton prénom" aria-label="Ton prénom" autocomplete="off" value="${esc(form.name)}"><div class="colors">${S.colors.map((c) => `<button data-a="color" data-k="${c}" class="${form.color === c ? 'on' : ''}" aria-label="${c}" ${free.includes(c) ? '' : 'disabled'}>${duck(c)}</button>`).join('')}</div>${btn('Plouf, j’entre dans la mare', 'join')}${adding ? btn('Annuler', 'cancel', 'soft') : ''}`;
+// L'expression de mon canard ne dépend que de ce que la TV montre à tous.
+function moodOf(p) {
+  if (['lobby', 'spring'].includes(S.phase)) return 'content';
+  if (S.phase === 'foxvote') return S.flights ? (p.vote === 'flee' ? 'panique' : 'malin') : 'inquiet';
+  if (S.phase === 'winter' && p.die !== null) return p.detail.mishap || Object.keys(p.detail.forced).length ? 'inquiet' : p.net >= 0 ? 'content' : 'malin';
+  return 'malin';
 }
 
-function render() {
+function joinForm() {
+  const free = S.colors.filter((c) => !S.players.some((p) => p.color === c));
+  if (!free.length) return message(T.pondFull, T.pondFullP);
+  if (!free.includes(form.color)) form.color = null;
+  return `${adding ? '' : `<img class="logo" src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.webp" alt="${T.game}">`}<h1>${T.choose}</h1><div class="pions">${S.colors.map((c) => { const off = !free.includes(c); return `<button data-a="color" data-k="${c}" class="planche ${form.color === c ? 'on' : ''}" style="--p:var(--${c})" aria-pressed="${form.color === c}" ${off ? 'disabled' : ''}>${pawn(c, form.color === c ? 'content' : 'malin')}<b>${T.pawn[c]}</b><span>${off ? T.taken : T.trait[c]}</span></button>`; }).join('')}</div><label class="champ">${T.name}<input id="name" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="go" value="${esc(form.name)}"></label>${foot(btn(T.join, 'join', '', !form.color), adding ? btn(T.cancel, 'cancel', 'doux') : '')}`;
+}
+
+let shown = '';
+function show(html) {
+  if (html === shown) return;
+  shown = html;
   const app = $('app');
   const typing = document.activeElement && document.activeElement.id === 'name';
   const caret = typing ? document.activeElement.selectionStart : 0;
-  $('tabs').innerHTML = S.me.length > 1 ? S.me.map((i, k) => `<button data-a="tab" data-i="${k}" class="${k === tab ? 'on' : ''}" style="--p:var(--${S.players[i].color})">${esc(S.players[i].name)}</button>`).join('') : '';
-  if (!S.me.length || adding) {
-    app.innerHTML = S.phase === 'lobby' ? joinForm() : '<h1>La partie a commencé</h1><p class="big">Pour reprendre un canard, ouvre le menu sur la TV et choisis « Changer le téléphone ».</p>';
-  } else {
-    const p = me();
-    const head = `<div class="me" style="--p:var(--${p.color})">${duck(p.color)}<div><b>${esc(p.name)}</b><span>${S.year ? `Année ${S.year} sur ${S.years}` : 'Prêt à plonger'}</span></div>${S.year ? `<div class="cash"><strong>${p.cash}</strong><span>en billets</span></div>` : ''}</div>`;
-    if (S.phase === 'lobby') {
-      const n = S.players.length;
-      app.innerHTML = `${head}<h1>${n < 2 ? 'On attend un autre canard' : `${n} canards dans la mare`}</h1><p class="big">Sortez les billets de Monopoly (10, 20, 50, 100 et 500) et posez la banque au milieu.</p>${btn('Commencer la partie', 'start', '', n < 2)}${n < 4 ? btn('Ajouter un joueur sur cet appareil', 'add', 'soft') : ''}`;
-    } else app.innerHTML = `${head}${phase()}${S.phase === 'end' || S.phase === 'market' ? '' : shares(p)}${giveBox()}`;
-  }
+  const held = Boolean(holding);
+  app.innerHTML = html;
   if (typing && $('name')) { $('name').focus(); $('name').setSelectionRange(caret, caret); }
+  // Un autre joueur a bougé pendant que je regardais ma nouvelle : le doigt est toujours posé.
+  const card = held && app.querySelector('.secret');
+  if (card) reveal(card); else holding = null;
+}
+function render() {
+  $('tabs').innerHTML = S.me.length > 1 ? S.me.map((i, k) => `<button data-a="tab" data-i="${k}" class="${k === tab ? 'on' : ''}" style="--p:var(--${S.players[i].color})">${pawn(S.players[i].color)}${name(i)}</button>`).join('') : '';
+  if (!S.me.length || adding) { show(S.phase === 'lobby' ? joinForm() : message(T.started, T.startedP)); return; }
+  const p = me();
+  const head = `<header class="moi planche" style="--p:var(--${p.color})"><div class="portrait">${pawn(p.color, moodOf(p))}</div><div><b>${esc(p.name)}</b><em>${S.year ? T.year(S.year, S.years) : T.diving}</em></div>${S.year ? `<div class="avoir"><span><strong>${money(p.cash)}</strong>${T.cash}</span><span><strong>${money(p.cash + worth(p))}</strong>${T.wealth}</span></div>` : '<div></div>'}</header>`;
+  if (S.phase === 'lobby') {
+    const n = S.players.length;
+    show(`${head}<h1>${n < 2 ? T.waitDuck : T.ducks(n)}</h1><div class="panneau planche" style="text-align:center">${thing('billets', 'liasse')}<p>${T.bank}</p></div>${foot(btn(T.start, 'start', '', n < 2), n < 4 ? btn(T.add, 'add', 'doux') : '')}`);
+  } else show(`${head}${phase()}${S.phase === 'end' || S.phase === 'market' ? '' : portfolio(p)}${giveBox()}`);
 }
 
 document.addEventListener('input', (e) => { if (e.target.id === 'name') form.name = e.target.value; });
-document.addEventListener('toggle', (e) => { if (e.target.id === 'gift') gift.open = e.target.open; }, true);
-document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'name') join(); });
+document.addEventListener('toggle', (e) => {
+  if (e.target.id === 'gift') gift.open = e.target.open;
+  if (e.target.id === 'again') again = e.target.open;
+}, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'name') { if (form.color) join(); else e.target.blur(); } });
 async function join() {
   const r = await act({ type: 'join', name: form.name, color: form.color });
   if (!r) return;
@@ -203,20 +254,21 @@ document.addEventListener('click', async (e) => {
   else if (a === 'join') join();
   else if (a === 'add') { adding = true; render(); }
   else if (a === 'cancel') { adding = false; render(); }
-  else if (a === 'tab') { tab = Number(i); peek = false; orders = {}; gift.to = null; render(); }
-  else if (a === 'peek') { peek = !peek; const d = b.closest('details'); render(); if (d) $('app').querySelector('details').open = true; }
+  else if (a === 'tab') { tab = Number(i); forget(); gift.to = null; render(); }
   else if (a === 'more' || a === 'less') { orders[k] = (orders[k] || 0) + (a === 'more' ? 1 : -1); render(); }
+  else if (a === 'check' || a === 'edit') { checking = a === 'check'; render(); scrollTo(0, 0); }
   else if (a === 'trade') act({ type: 'trade', orders });
-  else if (a === 'stay' || a === 'flee') act({ type: 'vote', flee: a === 'flee' });
+  else if (a === 'ballot') { ballot = k; render(); }
+  else if (a === 'vote') { const flee = ballot === 'flee'; if (await act({ type: 'vote', flee })) { ballot = null; render(); } }
   else if (a === 'to') { gift.to = Number(i); render(); }
-  else if (a === 'giveMore') { gift.amount = Math.min(me().cash, gift.amount + 10); render(); }
+  else if (a === 'giveMore') { gift.amount = Math.max(10, Math.min(me().cash, gift.amount + 10)); render(); }
   else if (a === 'giveLess') { gift.amount = Math.max(10, gift.amount - 10); render(); }
   else if (a === 'give') {
     const to = S.players[gift.to].name;
     const n = gift.amount;
-    if (await act({ type: 'give', to: gift.to, amount: n })) { gift = { to: null, amount: 10, open: false }; toast(`Donne ${n} à ${to}, en vrai !`); render(); }
+    if (await act({ type: 'give', to: gift.to, amount: n })) { gift = { to: null, amount: 10, open: false }; toast(T.given(n, to), true); render(); }
   } else act({ type: a });
 });
 
+show(message(code ? T.connecting : T.game, code ? '' : T.noCode));
 if (code) connect();
-else $('app').innerHTML = '<h1>Couac Street</h1><p class="big">Scanne le QR code affiché sur la TV pour rejoindre la partie.</p>';

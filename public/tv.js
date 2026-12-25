@@ -1,10 +1,17 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const SEASON = {
-  spring: ['spring', 'Printemps'], talk: ['summer', 'Été'], market: ['summer', 'Été'],
-  foxroll: ['autumn', 'Automne'], reveal: ['autumn', 'Automne'], foxvote: ['autumn', 'Automne'],
-  winter: ['winter', 'Hiver'],
+  lobby: 'printemps', spring: 'printemps', talk: 'ete', market: 'ete',
+  foxroll: 'automne', reveal: 'automne', foxvote: 'automne', winter: 'hiver', end: 'hiver',
+};
+// Où chaque pion flotte : point de contact avec l'eau, et s'il regarde vers la gauche.
+const SPOTS = {
+  lobby: [[250, 655], [610, 800], [1070, 655, 1], [1400, 800, 1]],
+  2: [[300, 612], [1520, 612, 1], [890, 803]],
+  3: [[300, 612], [1520, 612, 1], [600, 803], [1180, 803, 1]],
+  4: [[300, 612], [1520, 612, 1], [540, 803], [1240, 803, 1], [890, 803]],
 };
 let room = null;
 let S = null;
@@ -20,6 +27,7 @@ function fit() {
 }
 addEventListener('resize', fit);
 fit();
+document.title = T.game;
 
 // --- Son : quelques couacs synthétiques, aucun fichier.
 let audio;
@@ -46,226 +54,378 @@ function quack(freq = 330, times = 1) {
   } catch { sound = false; }
 }
 
-// --- Décor
-$('scene').innerHTML = `<svg viewBox="0 0 1920 1080" preserveAspectRatio="none">
-<defs><linearGradient id="sky" x2="0" y2="1"><stop style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
-<linearGradient id="wat" x2="0" y2="1"><stop style="stop-color:var(--water)"/><stop offset="1" style="stop-color:var(--water2)"/></linearGradient></defs>
-<rect width="1920" height="600" fill="url(#sky)"/>
-<g fill="#fff" opacity=".75"><path d="M560 150q8-44 58-36 22-44 74-22 50-8 52 42 40 2 38 34H540q-10-16 20-18z"/><path d="M1290 120q6-32 44-28 18-32 56-16 38-4 40 32 30 2 28 24h-186q-6-10 18-12z"/></g>
-<path d="M0 380q240-150 520-40t560-40 480 20 360-70v350H0z" style="fill:var(--hill1)"/>
-<path d="M0 440q300-90 640-10t700-30 580 10v220H0z" style="fill:var(--hill2)"/>
-${[[26, 420, 1], [488, 398, 0.8], [948, 410, 0.75], [1410, 392, 0.8], [1880, 430, 1.05]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-9" y="0" width="18" height="90" fill="#6b4a2c"/><g style="fill:var(--leaf)"><circle cx="-34" cy="-6" r="40"/><circle cx="34" cy="-6" r="40"/><circle cy="-46" r="50"/></g><g style="fill:var(--blossom)"><circle cx="-30" cy="-24" r="9"/><circle cx="22" cy="-60" r="10"/><circle cx="36" cy="0" r="9"/><circle cx="-6" cy="-16" r="9"/></g></g>`).join('')}
-<path d="M0 480q480-34 960-6t960-6v150H0z" style="fill:var(--grass)"/>
-<path d="M0 596q200-26 480-12t520-4 480 8 440-14v506H0z" fill="url(#wat)"/>
-<path d="M0 596q200-26 480-12t520-4 480 8 440-14v12q-160 6-440 12t-480-6-520 6T0 610z" fill="#fff" opacity=".35"/>
-<g stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".3" fill="none"><path d="M90 700q30-12 60 0t60 0M560 780q30-12 60 0t60 0M900 660q30-12 60 0t60 0M1330 770q30-12 60 0t60 0M1720 690q30-12 60 0t60 0"/></g>
-<g stroke="#3d7a35" stroke-width="7" stroke-linecap="round"><path d="M20 640v-84M44 646v-104M66 640v-70M1896 640v-90M1872 646v-110"/></g><g fill="#7a4a24"><rect x="36" y="520" width="16" height="42" rx="8"/><rect x="1864" y="514" width="16" height="42" rx="8"/></g>
-</svg><div id="weather"></div>`;
+// --- Décor : posé une fois pour toutes, pour que rien ne redémarre quand un prix change.
+$('saisons').innerHTML = ['printemps', 'ete', 'automne', 'hiver'].map((s) => img(`mare/${s}`, `s-${s}`)).join('');
+$('commerces').innerHTML = ASSETS.map((a) =>
+  `<div class="commerce" id="c-${a}"><span class="art ${a}">${img(`lieux/${a}`)}${img(`lieux/${a}-hiver`, 'neige')}${a === 'moulin' ? '<img src="art/lieux/ailes.webp" class="ailes" alt="">' : ''}</span>${a === 'boulangerie' ? '<span class="fumee"><i></i><i></i><i></i></span>' : ''}</div>`).join('');
+$('prix').innerHTML = ASSETS.map((a) =>
+  `<div class="etiquette planche" id="p-${a}"><h3>${T.shop[a]}</h3><small></small><span class="valeur"></span></div>`).join('');
+$('renard').innerHTML = pawn('renard');
 
-function weather(season) {
-  const n = season === 'winter' ? 26 : season === 'autumn' ? 12 : 0;
-  $('weather').className = season;
-  $('weather').innerHTML = Array.from({ length: n }, (_, i) =>
-    `<i class="flake" style="left:${(i * 379) % 1900}px;animation-duration:${6 + (i % 5)}s;animation-delay:-${(i * 1.7) % 9}s"></i>`).join('');
+// Les ailes : un tour lent, plus vite par bon vent, à l'arrêt quand le vent tombe.
+const sails = document.querySelector('#c-moulin .ailes');
+const turning = sails.animate ? sails.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 26000, iterations: Infinity }) : null;
+let windTimer;
+function wind(speed, ms) {
+  if (!turning) return;
+  clearTimeout(windTimer);
+  if (calm.matches) { turning.pause(); return; }
+  turning.playbackRate = speed;
+  if (ms) windTimer = setTimeout(() => wind(1), ms);
+}
+wind(1);
+
+// Images préparées à l'avance : les changements d'expression ne clignotent pas.
+const kept = [];
+function preload() {
+  const paths = Object.keys(T.pawn).concat('renard').flatMap((p) => ['malin', 'content', 'inquiet', 'panique'].map((m) => pawnSrc(p, m)))
+    .concat(Object.keys(T.news).map((n) => `art/nouvelles/${n}.webp`), ['billets', 'oeuf', 'sac', 'couronne', 'podium'].map((o) => `art/objets/${o}.webp`));
+  for (const src of paths) { const i = new Image(); i.src = src; kept.push(i); }
+}
+addEventListener('load', preload);
+
+function setSeason(name) {
+  if (stage.dataset.saison === name) return;
+  stage.dataset.saison = name;
+  $('saisons').querySelectorAll('img').forEach((i) => i.classList.toggle('la', i.classList.contains(`s-${name}`)));
+  const n = { printemps: 12, ete: 0, automne: 14, hiver: 22 }[name];
+  $('ciel').className = name;
+  $('ciel').innerHTML = calm.matches ? '' : Array.from({ length: n }, (_, i) =>
+    `<i style="left:${40 + (i * 397) % 1840}px;animation-duration:${7 + (i % 5)}s;animation-delay:${((i * 1.7) % 6).toFixed(1)}s"></i>`).join('');
 }
 
-const spark = (id) => {
-  const v = S.priceLog.map((p) => p[id]).concat(S.phase === 'end' ? [] : S.prices[id]);
-  const max = Math.max(...v);
-  const min = Math.min(...v);
-  const pts = v.map((y, i) => `${4 + (142 * i) / Math.max(1, v.length - 1)},${22 - (18 * (y - min)) / Math.max(10, max - min)}`);
-  return `<svg viewBox="0 0 150 26" aria-hidden="true"><polyline points="${pts.join(' ')}" fill="none" stroke="${SHOP[id].color}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
-};
+const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+const set = (el, html) => { if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; } };
 
-$('shops').innerHTML = ASSETS.map((id) =>
-  `<div class="shop" style="--c:${SHOP[id].color}">${shopArt(id)}<div class="sign" id="sign-${id}"><h3>${SHOP[id].name}</h3><div class="price"></div><div class="eggs"></div><div class="line"></div></div></div>`).join('');
-
-function drawShops() {
-  for (const id of ASSETS) {
-    const el = $('sign-' + id);
-    const p = S.prices[id];
-    el.querySelector('.price').textContent = p;
-    const e = S.rules.eggs[id];
-    el.querySelector('.eggs').innerHTML = e ? `œufs : ${e} par an` : 'pas d’œufs';
-    el.querySelector('.line').innerHTML = spark(id);
-    const d = prev && prev.year ? p - prev.prices[id] : 0;
-    if (d) {
-      el.querySelector('.delta')?.remove();
-      el.insertAdjacentHTML('beforeend', `<div class="delta ${d < 0 ? 'neg' : ''}">${signed(d)}</div>`);
-    } else if (!prev || prev.phase !== S.phase) el.querySelector('.delta')?.remove();
+function countTo(el, from, to) {
+  clearInterval(el.timer);
+  if (from === to || calm.matches) { el.textContent = money(to); return; }
+  const step = to > from ? 10 : -10;
+  let v = from;
+  el.timer = setInterval(() => {
+    v += step;
+    el.textContent = money(v);
+    if (v === to) clearInterval(el.timer);
+  }, Math.max(60, 480 / Math.abs((to - from) / 10)));
+  replay(el, to > from ? 'monte' : 'descend');
+}
+function drawPrices() {
+  for (const a of ASSETS) {
+    const el = $(`p-${a}`);
+    const now = S.prices[a];
+    const e = S.rules.eggs[a];
+    set(el.querySelector('small'), `${T.risk[a]}<br>${T.eggs(e)}`);
+    const was = prev && prev.phase !== 'lobby' ? prev.prices[a] : now;
+    if (el.dataset.now !== String(now)) {
+      el.dataset.now = now;
+      countTo(el.querySelector('.valeur'), was, now);
+      const shop = $(`c-${a}`);
+      shop.classList.remove('hausse', 'baisse');
+      if (was !== now) replay(shop, now > was ? 'hausse' : 'baisse');
+    }
+    if (was !== now) {
+      el.querySelector('.var')?.remove();
+      el.insertAdjacentHTML('beforeend', delta(now - was));
+    } else if (!prev || prev.phase !== S.phase || (S.phase === 'reveal' && shownCount(S) !== shownCount(prev))) el.querySelector('.var')?.remove();
   }
 }
 
-const held = (shares) => {
-  const h = ASSETS.filter((a) => shares[a]).map((a) => `<span>${shopArt(a)}${shares[a]}</span>`).join('');
-  return `<div class="held">${h || '<em>aucune part</em>'}</div>`;
-};
+// --- Les expressions : uniquement d'après ce que tout le monde peut voir.
+const shownCount = (st) => st.cards.filter((c) => c.shown).length;
+let swing = {}; // ce que la dernière nouvelle a fait aux parts (publiques) de chacun
+let panicUntil = 0;
+function mood(p, i) {
+  const calmOne = i === 'mamie';
+  if (S.phase === 'lobby') return p.name ? 'content' : 'malin';
+  if (S.phase === 'spring') return 'content';
+  if (S.phase === 'foxroll') return S.foxRoll === null || calmOne ? 'malin' : S.foxRoll <= 4 ? 'content' : 'inquiet';
+  if (S.phase === 'reveal') return calmOne || !swing[i] ? 'malin' : swing[i] > 0 ? 'content' : 'inquiet';
+  if (S.phase === 'foxvote') {
+    if (calmOne) return 'malin';
+    if (S.flights) return p.vote === 'flee' ? 'panique' : 'malin';
+    return Date.now() < panicUntil ? 'panique' : 'inquiet';
+  }
+  if (S.phase === 'winter' && p.die !== null) {
+    if (calmOne) return 'content';
+    return p.detail.mishap || Object.keys(p.detail.forced).length ? 'inquiet' : p.net >= 0 ? 'content' : 'malin';
+  }
+  return 'malin';
+}
+
+const count = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 function bubble(p, i) {
-  const s = S;
-  const money = p.net ? `<div class="say ${p.net > 0 ? 'up' : 'down'}">${signed(p.net)}</div>` : '';
-  if (s.phase === 'spring') return money;
-  if (s.phase === 'winter') return p.die === null ? '' : `<div class="say ${p.net >= 0 ? 'up' : 'down'}">${die(p.die)} ${p.net ? signed(p.net) : '0'}</div>`;
-  if (s.phase === 'market') {
-    const l = s.log.find((x) => x.who === i);
+  const say = (t, cls = '') => `<div class="bulle mot"><strong class="${cls}">${t}</strong></div>`;
+  if (S.phase === 'market') {
+    const l = S.log.find((x) => x.who === i);
     if (!l) return '';
-    const n = Object.values(l.buys).reduce((a, b) => a + b, 0);
-    const m = Object.values(l.sells).reduce((a, b) => a + b, 0);
-    return `<div class="say">${[n && `achète ${n}`, m && `vend ${m}`].filter(Boolean).join(', ') || 'passe'}</div>`;
+    const b = count(l.buys);
+    const v = count(l.sells);
+    return say([b && T.buys(b), v && T.sells(v)].filter(Boolean).join(', ') || T.pass);
   }
-  if (s.phase === 'foxvote') {
-    if (s.flights) return i === 'mamie' || p.vote === 'stay' ? '<div class="say up">Je reste</div>' : '<div class="say down">Je m’envole !</div>';
-    return p.voted ? '<div class="say">A voté</div>' : '';
+  if (S.phase === 'foxvote') {
+    if (S.flights) return i === 'mamie' || p.vote === 'stay' ? say(T.stays, 'up') : say(T.flees, 'down');
+    return p.voted ? say(T.voted) : '';
+  }
+  return '';
+}
+const held = (shares) => {
+  const h = ASSETS.filter((a) => shares[a]).map((a) => `<span class="part">${shopArt(a)}${shares[a]}</span>`).join('');
+  return h || `<em>${T.noShare}</em>`;
+};
+// Ce que la banque annonce à voix haute, gravé sur la plaque du joueur.
+function account(p) {
+  const d = p.detail;
+  if (S.phase === 'spring') {
+    return `<strong class="up">${thing('billets')}${signed(p.net)}</strong><small>${[[d.first && T.first(d.first), T.salary(d.salary)].filter(Boolean).join(', '), T.interest(d.interest)].join('<br>')}</small>`;
+  }
+  if (S.phase === 'winter' && p.die !== null) {
+    return `<strong class="${p.net >= 0 ? 'up' : 'down'}">${die(p.die)}${p.net ? signed(p.net) : '0'}</strong><small>${[d.eggs && `<span>${thing('oeuf')}+${d.eggs}</span>`, `<span>${thing('sac')}−${d.food}</span>`, d.mishap && `<span class="down">${T.mishap} −${d.mishap}</span>`].filter(Boolean).join(' ')}</small>`;
   }
   return '';
 }
 function drawPond() {
+  const lobby = S.phase === 'lobby';
   const active = S.phase === 'market' ? S.order[S.turn] : S.phase === 'reveal' && S.nextCard ? S.nextCard.owner : null;
-  const one = (p, i) => `<div class="swim ${active === i ? 'turn' : ''} ${i !== 'mamie' && !p.online ? 'away' : ''}" style="--p:var(--${p.color})">${bubble(p, i)}${duck(p.color)}<div class="plate"><b>${esc(p.name)}${S.canReady && p.ready ? ' <i>prêt</i>' : ''}</b>${held(p.shares)}</div></div>`;
-  $('pond').innerHTML = S.players.map(one).join('') + (S.mamie ? one({ ...S.mamie, online: true }, 'mamie') : '');
+  const list = lobby
+    ? S.colors.map((c) => { const i = S.players.findIndex((p) => p.color === c); return { p: i < 0 ? { color: c } : S.players[i], i, key: c }; })
+    : [...S.players.map((p, i) => ({ p, i, key: p.color })), { p: { ...S.mamie, online: true }, i: 'mamie', key: 'mamie' }];
+  const spots = SPOTS[lobby ? 'lobby' : S.players.length];
+  const pond = $('mare');
+  pond.querySelectorAll('.canard').forEach((el) => { if (!list.some((x) => x.key === el.dataset.key)) el.remove(); });
+  list.forEach(({ p, i, key }, n) => {
+    let el = pond.querySelector(`[data-key="${key}"]`);
+    const m = mood(p, i);
+    if (!el) {
+      pond.insertAdjacentHTML('beforeend', `<div class="canard ${key}" data-key="${key}" style="--p:var(--${key})"><span class="onde"></span><span class="onde"></span><div class="corps">${thing(`socle-${key}`, 'socle')}<div class="figure">${pawn(key, m)}</div></div><div class="oeufs"></div><div class="nom planche"></div><div class="dit"></div></div>`);
+      el = pond.lastElementChild;
+      el.dataset.mood = m;
+    }
+    const [x0, y, left] = spots[n];
+    // Pendant les nouvelles, les canards du fond s'écartent pour laisser lire le panneau.
+    const x = S.phase === 'reveal' && y === 612 ? (left ? 1732 : 188) : x0;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.zIndex = Math.round(y / 10);
+    el.classList.toggle('gauche', Boolean(left));
+    el.classList.toggle('libre', lobby && !p.name);
+    el.classList.toggle('tour', active !== null && active === i);
+    el.classList.toggle('absent', !lobby && !p.online);
+    el.classList.toggle('vole', Boolean(S.flights && S.phase === 'foxvote' && p.vote === 'flee'));
+    if (el.dataset.mood !== m) {
+      el.dataset.mood = m;
+      el.querySelector('.figure img').src = pawnSrc(key, m);
+      replay(el.querySelector('.figure'), 'change');
+    }
+    const name = i === 'mamie' ? T.pawn.mamie : p.name || T.pawn[key];
+    set(el.querySelector('.nom'), lobby
+      ? `<b>${esc(name)}</b><div class="parts">${p.name ? T.pawn[key] : T.free}</div>`
+      : `<b>${esc(name)}${S.canReady && p.ready ? ` <i>${T.ready}</i>` : ''}</b>${account(p) || `<div class="parts">${held(p.shares)}</div>`}`);
+    el.classList.toggle('compte', !lobby && Boolean(account(p)));
+    set(el.querySelector('.dit'), lobby ? '' : bubble(p, i) || (active === i ? '<div class="fleche"></div>' : ''));
+    // Un œuf pour 10 couacs de dividendes, cinq à l'écran au maximum.
+    const eggs = S.phase === 'winter' && p.die !== null ? Math.min(5, p.detail.eggs / 10) : 0;
+    set(el.querySelector('.oeufs'), Array.from({ length: eggs }, (_, k) => `<img src="art/objets/oeuf.webp" alt="" style="animation-delay:${(0.35 + k * 0.16).toFixed(2)}s">`).join(''));
+  });
 }
 
+let foxTimer;
+function drawFox() {
+  const el = $('renard');
+  const here = S.fox || S.phase === 'lobby';
+  const arrives = prev && !prev.fox && S.fox;
+  el.classList.toggle('la', here);
+  if (!here) el.classList.remove('entre', 'peur');
+  if (arrives && !calm.matches) {
+    replay(el, 'entre');
+    $('ombre').classList.add('la');
+    panicUntil = Date.now() + 2600;
+    clearTimeout(foxTimer);
+    foxTimer = setTimeout(() => { $('ombre').classList.remove('la'); if (S.phase === 'foxvote') drawPond(); }, 2700);
+  }
+  if (S.phase !== 'foxvote') $('ombre').classList.remove('la');
+  const startled = S.phase === 'foxvote' && S.flights && S.flights.length > 0;
+  const src = pawnSrc('renard', startled ? 'panique' : S.phase === 'foxroll' && S.foxRoll > 4 ? 'content' : 'malin');
+  const pic = el.querySelector('img');
+  if (pic.getAttribute('src') !== src) {
+    pic.src = src;
+    if (startled) { el.classList.remove('entre'); replay(el, 'peur'); }
+  }
+}
+
+// --- Haut de l'écran
+function drawTop() {
+  if (S.phase === 'lobby') return;
+  set($('annee'), `<h2>${T.season[SEASON[S.phase]]}</h2><small>${T.year(S.year, S.years)}</small><div class="points" role="img" aria-label="${T.year(S.year, S.years)}">${Array.from({ length: S.years }, (_, i) => img('objets/oeuf', i + 1 === S.year ? 'ici' : i + 1 < S.year ? 'vu' : '')).join('')}</div>`);
+  $('annee').className = 'planche';
+  set($('outils'), `<div class="repas planche">${thing('sac')}<div><small>${T.food}</small><b>${S.food}</b></div></div><button class="btn doux" id="menuBtn">${T.menu}</button>`);
+}
+
+// --- Bandeau
 const who = (i) => esc(S.players[i].name);
 function describe(l) {
-  const part = (o) => Object.entries(o).filter(([, n]) => n).map(([a, n]) => `${n} ${SHOP[a].name}`).join(', ');
+  const part = (o) => Object.entries(o).filter(([, n]) => n).map(([a, n]) => `${n} ${T.shop[a]}`).join(', ');
   const b = part(l.buys);
   const v = part(l.sells);
-  return [b && `achète ${b}`, v && `vend ${v}`].filter(Boolean).join(' et ') || 'ne bouge pas';
+  return [b && T.buys(b), v && T.sells(v)].filter(Boolean).join(T.and) || T.still;
 }
 function lesson() {
-  if (S.flights && S.flights.length) return 'Ceux qui s’envolent sont tranquilles, mais ils ont vendu après la baisse et rateront le rebond.';
-  if (S.flights) return 'Personne n’a paniqué : une baisse ne devient une perte que si l’on vend.';
-  if (S.foxRoll && S.foxRoll <= 4) return 'Le renard est parti et les prix ont remonté. Seuls ceux qui avaient des parts en profitent.';
-  return [
-    'Un œuf d’aujourd’hui peut acheter une part, qui pondra à son tour : ce sont les intérêts composés.',
-    'Le Grand Panier contient un peu de tout : si un commerce chute, les autres l’amortissent.',
-    `La nourriture est passée de 30 à ${S.food} : c’est l’inflation. L’argent qui dort achète de moins en moins.`,
-    'Garder quelques billets évite de vendre au mauvais moment quand une tuile arrive.',
-    'Chaque vente coûte 20 de frais par part. Bouger sans arrêt finit par coûter cher.',
-    'Le Glacier peut doubler ou fondre : plus on espère gagner, plus on risque de perdre.',
-    'Beaucoup de nouvelles font du bruit et ne changent rien.',
-    'Le temps est le meilleur ami de l’investisseur : plus on commence tôt, plus ça pousse.',
-  ][S.year - 1];
+  if (S.flights) return S.flights.length ? T.lessonFled : T.lessonStayed;
+  if (S.foxRoll && S.foxRoll <= 4) return T.lessonRebound;
+  return T.lessons(S.food)[S.year - 1];
 }
-
-let shownCards = 0;
 function bandContent() {
-  const s = S;
   const t = (h, p) => `<div class="txt"><h2>${h}</h2><p>${p}</p></div>`;
-  if (s.phase === 'spring') return t(`Année ${s.year} : c’est jour de paie !`, `Prenez vos billets à la banque : ${s.year === 1 ? `${s.rules.start} pour démarrer, ` : ''}100 de salaire, plus 10 d’intérêt par centaine que vous avez déjà. Puis touchez « J’ai mes billets ».`);
-  if (s.phase === 'talk') return `<div class="clock" id="clock"></div>` + t('Regardez votre nouvelle en secret', 'Racontez-la, cachez-la, vendez-la ou mentez ! Cinq nouvelles tomberont à l’automne : une par joueur, le reste est un mystère.');
-  if (s.phase === 'market') {
-    const last = s.log[s.log.length - 1];
-    const name = last.who === 'mamie' ? 'Mamie Colvert' : who(last.who);
-    return t(`À ${who(s.order[s.turn])} d’investir`, `${name} ${describe(last)}. Gardez de quoi payer la nourriture cet hiver : ${s.food}.`);
+  switch (S.phase) {
+    case 'spring': return t(T.payT(S.year), T.payP(S.year, S.rules));
+    case 'talk': return '<div id="sablier"></div>' + t(T.talkT, T.talkP);
+    case 'market': {
+      const last = S.log[S.log.length - 1];
+      return t(T.marketT(who(S.order[S.turn])), T.marketP(last.who === 'mamie' ? T.pawn.mamie : who(last.who), describe(last), S.food));
+    }
+    case 'foxroll':
+      if (S.foxRoll === null) return t(T.foxStillT, T.foxStillP(S.rules.rebound));
+      return die(S.foxRoll) + (S.foxRoll <= 4 ? t(T.foxGoneT, T.foxGoneP(S.rules.rebound)) : t(T.foxStaysT, T.foxStaysP));
+    case 'reveal': {
+      if (!S.nextCard) return t(T.revealDoneT, T.revealDoneP);
+      const o = S.nextCard.owner;
+      return t(o === null ? T.mysteryT : T.revealT(who(o)), T.revealP);
+    }
+    case 'foxvote':
+      return S.flights ? t(T.flownT(S.flights.length), T.flownP(S.flights.length, S.rules.panicDrop)) : t(T.voteT, T.voteP(S.rules.panicDrop));
+    case 'winter': return S.canReady ? t(T.winterDoneT, lesson()) : t(T.winterT, T.winterP(S.food));
+    default: return '';
   }
-  if (s.phase === 'foxroll') {
-    if (s.foxRoll === null) return t('Le renard rôde toujours...', 'Lancez le dé sur un téléphone. De 1 à 4, il s’en va et les commerces remontent de 40.');
-    return `<div style="width:170px">${die(s.foxRoll)}</div>` + (s.foxRoll <= 4 ? t('Le renard s’en va !', 'Les trois commerces remontent de 40.') : t('Il reste encore un an', 'Les prix ne remontent pas pour l’instant.'));
-  }
-  if (s.phase === 'reveal') {
-    const done = !s.nextCard;
-    const cards = s.cards.map((c, i) => c.shown
-      ? `<div class="flip ${i >= shownCards ? 'new' : ''}">${cardFace(c)}</div>`
-      : `<div class="flip ${i === s.cards.findIndex((x) => !x.shown) ? 'next' : ''}"><div class="back">${duck(c.owner === null ? 'gris' : s.players[c.owner].color, c.owner !== null)}${c.owner === null ? 'Mystère' : who(c.owner)}</div></div>`).join('');
-    shownCards = s.cards.filter((c) => c.shown).length;
-    const o = s.nextCard && s.nextCard.owner;
-    return `<div class="deal">${cards}</div>` + (done ? t('Les nouvelles sont tombées', 'Tout le monde est prêt pour l’hiver ?') : t(o === null ? 'Une nouvelle mystère' : `${who(o)}, montre ta nouvelle !`, 'Touche « Révéler » sur ton téléphone.'));
-  }
-  if (s.phase === 'foxvote') {
-    if (!s.flights) return t('Le renard ! Rester ou s’envoler ?', 'Votez en secret. S’envoler : tout vendre maintenant, sans rien acheter l’été prochain. Chaque départ fait encore baisser les prix de 10.');
-    return t(s.flights.length ? `${s.flights.length} canard${s.flights.length > 1 ? 's' : ''} dans les airs !` : 'Personne n’a paniqué !', s.flights.length ? `La panique fait perdre ${s.flights.length * 10} de plus à chaque commerce. Ceux qui sont partis prennent leurs billets.` : 'Les prix ne baissent pas plus. Reste à attendre que le renard parte.');
-  }
-  if (s.phase === 'winter') {
-    if (!s.canReady) return t('L’hiver est là, lancez votre dé', `Les œufs rapportent, la nourriture coûte ${s.food}. Sur un 1, c’est la tuile : 50 de plus à payer.`);
-    return t('Réglez vos comptes avec la banque', lesson());
-  }
-  return '';
 }
-
-let bandHtml = '';
 function drawBand() {
-  let html = bandContent();
-  if (S.phase !== 'end' && html) html += '<button class="force" id="force">Continuer sans attendre<small>barre d’espace</small></button>';
-  if (html === bandHtml) return;
-  bandHtml = html;
-  $('band').innerHTML = html;
+  const html = bandContent();
+  $('bandeau').className = html ? 'planche' : '';
+  set($('bandeau'), html && `${html}<button class="btn doux" id="force">${T.force}<small>${T.space}</small></button>`);
 }
 setInterval(() => {
-  const c = $('clock');
+  const c = $('sablier');
   if (c && S && S.talkEnds) c.textContent = Math.max(0, Math.ceil((S.talkEnds - Date.now() - skew) / 1000));
 }, 200);
 
+// --- Les nouvelles
+let steps = []; // prix avant et après chaque nouvelle retournée
+function trackCards() {
+  if (S.phase !== 'reveal' && S.phase !== 'foxvote') { steps = []; swing = {}; return; }
+  const from = prev && prev.year === S.year && ['market', 'foxroll', 'reveal'].includes(prev.phase) ? prev : null;
+  const n = shownCount(S);
+  if (!from || n === 0 || n !== shownCount(from) + 1) return;
+  steps[n - 1] = { from: from.prices, to: S.prices };
+  const gain = (p) => ASSETS.reduce((t, a) => t + p.shares[a] * (S.prices[a] - from.prices[a]), 0);
+  swing = Object.fromEntries(S.players.map((p, i) => [i, gain(p)]));
+}
+function drawNews() {
+  const el = $('nouvelles');
+  // Le renard se passe de carte : il entre en scène lui-même.
+  el.hidden = S.phase !== 'reveal';
+  if (el.hidden) { delete el.dataset.html; return; }
+  el.className = 'planche';
+  const n = shownCount(S);
+  const owner = (c) => (c.owner === null ? T.newsMystery : T.newsOf(who(c.owner)));
+  const face = (c) => (c.owner === null ? '<span class="pq">?</span>' : pawn(S.players[c.owner].color));
+  let top;
+  if (!n) {
+    const c = S.cards[0];
+    top = `<div class="dos">${c.owner === null ? '' : pawn(S.players[c.owner].color)}<div class="cartedos">?</div><h1>${T.newsHead}</h1></div>`;
+  } else {
+    const c = S.cards[n - 1];
+    const id = newsId(c);
+    const st = steps[n - 1];
+    const hit = c.kind === 'rien' ? [] : T.shop[c.kind] ? [c.kind] : ASSETS.slice(0, 3);
+    const line = (a) => {
+      const change = st ? st.to[a] - st.from[a] : c.value;
+      return `<div>${shopArt(a)}${st ? `<s>${st.from[a]}</s>` : ''}${delta(change)}</div>`;
+    };
+    top = `<div class="scene ${c.value > 0 ? '' : c.value < 0 ? 'mauvaise' : 'neutre'}">${img(`nouvelles/${id}`)}</div><div class="recit"><span class="qui">${owner(c)}</span><h1>${T.news[id][0]}</h1><p>${T.news[id][1]}</p><div class="effets ${hit.length === 1 ? 'un' : ''}">${hit.map(line).join('') || `<div style="font-size:38px">= ${T.noEffect}</div>`}</div></div>`;
+  }
+  const tokens = S.cards.map((c, i) => (c.shown
+    ? `<div class="jeton vu">${img(`nouvelles/${newsId(c)}`, 'illu')}${delta(c.value)}</div>`
+    : `<div class="jeton ${i === n ? 'suivant' : ''}">${face(c)}<b>${c.owner === null ? T.mystery : who(c.owner)}</b></div>`)).join('');
+  set(el, `${top}<div class="jetons">${tokens}</div>`);
+}
+
+// --- Accueil
 function qr(text) {
   const q = qrcode(0, 'M');
   q.addData(text);
   q.make();
   return `<div class="qr">${q.createSvgTag({ cellSize: 8, margin: 8, scalable: true })}</div>`;
 }
-const joinUrl = () => `${base}/j?code=${room.code}`;
+const joinUrl = () => `${base}/j?code=${room.code}${LANG === 'en' ? '&lang=en' : ''}`;
+function drawHome() {
+  $('accueil').hidden = S.phase !== 'lobby';
+  if (S.phase !== 'lobby') return;
+  set($('accueil'), `<img class="logo" src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.webp" alt="${T.game}"><button class="btn doux langue" data-m="lang">${T.other}</button><div class="devise"><h1>${T.tagline}</h1><p>${T.pitch}</p></div><div class="entree planche"><h2>${T.scan}</h2><p>${T.wifi}</p>${qr(joinUrl())}<div class="code">${S.code}</div><p class="url">${esc(joinUrl().replace(/^https?:\/\//, ''))}</p>${S.players.length >= 2 ? `<button class="btn" id="start">${T.start}</button>` : `<p class="attend">${T.players}</p>`}</div>`);
+}
 
-function drawFull() {
-  const f = $('full');
-  stage.classList.toggle('wait', S.phase === 'lobby');
-  f.hidden = !['lobby', 'end'].includes(S.phase);
-  if (S.phase === 'lobby') {
-    f.innerHTML = `<div class="lobby"><div><h1>Couac Street</h1><p class="sub">Des canards, des commerces et un renard. Qui finira plus riche que Mamie Colvert ?</p><div class="seats">${S.colors.map((_, i) => {
-      const p = S.players[i];
-      return p ? `<div>${duck(p.color)}${esc(p.name)}</div>` : `<div class="free">${duck('gris', false)}libre</div>`;
-    }).join('')}</div></div><div class="join"><p>Scannez avec votre téléphone, sur le même Wi-Fi</p>${qr(joinUrl())}<div class="code">${S.code}</div><p class="url">${esc(joinUrl().replace(/^https?:\/\//, ''))}</p>${S.players.length >= 2 ? '<button class="btn" id="start">Commencer la partie</button>' : `<p style="margin-top:14px">De 2 à 4 joueurs</p>`}</div></div>`;
-  } else if (S.phase === 'end') {
-    const first = S.ranking.find((r) => r.who !== 'mamie');
-    const mamie = S.ranking.find((r) => r.who === 'mamie');
-    const beat = first.wealth > mamie.wealth;
-    const info = (r) => {
-      if (r.who === 'mamie') return 'du Grand Panier, et de la patience';
-      const p = S.players[r.who];
-      return `${p.fees} de frais, ${p.flights ? `envolé ${p.flights} fois` : 'jamais envolé'}`;
-    };
-    f.innerHTML = `<div class="end"><div><h1>${esc(first.name)} gagne la partie</h1><p class="sub">${beat ? 'Et bat Mamie Colvert : voici le Grand Couac !' : 'Mais Mamie Colvert reste la plus riche de la mare...'}</p>${S.ranking.map((r) => `<div class="rank">${duck(r.color)}<div>${esc(r.name)}<small>${info(r)}</small></div>${r.wealth}</div>`).join('')}<button class="btn" id="again">Nouvelle partie</button></div>${chart()}</div>`;
-  }
+// --- Fin de partie
+function drawEnd() {
+  const f = $('fin');
+  f.hidden = S.phase !== 'end';
+  if (f.hidden) return;
+  const first = S.ranking.find((r) => r.who !== 'mamie');
+  const granny = S.ranking.find((r) => r.who === 'mamie');
+  const beat = first.wealth > granny.wealth;
+  const gap = Math.abs(first.wealth - granny.wealth);
+  const info = (r) => (r.who === 'mamie' ? T.mamieHow : T.feesInfo(money(S.players[r.who].fees), S.players[r.who].flights));
+  const h = S.ranking.length > 4 ? 90 : 102;
+  const confetti = calm.matches ? '' : Array.from({ length: 34 }, (_, i) =>
+    `<i class="confetti" style="left:${(i * 211) % 1900}px;background:var(--${Object.keys(TINT)[i % 5]});animation-duration:${4 + (i % 4)}s;animation-delay:${((i * 0.37) % 3).toFixed(2)}s"></i>`).join('');
+  set(f, `${confetti}<div class="gagnant"><h1>${beat ? T.grand : T.wins(esc(first.name))}</h1>${beat ? `<h2>${T.wins(esc(first.name))}</h2>` : ''}<p>${beat ? T.beatsMamie(esc(first.name), money(gap)) : T.mamieWins(esc(first.name), gap && money(gap))}</p>${thing('podium', 'podium')}<div class="heros ${first.color}"><div style="position:relative">${beat ? thing('couronne', 'couronne') : ''}${pawn(first.color, 'content')}</div></div></div><div class="droite"><div class="rangs planche" style="--h:${h}px">${S.ranking.map((r, i) => `<div class="rang"><span class="no">${i + 1}</span>${pawn(r.color, i === 0 || r === first ? 'content' : 'malin')}<div><b>${r.who === 'mamie' ? T.pawn.mamie : esc(r.name)}</b><small>${info(r)}</small></div><strong>${money(r.wealth)}</strong></div>`).join('')}</div>${chart()}</div><button class="btn" id="again">${T.again}</button>`);
 }
 function chart() {
   const W = 960;
-  const H = 700;
-  const L = 80;
-  const Rr = 190;
-  const T = 20;
-  const B = 50;
-  const all = [...S.players, S.mamie];
+  const H = 440;
+  const L = 86;
+  const R = 200;
+  const top0 = 14;
+  const B = 40;
+  const all = [...S.players, { ...S.mamie, name: T.pawn.mamie.split(' ')[0] }];
   const max = Math.max(...all.flatMap((p) => p.history));
-  const step = [100, 200, 500, 1000, 2000, 5000].find((x) => max / x <= 6) || 10000;
+  const step = [100, 200, 500, 1000, 2000, 5000].find((x) => max / x <= 5) || 10000;
   const top = Math.ceil(max / step) * step;
-  const x = (i) => L + ((W - L - Rr) * i) / S.years;
-  const y = (v) => H - B - ((H - T - B) * v) / top;
+  const x = (i) => L + ((W - L - R) * i) / S.years;
+  const y = (v) => H - B - ((H - top0 - B) * v) / top;
   let grid = '';
-  for (let v = 0; v <= top; v += step) grid += `<path d="M${L} ${y(v)}H${W - Rr}" stroke="#d7e2e3" stroke-width="2"/><text x="${L - 12}" y="${y(v) + 8}" text-anchor="end">${v}</text>`;
-  for (let i = 1; i <= S.years; i++) grid += `<text x="${x(i)}" y="${H - 12}" text-anchor="middle">${i}</text>`;
+  for (let v = 0; v <= top; v += step) grid += `<path d="M${L} ${y(v)}H${W - R}" stroke="#d9b57a" stroke-width="2"/><text x="${L - 12}" y="${y(v) + 9}" text-anchor="end">${money(v)}</text>`;
+  for (let i = 1; i <= S.years; i++) grid += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${i}</text>`;
   // Étiquettes écartées pour ne jamais se chevaucher.
   const labels = all.map((p) => ({ p, y: y(p.history[p.history.length - 1]) })).sort((a, b) => a.y - b.y);
-  for (let i = 1; i < labels.length; i++) labels[i].y = Math.max(labels[i].y, labels[i - 1].y + 30);
+  for (let i = 1; i < labels.length; i++) labels[i].y = Math.max(labels[i].y, labels[i - 1].y + 32);
   const over = labels[labels.length - 1].y - (H - B);
   if (over > 0) labels.forEach((l) => { l.y -= over; });
-  for (let i = labels.length - 2; i >= 0; i--) labels[i].y = Math.min(labels[i].y, labels[i + 1].y - 30);
-  return `<div class="chart"><h2>Votre fortune, année après année</h2><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe de fortune de chaque joueur">${grid}${all.map((p) => `<polyline points="${p.history.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="${TINT[p.color][p.color === 'jaune' ? 1 : 0]}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"${p === S.mamie ? ' stroke-dasharray="4 14"' : ''}/>`).join('')}${labels.map((l) => `<text x="${W - Rr + 14}" y="${l.y + 8}" fill="${TINT[l.p.color][1]}">${esc(l.p.name)}</text>`).join('')}</svg></div>`;
+  for (let i = labels.length - 2; i >= 0; i--) labels[i].y = Math.min(labels[i].y, labels[i + 1].y - 32);
+  const line = (p, stroke, w, dash = '') => `<polyline points="${p.history.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${dash}/>`;
+  return `<div class="courbe planche"><h2>${T.chart}</h2><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.chartAlt}">${grid}${all.map((p) => line(p, '#fffaf0', 13) + line(p, TINT[p.color], 7, p.color === 'mamie' ? ' stroke-dasharray="3 14"' : '')).join('')}${labels.map((l) => `<text class="qui" x="${W - R + 16}" y="${l.y + 9}" style="fill:${TINT[l.p.color]}">${esc(l.p.name)}</text>`).join('')}</svg></div>`;
+}
+
+function atmosphere() {
+  if (S.phase !== 'reveal') { stage.dataset.fumee = 'oui'; if (prev && prev.phase === 'reveal') wind(1); return; }
+  const n = shownCount(S);
+  if (!n || (prev && prev.phase === 'reveal' && shownCount(prev) === n)) return;
+  const id = newsId(S.cards[n - 1]);
+  if (id === 'bon-vent' || id === 'grosse-commande') wind(id === 'bon-vent' ? 9 : 4, 5000);
+  if (id === 'pas-de-vent' || id === 'meule-cassee') wind(0);
+  if (id === 'four-panne') stage.dataset.fumee = 'non';
+  if (id === 'pain-brule') stage.dataset.fumee = 'noire';
 }
 
 function draw() {
-  const [season, label] = SEASON[S.phase] || ['summer', ''];
-  if (stage.dataset.season !== season || !prev) {
-    stage.dataset.season = season;
-    weather(season);
-  }
-  if (!prev || prev.year !== S.year || S.phase !== 'reveal') shownCards = S.phase === 'reveal' ? shownCards : 0;
-  if (S.phase !== 'lobby') {
-    $('years').innerHTML = Array.from({ length: S.years }, (_, i) => `<i class="${i + 1 === S.year ? 'now' : i + 1 < S.year ? 'on' : ''}">${i + 1}</i>`).join('');
-    $('season').textContent = label;
-    drawShops();
-    drawPond();
-    drawBand();
-  }
-  $('foxSlot').innerHTML = $('foxSlot').innerHTML || FOX;
-  $('foxSlot').classList.toggle('here', S.fox);
-  drawFull();
+  stage.dataset.phase = S.phase;
+  setSeason(SEASON[S.phase]);
+  trackCards();
+  drawTop();
+  if (S.phase !== 'lobby') drawPrices();
+  drawFox();
+  if (S.phase !== 'end') drawPond();
+  drawNews();
+  drawBand();
+  drawHome();
+  drawEnd();
+  atmosphere();
   noises();
 }
 function noises() {
@@ -299,10 +459,11 @@ async function openRoom(fresh) {
   }
   room = r;
   prev = S = null;
-  bandHtml = '';
+  steps = [];
+  $('mare').innerHTML = '';
   source = new EventSource(`/api/events?code=${room.code}`);
   source.onmessage = (e) => {
-    document.getElementById('lost')?.remove();
+    $('perdu')?.remove();
     prev = S;
     S = JSON.parse(e.data);
     skew = S.now - Date.now();
@@ -311,17 +472,17 @@ async function openRoom(fresh) {
   source.onerror = () => {
     // Fermé pour de bon : la partie n'existe plus sur le serveur.
     if (source.readyState === EventSource.CLOSED) { openRoom(true); return; }
-    if (!$('lost')) stage.insertAdjacentHTML('beforeend', '<div id="lost">Le serveur du jeu ne répond plus...</div>');
+    if (!$('perdu')) stage.insertAdjacentHTML('beforeend', `<div id="perdu" class="planche">${T.lost}</div>`);
   };
 }
 
 function menu(html) {
   const m = $('menu');
   m.hidden = !html;
-  if (html) { m.innerHTML = `<div>${html}<button class="btn" data-m="close">Fermer</button></div>`; m.querySelector('button').focus(); }
+  if (html) { m.innerHTML = `<div class="planche">${html}<button class="btn" data-m="close">${T.close}</button></div>`; m.querySelector('button').focus(); }
 }
 function mainMenu() {
-  menu(`<h2>Menu</h2>${S.phase === 'lobby' ? '' : S.players.map((p, i) => `<button class="btn soft" data-m="phone" data-i="${i}">Changer le téléphone de ${esc(p.name)}</button>`).join('')}<button class="btn soft" data-m="sound">Son : ${sound ? 'activé' : 'coupé'}</button><button class="btn soft" data-m="screen">Plein écran</button><button class="btn soft" data-m="new">Abandonner et recommencer</button>`);
+  menu(`<h2>${T.menu}</h2>${S.phase === 'lobby' ? '' : S.players.map((p, i) => `<button class="btn doux" data-m="phone" data-i="${i}">${T.changePhone(esc(p.name))}</button>`).join('')}<button class="btn doux" data-m="sound">${T.sound(sound)}</button><button class="btn doux" data-m="screen">${T.full}</button><button class="btn doux" data-m="lang">${T.other}</button><button class="btn doux" data-m="new">${T.quit}</button>`);
 }
 document.addEventListener('click', async (e) => {
   quackUnlock();
@@ -335,12 +496,17 @@ document.addEventListener('click', async (e) => {
   if (m === 'close') menu('');
   if (m === 'sound') { sound = !sound; mainMenu(); }
   if (m === 'screen') { menu(''); document.documentElement.requestFullscreen?.().catch(() => {}); }
-  if (m === 'new') menu('<h2>Abandonner la partie en cours ?</h2><button class="btn soft" data-m="yes">Oui, nouvelle partie</button>');
+  if (m === 'lang') {
+    const next = LANG === 'en' ? 'fr' : 'en';
+    try { localStorage.setItem('couac:lang', next); } catch { /* idem */ }
+    location.search = `?lang=${next}`;
+  }
+  if (m === 'new') menu(`<h2>${T.quitAsk}</h2><button class="btn doux" data-m="yes">${T.quitYes}</button>`);
   if (m === 'yes') { menu(''); openRoom(true); }
   if (m === 'phone') {
     const i = Number(b.dataset.i);
     const r = await act({ type: 'handover', pid: i });
-    if (r.ok) menu(`<h2>${who(i)} reprend avec ce téléphone</h2>${qr(`${joinUrl()}&t=${r.token}`)}`);
+    if (r.ok) menu(`<h2>${T.resume(who(i))}</h2>${qr(`${joinUrl()}&t=${r.token}`)}`);
   }
 });
 function quackUnlock() {

@@ -11,9 +11,12 @@ const G = require('./engine');
 const PUBLIC = path.join(__dirname, 'public');
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8',
 };
-const COLORS = ['bleu', 'rouge', 'jaune', 'violet'];
+// Les quatre canards à choisir. Les anciennes couleurs restent comprises (parties sauvegardées avant la v0.2).
+const PAWNS = ['bivouac', 'rafale', 'cire', 'volt'];
+const OLD_COLORS = { bleu: 'cire', rouge: 'rafale', jaune: 'bivouac', violet: 'volt' };
+const pawnOf = (color) => OLD_COLORS[color] || color;
 const ROOM_TTL = 24 * 3600 * 1000;
 const MAX_ROOMS = 200;
 
@@ -31,7 +34,9 @@ function createServer({ saveFile = null } = {}) {
   if (saveFile && fs.existsSync(saveFile)) {
     try {
       for (const r of JSON.parse(fs.readFileSync(saveFile, 'utf8'))) {
-        if (Date.now() - r.touched < ROOM_TTL) rooms.set(r.code, r);
+        if (Date.now() - r.touched >= ROOM_TTL) continue;
+        r.game.players.forEach((p) => { p.color = pawnOf(p.color); });
+        rooms.set(r.code, r);
       }
     } catch (e) {
       console.warn('Sauvegarde illisible, on repart à zéro :', e.message);
@@ -51,7 +56,7 @@ function createServer({ saveFile = null } = {}) {
     const v = G.view(room.game, pids);
     v.players.forEach((p, i) => { p.online = live.includes(i); });
     // -1 : jeton périmé, que le téléphone doit oublier.
-    return { code: room.code, me: tokens.map((t) => room.tokens.indexOf(t)), now: Date.now(), colors: COLORS, ...v };
+    return { code: room.code, me: tokens.map((t) => room.tokens.indexOf(t)), now: Date.now(), colors: PAWNS, ...v };
   }
   function broadcast(room) {
     for (const c of streams.get(room.code) || []) {
@@ -76,9 +81,10 @@ function createServer({ saveFile = null } = {}) {
   function act(room, body) {
     const g = room.game;
     if (body.type === 'join') {
-      if (!COLORS.includes(body.color)) throw new G.RuleError('Choisis une couleur.');
+      const color = pawnOf(body.color);
+      if (!PAWNS.includes(color)) throw new G.RuleError('Choisis ton canard.');
       const token = crypto.randomUUID();
-      room.tokens[G.addPlayer(g, body.name, body.color)] = token;
+      room.tokens[G.addPlayer(g, body.name, color)] = token;
       return { token };
     }
     const isHost = body.host === room.host;
@@ -182,7 +188,7 @@ function createServer({ saveFile = null } = {}) {
     if (!file.startsWith(PUBLIC + path.sep) || !TYPES[path.extname(file)]) return json(res, 404, { error: 'Introuvable.' });
     fs.readFile(file, (err, data) => {
       if (err) return json(res, 404, { error: 'Introuvable.' });
-      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': 'no-cache' });
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': name.startsWith('/art/') ? 'max-age=3600' : 'no-cache' });
       res.end(data);
     });
   }
