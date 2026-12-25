@@ -11,14 +11,14 @@ const cites = (code) => [...code.matchAll(/Son\.(?:joue|prepare)\(([^;]*)/g)].fl
 
 test('chaque son demandé par la TV et les téléphones existe', () => {
   const noms = new Set([...cites(lis('tv.js')), ...cites(lis('phone.js'))].filter((n) => n !== 'roll' && n !== 'foxroll'));
-  assert.ok(noms.size > 30, 'la recherche trouve bien les sons');
+  assert.ok(noms.size > 20, 'la recherche trouve bien les sons');
   for (const n of noms) assert.ok(fs.existsSync(fichier(n)), `son manquant : ${n}`);
   for (const c of ['bivouac', 'rafale', 'cire', 'volt', 'mamie']) assert.ok(fs.existsSync(fichier(`couac-${c}`)));
 });
 
 test('chaque nouvelle a son bruitage', () => {
   const ids = new Set([...lis('art.js').matchAll(/'[a-z]+:-?\d+': '([a-z-]+)'/g)].map((m) => m[1]).concat('grand-soleil', 'coin-coin'));
-  assert.equal(ids.size, new Set(buildDeck().map((c) => c.title)).size - 1, 'toutes les cartes sauf le renard, qui a son entrée');
+  assert.equal(ids.size, new Set(buildDeck().map((c) => c.title)).size, 'toutes les cartes');
   for (const id of ids) assert.ok(fs.existsSync(fichier(`n-${id}`)), id);
 });
 

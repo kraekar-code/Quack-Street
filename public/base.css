@@ -36,11 +36,13 @@ img{display:block;-webkit-user-select:none;user-select:none;-webkit-user-drag:no
 .die i{margin:12%;border-radius:50%}
 .die .on{background:radial-gradient(circle at 40% 70%,#7a4526,#3a1f10)}
 
-.coupures{display:flex;flex-wrap:wrap;justify-content:center;gap:.4em}
-.coupure{display:inline-flex;align-items:center;gap:.3em}
-.coupure small{font-size:.9em;font-weight:900}
-.coupure b{min-width:3.1em;padding:.24em .5em;border-radius:.3em;text-align:center;font-weight:900;color:#2b190c;background:var(--n);border:.1em solid #0000002e;box-shadow:inset 0 0 0 .14em #fff7,0 .1em 0 #0003}
-.n10{--n:#f5d565}.n20{--n:#a9d59b}.n50{--n:#a9cdea}.n100{--n:#e9cfa3}.n500{--n:#f0a65a}
+.cours{display:block;overflow:visible}
+.cours polyline{fill:none;stroke:#f4ecd8;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.cours .avant{opacity:.6}
+.cours circle{fill:#f4ecd8}
+.cours .lignes path{stroke:#ffffff1f;stroke-width:2;stroke-dasharray:4 8}
+.cours.up .trait{stroke:#8fd694}.cours.up circle{fill:#8fd694}
+.cours.down .trait{stroke:#f2937f}.cours.down circle{fill:#f2937f}
 
 .carte{display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff6de url(art/matieres/erable.webp);color:var(--ink)}
 .carte header{width:100%;font-weight:900;color:#fff;background:var(--soft)}

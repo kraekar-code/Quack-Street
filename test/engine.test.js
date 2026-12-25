@@ -3,150 +3,189 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const G = require('../engine');
 
-const game = (n = 4, seed = 1) => {
+const { R } = G;
+const game = (n = 4, seed = 1, guide = false) => {
   const s = G.newGame(seed);
+  s.guide = guide;
   ['Ana', 'Bob', 'Cleo', 'Dan'].slice(0, n).forEach((x, i) => G.addPlayer(s, x, 'c' + i));
   G.start(s);
   return s;
 };
-const everyoneReady = (s) => { const ph = s.phase; const y = s.year; for (let i = 0; i < s.players.length && s.phase === ph && s.year === y; i++) G.ready(s, i, 0); };
-const toMarket = (s) => { everyoneReady(s); everyoneReady(s); };
-const card = (kind, value, owner = null) => ({ kind, value, owner, title: '', text: '', shown: false });
+const everyoneReady = (s) => s.players.forEach((_, i) => G.ready(s, i));
+const toMarket = (s) => { while (s.phase !== 'market' || s.lessons.length) G.force(s); };
+const toYear = (s, y) => { while (s.year < y) G.force(s); };
+const allTrade = (s, f = () => ({})) => s.players.forEach((_, i) => G.trade(s, i, f(i)));
 
 function playOut(s, strategy) {
   let guard = 0;
   while (s.phase !== 'end') {
     assert.ok(guard++ < 1000, 'la partie ne se termine pas');
     if (G.canReady(s)) everyoneReady(s);
-    else if (s.phase === 'market') { const p = s.order[s.turn]; G.trade(s, p, strategy(s, p)); }
+    else if (s.phase === 'market') allTrade(s, (i) => strategy(s, i));
     else if (s.phase === 'foxroll') G.rollFox(s);
     else if (s.phase === 'reveal') G.reveal(s, s.cards.find((c) => !c.shown).owner);
-    else if (s.phase === 'foxvote') s.players.forEach((_, i) => { if (s.phase === 'foxvote' && s.players[i].vote === null) G.vote(s, i, i === 1); });
-    else if (s.phase === 'winter') s.players.forEach((_, i) => G.rollWinter(s, i));
+    else if (s.phase === 'foxvote') s.players.forEach((_, i) => G.vote(s, i, i === 1));
     for (const p of [...s.players, s.mamie]) {
-      assert.ok(p.cash >= 0 && p.cash % 10 === 0, 'billets impossibles : ' + p.cash);
+      assert.ok(p.cash >= 0 && p.cash % 10 === 0, 'argent impossible : ' + p.cash);
       assert.ok(Object.values(p.shares).every((n) => n >= 0));
     }
-    assert.ok(Object.values(s.prices).every((v) => v >= 10 && v % 10 === 0));
+    assert.ok(Object.values(s.prices).every((v) => v >= R.minPrice && v % 10 === 0));
   }
 }
-const buyIndex = (s, i) => (s.players[i].blocked ? {} : { panier: Math.max(0, Math.floor((s.players[i].cash - 60) / G.price(s, 'panier'))) });
+const spread = (s, i) => {
+  const a = s.year >= R.basketFrom ? 'panier' : ['moulin', 'boulangerie'][s.year % 2];
+  return { [a]: Math.floor(s.players[i].cash / G.price(s, a)) };
+};
 
-test('le paquet compte 60 cartes', () => assert.equal(G.buildDeck().length, 60));
+test('le paquet suffit pour la plus longue partie', () => assert.ok(G.buildDeck().length >= 2 * 3 + 8 * 5));
 
-test('printemps : 200 de départ, 20 d’intérêt et 100 de salaire', () => {
+test('300 au départ, puis 100 par an', () => {
   const s = game();
-  assert.equal(s.players[0].cash, 320);
-  assert.equal(s.players[0].net, 320);
+  assert.equal(s.players[0].cash, 300);
+  toYear(s, 2);
+  assert.equal(s.players[0].cash, 400);
 });
 
-test('le Grand Panier vaut la moyenne arrondie à la dizaine en dessous', () => {
-  const s = game();
-  assert.equal(G.price(s, 'panier'), 80);
-  s.prices.glacier = 80;
-  assert.equal(G.price(s, 'panier'), 90);
-});
-
-test('achats gratuits, ventes avec 20 de frais par part, chacun son tour', () => {
+test('tout le monde choisit en même temps, et peut changer d’avis avant le dernier', () => {
   const s = game(2);
   toMarket(s);
-  assert.throws(() => G.trade(s, 1, {}), /tour/);
-  assert.throws(() => G.trade(s, 0, { moulin: 4 }), /billets/);
+  assert.throws(() => G.trade(s, 0, { moulin: 4 }), /argent/);
   assert.throws(() => G.trade(s, 0, { moulin: 1.5 }), /illisible/);
   assert.throws(() => G.trade(s, 0, { moulin: -1 }), /parts/);
+  assert.throws(() => G.trade(s, 0, { panier: 1 }), /arrivé/);
   G.trade(s, 0, { moulin: 2 });
-  assert.equal(s.players[0].cash, 120);
-  s.turn = 0; s.phase = 'market';
-  G.trade(s, 0, { moulin: -1 });
+  assert.equal(s.players[0].cash, 300, 'rien ne bouge avant la fin');
+  assert.equal(G.view(s, [1]).players[0].order, undefined, 'mon choix reste caché');
+  G.undo(s, 0);
+  G.trade(s, 0, { moulin: 1 });
+  G.trade(s, 1, {});
+  assert.equal(s.phase, 'reveal');
   assert.equal(s.players[0].cash, 200);
-  assert.equal(s.players[0].fees, 20);
+  assert.equal(s.players[0].shares.moulin, 1);
 });
 
-test('Mamie achète du Grand Panier et garde sa nourriture', () => {
-  const s = game();
-  toMarket(s);
-  assert.equal(s.mamie.shares.panier, 3); // (320 - 30) / 80
-  assert.equal(s.mamie.cash, 80);
-});
-
-test('renard : −30, vote simultané, fuite sans frais, panique, puis interdiction d’achat', () => {
+test('vendre coûte 30 par part', () => {
   const s = game(2);
   toMarket(s);
-  G.trade(s, 0, { moulin: 1 });
-  s.cards = [card('renard', -30), card('rien', 0), card('rien', 0), card('rien', 0), card('renard', -30)];
-  G.trade(s, 1, { moulin: 1 });
-  for (let i = 0; i < 5; i++) G.reveal(s, 0);
+  s.players[0].shares.moulin = 2;
+  G.trade(s, 0, { moulin: -2 });
+  G.trade(s, 1, {});
+  assert.equal(s.players[0].cash, 300 + 2 * 70);
+  assert.equal(s.players[0].fees, 60);
+});
+
+test('les idées arrivent une par une', () => {
+  for (let seed = 0; seed < 60; seed++) {
+    const s = game(2 + (seed % 3), seed);
+    while (s.phase !== 'end') {
+      const secrets = s.cards.filter((c) => c.owner !== null).length;
+      assert.equal(s.cards.filter((c) => c.open).length, 1, 'une nouvelle publique chaque année');
+      assert.equal(secrets, s.year < R.secretFrom ? 0 : s.players.length);
+      assert.equal(G.view(s, []).onSale.includes('panier'), s.year >= R.basketFrom);
+      if (s.year < R.basketFrom) assert.equal(G.view(s, []).mamie, null);
+      if (s.cards.some((c) => c.kind === 'renard')) assert.ok(s.year >= R.foxFrom && !s.cards.find((c) => c.kind === 'renard').open);
+      G.force(s);
+    }
+    assert.ok(s.seen.includes('renard'), 'chaque partie a son renard');
+  }
+});
+
+test('le didacticiel précède la première année, puis chaque nouveauté est expliquée une seule fois', () => {
+  const s = game(2, 3, true);
+  const told = [];
+  while (s.phase !== 'end') {
+    if (s.lessons.length && s.lessons[0] !== told.at(-1)) {
+      told.push(s.lessons[0]);
+      assert.ok(G.canReady(s));
+      assert.throws(() => G.trade(s, 0, {}), /fermé/);
+    }
+    if (told.length < 5) assert.equal(s.phase, 'spring');
+    G.force(s);
+  }
+  assert.deepEqual(told, ['bienvenue', 'part', 'nouvelles', 'oeufs', 'annee', 'secret', 'panier', 'renard']);
+});
+
+test('passer le didacticiel garde les explications suivantes', () => {
+  const s = game(2, 3, true);
+  G.skipLessons(s);
+  assert.equal(s.lessons.length, 0);
+  toYear(s, R.secretFrom);
+  G.force(s);
+  assert.deepEqual(s.lessons, ['secret']);
+});
+
+test('renard : −30, vote simultané, fuite avec frais, puis le dé', () => {
+  const s = game(2);
+  toMarket(s);
+  s.cards = [{ kind: 'renard', value: -30, owner: null, shown: false }];
+  allTrade(s, () => ({ moulin: 1 }));
+  G.reveal(s, 0);
   assert.equal(s.phase, 'foxvote');
-  assert.equal(s.prices.moulin, 70, 'le second renard ne compte pas');
+  assert.equal(s.prices.moulin, 70);
   G.vote(s, 0, true);
   assert.equal(G.view(s, [1]).players[0].vote, null, 'vote secret tant que tout le monde n’a pas voté');
   G.vote(s, 1, false);
-  assert.equal(s.players[0].cash, 220 + 70);
-  assert.equal(s.prices.moulin, 60);
+  assert.equal(s.players[0].cash, 200 + 40);
+  G.rollFox(s);
+  assert.equal(s.prices.moulin, s.foxRoll <= 4 ? 110 : 30);
   everyoneReady(s);
-  s.players.forEach((_, i) => G.rollWinter(s, i));
-  everyoneReady(s);
-  toMarket(s);
-  assert.equal(s.year, 2);
-  while (s.order[s.turn] !== 0) G.trade(s, s.order[s.turn], {});
-  assert.throws(() => G.trade(s, 0, { moulin: 1 }), /envolé/);
-  G.trade(s, 0, {});
-  assert.equal(s.phase, 'foxroll');
-  assert.equal(s.players[0].blocked, false);
+  assert.equal(s.phase, 'winter');
+  assert.equal(s.players[1].net, 10, 'la part gardée a pondu');
 });
 
-test('hiver sans billets : ventes forcées, puis dette effacée', () => {
-  const s = game(2);
-  s.phase = 'winter';
-  Object.assign(s.players[0], { cash: 0, shares: { moulin: 0, boulangerie: 0, glacier: 1, panier: 0 } });
-  s.prices.glacier = 60;
-  G.rollWinter(s, 0);
-  assert.equal(s.players[0].shares.glacier, 0);
-  Object.assign(s.players[1], { cash: 0 });
-  G.rollWinter(s, 1);
-  assert.equal(s.players[1].cash, 0);
-  assert.ok(s.players[1].detail.waived >= 30);
-});
-
-test('la vue ne révèle ni les nouvelles ni les billets des autres', () => {
+test('la vue ne révèle ni les nouvelles, ni l’argent, ni les choix des autres', () => {
   const s = game(4);
+  toYear(s, R.secretFrom);
   const tv = G.view(s, []);
-  assert.ok(tv.cards.every((c) => c.kind === undefined));
-  assert.ok(tv.players.every((p) => p.cash === undefined));
+  assert.deepEqual(tv.cards.map((c) => c.kind !== undefined), [true, false, false, false, false]);
+  assert.ok(tv.players.every((p) => p.cash === undefined && p.order === undefined));
   const ph = G.view(s, [2]);
-  assert.deepEqual(ph.cards.map((c) => c.kind !== undefined), [false, false, true, false, false]);
+  assert.deepEqual(ph.cards.map((c) => c.kind !== undefined), [true, false, false, true, false]);
   assert.deepEqual(ph.players.map((p) => p.cash !== undefined), [false, false, true, false]);
 });
 
-test('donner des billets ne crée pas d’argent', () => {
-  const s = game(2);
+test('le classement ne trahit ni un don ni un choix pendant les achats', () => {
+  const s = game(3);
+  toMarket(s);
+  const before = JSON.stringify(G.view(s, []).board);
   G.give(s, 0, 1, 50);
-  assert.deepEqual(s.players.map((p) => p.cash), [270, 370]);
-  assert.throws(() => G.give(s, 0, 1, 5));
-  assert.throws(() => G.give(s, 0, 1, -50));
-  assert.throws(() => G.give(s, 0, 0, 50));
-  assert.throws(() => G.give(s, 0, 1, 5000));
+  G.trade(s, 0, { moulin: 2 });
+  assert.equal(JSON.stringify(G.view(s, []).board), before);
 });
 
-test('« Continuer » de la TV mène toujours à la fin', () => {
+test('donner de l’argent n’en crée pas', () => {
+  const s = game(2);
+  G.give(s, 0, 1, 50);
+  assert.deepEqual(s.players.map((p) => p.cash), [250, 350]);
+  for (const [to, n] of [[1, 5], [1, -50], [0, 50], [1, 5000]]) assert.throws(() => G.give(s, 0, to, n));
+});
+
+test('les courbes suivent les prix', () => {
+  const s = game(3);
+  toYear(s, 4);
+  const last = s.priceLog.at(-1);
+  G.ASSETS.forEach((a) => assert.equal(last[a], G.price(s, a)));
+});
+
+test('« Passer » sur la TV mène toujours à la fin', () => {
   for (let seed = 0; seed < 30; seed++) {
-    const s = game(3, seed);
+    const s = game(3, seed, true);
     let n = 0;
-    while (s.phase !== 'end') { G.force(s, 0); assert.ok(n++ < 500); }
-    assert.equal(s.year, 8);
+    while (s.phase !== 'end') { G.force(s); assert.ok(n++ < 500); }
+    assert.equal(s.year, R.years);
   }
 });
 
 test('1000 parties : montants toujours valides, et l’équilibre tient', () => {
-  let index = 0; let idle = 0; let panic = 0;
+  let patient = 0; let scared = 0; let idle = 0;
   for (let seed = 0; seed < 1000; seed++) {
     const s = game(2 + (seed % 3), seed);
-    // Joueur 0 : Grand Panier. Joueur 1 : Grand Panier, mais fuit chaque renard. Joueur 2 : ne fait rien.
-    playOut(s, (g, i) => (i === 2 ? {} : buyIndex(g, i)));
-    assert.equal(s.players[0].history.length, 9);
+    // Joueur 0 : investit et reste. Joueur 1 : pareil, mais fuit chaque renard. Joueur 2 : ne fait rien.
+    playOut(s, (g, i) => (i === 2 ? {} : spread(g, i)));
+    assert.equal(s.players[0].history.length, R.years + 1);
     if (s.players.length < 3) continue;
     const w = s.players.map((p) => G.wealth(s, p));
-    index += w[0]; panic += w[1]; idle += w[2];
+    patient += w[0]; scared += w[1]; idle += w[2];
   }
-  assert.ok(index > panic && panic > idle, `${index} > ${panic} > ${idle}`);
+  assert.ok(patient > scared && scared > idle, `${patient} > ${scared} > ${idle}`);
 });

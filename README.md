@@ -1,6 +1,6 @@
 # Couac Street
 
-Un jeu de société familial pour apprendre à investir, au bord d'une mare aux canards. La mare, les prix et les événements s'affichent sur la TV. Chaque joueur tient sa nouvelle secrète et ses choix sur son téléphone, et de vrais billets de Monopoly dans la main.
+Un jeu de société familial pour apprendre à investir, au bord d'une mare aux canards. La mare, les prix et les événements s'affichent sur la TV. Chaque joueur a son argent, ses parts et ses nouvelles secrètes sur son téléphone. Tout s'explique pas à pas, sans lire de règles avant.
 
 2 à 4 joueurs, dès 10 ans, environ 45 minutes visées.
 
@@ -11,24 +11,28 @@ Il faut un ordinateur relié à la TV, un téléphone ou une tablette par joueur
 - **Sur Mac :** double-clic sur `Lancer Couac Street.command`.
 - **Ailleurs :** `node server.js`, puis ouvrir `http://localhost:4242`.
 
-Mettez la page en plein écran sur la TV (Menu, puis Plein écran), puis scannez le QR code. Si macOS demande d'autoriser les connexions entrantes, acceptez : c'est ce qui laisse entrer les téléphones. Un seul appareil peut accueillir plusieurs joueurs.
+Mettez la page en plein écran sur la TV (le bouton, ou la touche F), puis scannez le QR code. Si macOS demande d'autoriser les connexions entrantes, acceptez : c'est ce qui laisse entrer les téléphones. Un seul appareil peut accueillir plusieurs joueurs.
 
-Le navigateur attend un geste avant de jouer du son : touchez « Activer le son » sur la TV (ou la barre d'espace à l'accueil). Le menu règle la musique et les bruitages séparément, et la touche M coupe tout. Chaque téléphone a son propre bouton, en bas de page.
+Le navigateur attend un geste avant de jouer du son : touchez « Activer le son » sur la TV (ou la barre d'espace à l'accueil). Le menu règle la musique, les bruitages et la voix du guide séparément, et la touche M coupe tout. Chaque téléphone a son propre bouton, en bas de page.
 
 Une partie en cours est gardée même si l'ordinateur ou un téléphone redémarre. La barre d'espace fait avancer la partie sans attendre un joueur absent.
 
 ## Les règles en bref
 
-Une partie dure 8 années de 4 saisons. Billets utiles : 10, 20, 50, 100 et 500.
+Une partie dure 10 années de quatre étapes. Chacun démarre avec 300.
 
-1. **Printemps.** 100 de salaire, plus 10 d'intérêt par centaine en billets (200 de plus pour démarrer la première année).
-2. **Été.** Chacun lit en secret une des cinq nouvelles de l'année, puis on discute, on bluffe, on négocie. À tour de rôle, on achète (sans frais) ou on vend (20 de frais par part).
-3. **Automne.** Les nouvelles sont révélées et les prix bougent.
-4. **Hiver.** Les parts pondent des œufs (10 par an, sauf le Glacier), on paie sa nourriture, de plus en plus chère, et un dé peut coûter une tuile de 50.
+1. **Paie.** 100 par an à partir de la deuxième année.
+2. **Achats.** Tout le monde choisit en même temps sur son écran. Acheter est gratuit, vendre coûte 30 par part. On peut changer d'avis tant que les autres n'ont pas fini.
+3. **Nouvelles.** Elles sont montrées une par une, et les prix bougent.
+4. **Œufs.** Chaque part rapporte 10, sauf celles du Glacier, dont le prix bouge beaucoup plus.
 
-**Le renard** fait perdre 30 à chaque commerce. Chacun vote en secret : rester, ou s'envoler en vendant tout, sans pouvoir acheter l'été suivant. Chaque départ fait baisser les prix de 10 de plus. Les années suivantes, un dé décide s'il repart ; les prix remontent alors de 40.
+Un didacticiel présente ces bases avant la première année. Ensuite, une seule idée nouvelle à la fois, expliquée quand elle arrive :
 
-**Mamie Colvert** joue toute seule. Elle achète du Grand Panier (la moyenne des trois commerces) et ne vend que si elle y est forcée. Le plus riche des joueurs gagne ; s'il la bat aussi, c'est le Grand Couac.
+- **Année 3, la nouvelle secrète.** Jusque-là, une nouvelle est annoncée d'avance à tous. Chacun en reçoit désormais une de plus, pour lui seul. En parler, se taire ou bluffer : au choix.
+- **Année 5, le Grand Panier.** Un morceau des trois commerces, au prix de leur moyenne. Mamie Colvert, qui joue toute seule, en achète depuis le début.
+- **Année 7 ou 8, le renard.** Tous les prix perdent 30. Chacun vote en secret : rester, ou s'envoler en vendant tout. Puis le dé décide : de 1 à 4, les prix remontent de 40, sinon ils perdent encore 40. Il peut revenir une fois.
+
+Le plus riche des joueurs gagne ; s'il bat aussi Mamie, c'est le Grand Couac. Le guide donne à chaque fois le vrai mot : action, dividende, fonds indiciel, krach, délit d'initié.
 
 Les gains sont volontairement bien plus rapides que dans la vraie vie, où personne ne reçoit non plus de nouvelle fiable en avance.
 
@@ -36,7 +40,8 @@ Les gains sont volontairement bien plus rapides que dans la vraie vie, où perso
 
 - `engine.js` : les règles, sans réseau ni affichage. Tous les réglages sont en haut du fichier.
 - `server.js` : synchronise la TV et les téléphones, sans dépendance.
-- `public/` : l'écran TV (`tv.*`), les téléphones (`phone.*`), les images communes (`art.js`) et tous les textes en français et en anglais (`i18n.js`).
+- `public/` : l'écran TV (`tv.*`), les téléphones (`phone.*`), les images communes (`art.js`), tout ce que le guide explique (`guide.js`) et les autres textes (`i18n.js`), en français et en anglais.
+- `public/son/voix/fr/` et `en/` : la voix du guide, un fichier par phrase, nommé d'après son identifiant dans `guide.js`. Une phrase absente reste muette.
 - `public/art/` : les sculptures, les quatre saisons, les quinze nouvelles et les logos.
 - `public/son.js` et `public/son/` : le lecteur, les 9 musiques et les 51 bruitages. `outils/son/` les fabrique, à partir de partitions et de calculs écrits en Python.
 - `public/ecoute.html` : tous les sons à essayer un par un, sur `http://localhost:4242/ecoute.html`.
