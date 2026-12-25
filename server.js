@@ -33,7 +33,7 @@ function createServer({ saveFile = null } = {}) {
     try {
       for (const r of JSON.parse(fs.readFileSync(saveFile, 'utf8'))) {
         if (Date.now() - r.touched >= ROOM_TTL) continue;
-        if (r.game.v !== 3) continue; // partie d'avant les règles simplifiées
+        if (r.game.v !== 4) continue; // partie d'avant les règles simplifiées
         rooms.set(r.code, r);
       }
     } catch (e) {
@@ -94,6 +94,7 @@ function createServer({ saveFile = null } = {}) {
     if (isHost && body.type === 'force') { G.force(g); return {}; }
     if (isHost && body.type === 'harvested') { G.endHarvest(g); return {}; }
     if (isHost && body.type === 'skip') { G.skipLessons(g); return {}; }
+    if (isHost && body.type === 'extras') { G.setExtras(g, body.on); return {}; }
     if (isHost && body.type === 'guide') { G.setGuide(g, body.on); return {}; }
     if (isHost && body.type === 'handover') {
       // Un téléphone est tombé en panne : un nouveau lien pour reprendre ce canard.
@@ -106,6 +107,8 @@ function createServer({ saveFile = null } = {}) {
     switch (body.type) {
       case 'ready': G.ready(g, pid); break;
       case 'pick': G.pick(g, pid, body.picked); break;
+      case 'settle': G.settle(g, pid, body.sells); break;
+      case 'peck': G.peck(g, pid, body.play); break;
       case 'trade': G.trade(g, pid, body.orders); break;
       case 'undo': G.undo(g, pid); break;
       case 'foxroll': G.rollFox(g); break;

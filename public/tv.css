@@ -412,3 +412,45 @@ button:focus-visible{outline:6px solid #fff;outline-offset:4px}
 .vole-oeuf{position:absolute;z-index:90;width:68px;height:80px;pointer-events:none}.vole-oeuf .objet{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 6px #0006)}
 .annonce.papier>header{font-size:25px!important;white-space:nowrap}
 #glace li span::first-letter{text-transform:uppercase}
+/* Les patrons, devant leur commerce */
+.chef{position:absolute;left:-52px;bottom:-14px;height:128px;z-index:3;pointer-events:none}.chef .pion{height:112px;width:auto;margin-top:16px;filter:drop-shadow(0 6px 5px #0007)}.chef .couronne,.chef .objet{position:absolute;left:50%;top:-14px;width:54px;margin-left:-14px;transform:rotate(8deg);z-index:1}
+.chef:empty{display:none}
+.chef.sacre{animation:sacre 1.4s both}@keyframes sacre{0%{transform:translateY(-190px) scale(1.7);opacity:0}45%{transform:translateY(-60px) scale(1.7);opacity:1}75%{transform:none}87%{transform:scale(1.12,.9)}100%{transform:none}}
+/* Les coups de bec */
+.duel #mare{opacity:0}
+#becs{left:290px;top:488px;width:1370px;min-height:300px;padding:14px 34px 22px;z-index:4;animation:bandePose .4s}
+#becs h1{font-size:46px;text-align:center}
+.coup{display:grid;grid-template-columns:92px 84px 1fr 92px;gap:18px;align-items:center;min-height:74px;border-top:3px solid #d9b57a;font-size:36px;line-height:1.1;animation:coup .5s both}
+@keyframes coup{0%{opacity:0;transform:translateX(-120px)}70%{transform:translateX(10px)}100%{opacity:1;transform:none}}
+.coup>.pion{height:72px;width:92px;object-fit:contain}.coup .quoi{display:grid;place-items:center;height:68px}.coup .quoi .objet{height:62px;width:74px;object-fit:contain}.coup .quoi .art{width:74px}.coup .quoi .art.moulin,.coup .quoi .art.glacier{width:50px}.coup .quoi .lettre{scale:.5;margin:-20px -36px}
+.coup.rate b{color:var(--soft)}
+#compte.dense tbody tr{height:68px}#compte.dense td{padding:4px}#compte.dense thead img{height:88px}#compte.dense table{font-size:38px}#compte.dense tbody th img,#compte.dense tbody th .art{height:48px}
+.schema.patron .pion{height:120px}.schema.patron .case,.schema.formation .case{width:420px}.schema.becs .case{width:270px}.schema.becs .objet{height:110px;width:120px;object-fit:contain}
+/* Le choix des nouveautés */
+#accueil .reglages .large{grid-column:1/-1;white-space:normal;line-height:1.1}
+#menu p{font-size:30px;color:var(--soft)}
+#menu .nouveaute{display:grid;grid-template-columns:64px 1fr;gap:20px;align-items:center;text-align:left;padding:14px 22px 18px}.nouveaute i{display:grid;place-items:center;width:60px;height:60px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 4px #c9a469;font-style:normal;color:var(--up);font-size:46px;line-height:1}.nouveaute.mise{background:linear-gradient(#e6f3d3,#b9d99a)!important}.nouveaute b{display:block;font:400 40px/1.1 var(--titre)}.nouveaute small{font-size:27px;line-height:1.15;display:block}.nouveaute em{font:900 24px var(--texte);background:#b2491c;color:#fff;border-radius:12px;padding:2px 12px 4px;margin-left:14px;vertical-align:middle}
+/* La fin : d'abord la course des fortunes, ensuite le gagnant */
+.course{animation:course 6s linear both}@keyframes course{0%{clip-path:inset(-20px 100% -20px 0)}100%{clip-path:inset(-20px 0 -20px 0)}}
+#fin .gagnant,#fin .rangs,#fin .courbe .qui,#fin>.confetti{animation-delay:6s}#fin .gagnant,#fin .rangs,#fin .courbe .qui{animation:fondu .7s 6s both}#fin .heros{animation-delay:6.4s}
+.rang small em{font-style:normal;color:#9c5a10;font-weight:900;display:block}
+
+.pastilles{position:absolute;left:62px;top:-150px;display:grid;gap:8px;z-index:3}.pastilles span{position:relative;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:#fff4d6;box-shadow:inset 0 0 0 4px #c99a5b,0 4px 5px #0006}.pastilles .objet{max-width:46px;height:44px;object-fit:contain}.pastilles .lettre{width:46px;height:auto}
+.pastilles .doit{width:auto;height:auto;border-radius:16px;padding:4px 10px 6px;font-size:26px;line-height:1;box-shadow:inset 0 0 0 4px #b2491c,0 4px 5px #0006}.pastilles .doit .objet{display:none}.pastilles .doit b{color:var(--down)}.pastilles .doit small{font-size:20px}
+#compte.serre tbody tr{height:57px}#compte.serre table{font-size:34px}#compte.serre thead img{height:74px}#compte.serre tbody th img,#compte.serre tbody th .art,#compte.serre tbody th svg{height:40px;width:44px}
+#becs:has(.note){min-height:0;top:520px}.schema.durs .case b,.schema.emprunt .case b,.schema.patron .case b{white-space:normal;line-height:1.05}
+.coup.note{grid-template-columns:92px 84px 1fr auto;min-height:96px}.coup.note small{display:block;font-size:30px;color:var(--soft)}.coup.note small.down{color:var(--down)}.coup.note strong{font-size:48px}
+.schema.metiers .case{width:290px}.schema.metiers .objet,.schema.metiers .lettre{height:90px;width:110px;object-fit:contain}.schema.metiers .case small{display:block;font-size:24px;line-height:1.1}
+.schema.emprunt .case,.schema.durs .case{width:310px}.schema .facture{height:120px;width:120px}
+.part .facture,.part .lettre{width:52px;height:52px}
+
+.schema.metiers .case{padding-bottom:104px;min-width:0}.schema.metiers .case>b{white-space:normal;padding:0 8px}.schema.metiers .case>b small{font:700 23px/1.1 var(--texte);margin-top:4px}.schema.metiers{gap:14px}
+.pastilles .doit small{white-space:nowrap}
+#fin .courbe{transform-origin:100% 100%;animation:course-grande 6.8s both;z-index:3}@keyframes course-grande{0%,88%{transform:translate(var(--dx,-40px),var(--dy,-60px)) scale(var(--k,1.5))}100%{transform:none}}
+#again{animation:fondu .5s 6.6s both}
+#fin .confetti{animation-delay:6.5s!important}
+@media (prefers-reduced-motion:reduce){#fin .courbe,#again,#fin .gagnant,#fin .rangs,#fin .courbe .qui,.course{animation:none}}
+.schema.durs .case,.schema.emprunt .case{padding-bottom:70px}.schema.durs .prixmini{margin-bottom:6px}.schema.durs .objet,.schema.durs .facture{height:96px}.schema.durs .art.moulin{width:92px}
+#becs{min-height:0}
+#menu>div:has(.nouveautes){width:1500px}.nouveautes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.rang small em{white-space:nowrap;font-size:25px}

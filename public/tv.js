@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const stage = $('stage');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const SEASON = {
-  lobby: 'printemps', spring: 'printemps', market: 'ete', bought: 'ete', weather: 'ete',
+  lobby: 'printemps', spring: 'printemps', becs: 'printemps', bills: 'automne', market: 'ete', bought: 'ete', weather: 'ete',
   reveal: 'automne', foxvote: 'automne', foxroll: 'automne', winter: 'hiver', closing: 'hiver', end: 'hiver',
 };
 const YEAR = ['printemps', 'ete', 'automne', 'hiver'];
@@ -176,6 +176,7 @@ function mood(p) {
   return 'malin';
 }
 
+const eggMoney = (p) => (count(p.picked) - p.picked.gold) * S.rules.egg + p.picked.gold * S.rules.goldenEgg;
 const count = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 // Au-dessus de chaque canard : une seule information, celle du moment.
 function above(p, i) {
@@ -186,13 +187,15 @@ function above(p, i) {
     case 'spring': return say(`<small>${S.year === 1 ? T.stake : T.salary}</small><strong class="up">${change(p.net)}</strong>`, 'pile');
     // Le Glacier a bougé : ce que cela change pour chacun.
     case 'weather': { const n = p.shares.glacier * (S.weather.to.glacier - S.weather.from.glacier); return n ? say(`<small>${T.standShares(p.shares.glacier)}</small><strong class="${n > 0 ? 'up' : 'down'}">${change(n)}</strong>`, 'pile') : ''; }
-    case 'winter': { const n = count(p.picked); const all = p.net / S.rules.egg; return say(`${all || !p.growth ? `<span>${thing('oeuf')}${all ? `<i>${n}/${all}</i>` : ''}<strong class="${n ? 'up' : ''}">${n ? change(n * S.rules.egg) : '0'}</strong></span>` : ''}${p.growth ? `<span>${shopArt('glacier')}<i>×${p.shares.glacier}</i><strong class="up">${change(p.growth)}</strong></span>` : ''}`, 'recolte'); }
+    case 'winter': { const n = count(p.picked); const all = p.net / S.rules.egg + p.golds; const won = eggMoney(p); return say(`${all || !p.growth ? `<span>${thing('oeuf')}${all ? `<i>${n}/${all}</i>` : ''}<strong class="${n ? 'up' : ''}">${n ? change(won) : '0'}</strong></span>` : ''}${p.growth ? `<span>${shopArt('glacier')}<i>×${p.shares.glacier}</i><strong class="up">${change(p.growth)}</strong></span>` : ''}`, 'recolte'); }
     case 'bought': {
       const l = S.log.find((x) => x.who === i) || { buys: {}, sells: {} };
       const own = ASSETS.filter((a) => p.shares[a] || l.sells[a]).map((a) => {
         const d = (l.buys[a] || 0) - (l.sells[a] || 0);
         return `<span class="part">${shopArt(a)}<span><i>${T.shop[a]}</i><b>${T.shares(p.shares[a])}</b>${d ? `<em class="${d > 0 ? 'up' : 'down'}">${d > 0 ? T.bought(d, p.shares[a]) : T.sold(-d)}</em>` : ''}</span></span>`;
       });
+      if (l.school) own.push(`<span class="part">${tradeArt(l.school)}<span><i>${T.trade[l.school][0]}</i><em class="up">${T.schoolS(S.rules.raise)}</em></span></span>`);
+      if (l.loan) own.push(`<span class="part">${BILL}<span><i>${T.loanT}</i><em class="up">${change(S.rules.loan)}</em></span></span>`);
       return say(own.join('') || T.noShare, 'avoirs');
     }
     case 'foxvote': return p.voted ? say(ok) : say('<i></i><i></i><i></i>', 'pense');
@@ -212,7 +215,7 @@ function drawPond() {
     let el = pond.querySelector(`[data-key="${key}"]`);
     const m = mood(p);
     if (!el) {
-      pond.insertAdjacentHTML('beforeend', `<div class="canard ${key}" data-key="${key}" style="--p:var(--${key})"><span class="onde"></span><span class="onde"></span><div class="corps">${thing(`socle-${key}`, 'socle')}<div class="figure">${pawn(key, m)}</div></div><div class="nom"></div><div class="dit"></div></div>`);
+      pond.insertAdjacentHTML('beforeend', `<div class="canard ${key}" data-key="${key}" style="--p:var(--${key})"><span class="onde"></span><span class="onde"></span><div class="corps">${thing(`socle-${key}`, 'socle')}<div class="figure">${pawn(key, m)}</div></div><div class="pastilles"></div><div class="nom"></div><div class="dit"></div></div>`);
       el = pond.lastElementChild;
       el.dataset.mood = m;
     }
@@ -230,6 +233,8 @@ function drawPond() {
       replay(el.querySelector('.figure'), 'change');
     }
     set(el.querySelector('.nom'), `<b>${esc(p.name || T.pawn[key])}</b>${lobby ? `<small>${p.name ? T.pawn[key] : T.free}</small>` : S.phase === 'market' && !S.lesson ? `<span class="bourse">${amount(p.purse)}<small>${T.cashS}</small></span>` : ''}`);
+    // Son métier et sa dette, en pastilles à côté de lui.
+    set(el.querySelector('.pastilles'), lobby ? '' : `${T.trade[p.school] ? `<span title="${T.trade[p.school][0]}">${tradeArt(p.school)}</span>` : ''}${p.loan ? `<span class="doit">${BILL}<b>−${p.loan.owed}</b><small>${T.yearShort(p.loan.due)}</small></span>` : ''}`);
     set(el.querySelector('.dit'), lobby ? '' : above(p, i));
   });
 }
@@ -238,18 +243,18 @@ function drawPond() {
 function landEggs() {
   if (S.phase !== 'winter' || !prev || prev.phase !== 'winter') return;
   let k = 0;
-  S.players.forEach((p) => ASSETS.forEach((a) => {
+  S.players.forEach((p, i) => [...ASSETS, 'gold'].forEach((a) => {
     const duck = $('mare').querySelector(`[data-key="${p.color}"]`);
     const was = prev.players.find((o) => o.color === p.color).picked[a];
     for (let n = Math.min(5, p.picked[a] - was); n > 0; n--, k++) {
       if (k < 4) Son.joue('oeuf', { dans: k * 0.09, cote: cote(p.color), vitesse: 1 + (count(p.picked) % 6) * 0.08 });
       if (calm.matches) continue;
-      const from = $(`p-${a}`);
+      const from = $(`p-${a === 'gold' ? ASSETS.find((x) => S.patrons[x] === i) : a}`);
       const x = from.offsetLeft - 40;
       const y = from.offsetTop + 20;
       const dx = parseFloat(duck.style.left) - 34 - x;
       const dy = parseFloat(duck.style.top) - 250 - y;
-      $('mare').insertAdjacentHTML('beforeend', `<span class="vole-oeuf" style="left:${x}px;top:${y}px">${thing('oeuf')}</span>`);
+      $('mare').insertAdjacentHTML('beforeend', `<span class="vole-oeuf" style="left:${x}px;top:${y}px">${thing('oeuf', a === 'gold' ? 'dor' : '')}</span>`);
       const el = $('mare').lastElementChild;
       el.animate([{ transform: 'none' }, { transform: `translate(${dx / 2}px,${dy / 2 - 130}px) rotate(200deg) scale(1.25)`, offset: 0.5 }, { transform: `translate(${dx}px,${dy}px) rotate(360deg) scale(.8)` }], { duration: 750, delay: n * 60, easing: 'ease-in-out', fill: 'both' }).onfinish = () => el.remove();
     }
@@ -269,6 +274,32 @@ function hurryUp() {
     clearInterval(hurry);
     act({ type: 'harvested' });
   }, 1000);
+}
+
+// Le patron s'installe devant son commerce, couronne sur la tête.
+function drawPatrons() {
+  for (const a of ASSETS) {
+    const i = S.phase === 'end' ? null : S.patrons[a];
+    let el = $(`c-${a}`).querySelector('.chef');
+    if (!el) { $(`c-${a}`).insertAdjacentHTML('beforeend', '<span class="chef"></span>'); el = $(`c-${a}`).lastElementChild; }
+    const was = el.dataset.html;
+    set(el, i === null || i === undefined ? '' : `${thing('couronne')}${pawn(S.players[i].color, 'content')}`);
+    if (prev && el.dataset.html && was !== el.dataset.html) replay(el, 'sacre');
+  }
+}
+// Les coups de bec du printemps, l'un après l'autre.
+function drawBecs() {
+  const el = $('becs');
+  el.hidden = !['becs', 'bills'].includes(S.phase);
+  stage.classList.toggle('duel', !el.hidden);
+  if (el.hidden) { delete el.dataset.html; return; }
+  if (S.phase === 'bills') {
+    const color = (b) => (b.who === 'mamie' ? 'mamie' : S.players[b.who].color);
+    const end = (b) => (b.paid === null ? T.billWait : b.paid < b.amount ? T.billShort(amount(b.paid)) : b.forced ? T.billSold(soldText(b.sells)) : T.billPaid);
+    set(el, `<h1>${T.billsT}</h1>${S.bills.map((b) => `<div class="coup note">${pawn(color(b), b.paid === null ? 'panique' : b.forced && b.who !== 'mamie' ? 'inquiet' : 'content')}<span class="quoi">${BILL}</span><b>${who(b.who)} : ${T.bill[b.kind]}<small class="${b.forced || b.paid === null ? 'down' : ''}">${end(b)}</small></b><strong class="down">${change(-b.amount)}</strong></div>`).join('')}`);
+    return;
+  }
+  set(el, `<h1>${T.becsT}</h1>${S.becs.map((e, k) => `<div class="coup ${e.ok ? '' : 'rate'}" style="animation-delay:${0.3 + k * 1.3}s">${pawn(S.players[e.by].color, e.ok ? 'content' : 'inquiet')}<span class="quoi">${e.shell ? UMBRELLA : e.shop && e.card !== 'vol' ? shopArt(e.shop) : becArt(e.card)}</span><b>${becLine(e, who)}</b>${e.to === null ? '' : pawn(S.players[e.to].color, e.shell || !e.ok ? 'malin' : 'panique')}</div>`).join('')}`);
 }
 
 let foxTimer;
@@ -317,7 +348,9 @@ function cause() {
   if (S.phase === 'spring') return S.year > 1 ? T.salary : '';
   if (S.phase === 'winter') return T.season.hiver;
   if (S.phase === 'foxroll') return S.foxRoll === null ? T.accFees : T.fox;
-  if (S.phase === 'bought') return T.accFees;
+  if (S.phase === 'becs' || (S.phase === 'market' && prev.phase === 'becs')) return T.becsT;
+  if (S.phase === 'bills') return T.billsT;
+  if (S.phase === 'bought') return S.log.some((l) => l.loan) ? T.loanT : S.log.some((l) => l.school) ? T.school : T.accFees;
   if (S.phase === 'weather') return T.weather;
   if (S.phase !== 'reveal') return '';
   const c = lastCard();
@@ -390,15 +423,17 @@ function fullScreen() {
 for (const type of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(type, () => { fit(); if (S) drawTop(); });
 
 // --- Mamie explique. `cue` dit quelle phrase du guide correspond au moment présent.
-const who = (i) => esc(S.players[i].name);
+const who = (i) => (i === 'mamie' ? T.pawn.mamie : esc(S.players[i].name));
 const grannyLog = () => S.log.find((l) => l.who === 'mamie');
 function cue() {
   if (S.lesson) return { id: `lecon-${S.lesson}`, t: T.understoodT, p: T.understoodP, skip: S.opening };
   const say = (id, plus = '') => ({ id, t: GUIDE.steps[id][0], p: `${GUIDE.steps[id][1]}${plus && ` ${plus}`}` });
   switch (S.phase) {
-    case 'spring': return say(S.year === 1 ? 'paie-depart' : S.year === S.years ? 'paie-derniere' : 'paie');
+    case 'spring': return say(S.year === 1 ? 'paie-depart' : S.year === S.years ? 'paie-derniere' : S.players.some((p) => p.school) ? 'paie-metier' : 'paie');
     case 'market': return say(S.seen.includes('secret') ? 'achats' : 'achats-debut');
     case 'bought': { const g = grannyLog(); return say('achats-faits', g && g.buys.panier ? T.mamieBuys(g.buys.panier) : ''); }
+    case 'becs': return say('becs');
+    case 'bills': return say('factures');
     case 'weather': return say(S.weather.value > 0 ? 'ete-chaud' : 'ete-pluie');
     case 'closing': return say('compte');
     case 'reveal': {
@@ -498,11 +533,14 @@ function drawClosing() {
   el.hidden = S.phase !== 'closing';
   stage.classList.toggle('bouclee', !el.hidden);
   if (el.hidden) return;
-  const all = S.players.concat(S.mamie || []);
-  const row = (label, key, icon) => (['fees', 'gifts', 'weather', 'growth'].includes(key) && !all.some((p) => p.account[key]) ? ''
+  // Le bilan reste court : les œufs ensemble, et tout ce qui s'est passé entre joueurs sur une ligne.
+  const all = S.players.concat(S.mamie || []).map((p) => ({ ...p, account: { ...p.account, eggs: p.account.eggs + p.account.gold, between: p.account.gifts + p.account.becs, bills: p.account.blow + p.account.interest } }));
+  const row = (label, key, icon) => (['fees', 'between', 'weather', 'growth', 'school', 'bills'].includes(key) && !all.some((p) => p.account[key]) ? ''
     : `<tr><th scope="row">${icon}${label}</th>${all.map(({ account: a }) => `<td class="${a[key] > 0 ? 'up' : a[key] < 0 ? 'down' : ''}">${a[key] ? change(a[key]) : '0'}</td>`).join('')}</tr>`);
   const sum = (label, key, cls) => `<tr class="${cls}"><th scope="row">${label}</th>${all.map((p) => `<td>${amount(p.account[key])}</td>`).join('')}</tr>`;
-  set(el, `<table><thead><tr><th><h1>${T.closeT(S.year)}</h1><small>${T.accAll}</small></th>${all.map((p) => `<th scope="col" style="--p:var(--${p.color})">${pawn(p.color, mood(p))}<span>${esc(p.color === 'mamie' ? T.pawn.mamie.split(" ")[0] : p.name)}</span></th>`).join('')}</tr></thead><tbody>${sum(T.accStart, 'start', 'debut')}${row(T.accPricesAll, 'prices', shopArt('moulin'))}${row(T.accWeather, 'weather', shopArt('glacier'))}${row(T.accEggs, 'eggs', thing('oeuf'))}${row(T.accGrowth, 'growth', shopArt('glacier'))}${row(T.accFees, 'fees', '')}${row(T.accGifts, 'gifts', '')}${sum(T.accEnd, 'end', 'total')}</tbody></table>`);
+  el.classList.toggle('dense', ['fees', 'between', 'weather', 'growth', 'school', 'bills'].filter((k) => all.some((p) => p.account[k])).length > 2);
+  el.classList.toggle('serre', ['fees', 'between', 'weather', 'growth', 'school', 'bills'].filter((k) => all.some((p) => p.account[k])).length > 4);
+  set(el, `<table><thead><tr><th><h1>${T.closeT(S.year)}</h1><small>${T.accAll}</small></th>${all.map((p) => `<th scope="col" style="--p:var(--${p.color})">${pawn(p.color, mood(p))}<span>${esc(p.color === 'mamie' ? T.pawn.mamie.split(" ")[0] : p.name)}</span></th>`).join('')}</tr></thead><tbody>${sum(T.accStart, 'start', 'debut')}${row(T.accPricesAll, 'prices', shopArt('moulin'))}${row(T.accWeather, 'weather', shopArt('glacier'))}${row(T.accEggsAll, 'eggs', thing('oeuf'))}${row(T.accGrowth, 'growth', shopArt('glacier'))}${row(T.accFees, 'fees', '')}${row(T.accSchool, 'school', thing('sac'))}${row(T.accBills, 'bills', BILL)}${row(T.accBetween, 'between', thing('sac'))}${sum(T.accEnd, 'end', 'total')}</tbody></table>`);
 }
 // L'hiver, l'année du Glacier tient en cinq lignes : on voit pourquoi il s'offre un chariot, ou pas.
 function drawStand() {
@@ -551,7 +589,7 @@ const joinUrl = () => `${base}/j?code=${room.code}${LANG === 'en' ? '&lang=en' :
 function drawHome() {
   $('accueil').hidden = S.phase !== 'lobby';
   if (S.phase !== 'lobby') return;
-  set($('accueil'), `<img class="logo" src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.webp" alt="${T.game}"><div class="devise"><h1>${T.tagline}</h1></div><div class="entree planche"><h2>${T.scan}</h2><p>${T.wifi}</p>${qr(joinUrl())}<div class="code">${S.code}</div><p class="url">${esc(joinUrl().replace(/^https?:\/\//, ''))}</p><div class="reglages"><button class="btn doux" data-m="guide">${T.guideOn(S.guide)}</button><button class="btn doux" data-m="lang">${T.other}</button></div>${S.players.length >= 2 ? `<button class="btn" id="start">${T.start}</button>` : `<p class="attend">${T.players}</p>`}</div>`);
+  set($('accueil'), `<img class="logo" src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.webp" alt="${T.game}"><div class="devise"><h1>${T.tagline}</h1></div><div class="entree planche"><h2>${T.scan}</h2><p>${T.wifi}</p>${qr(joinUrl())}<div class="code">${S.code}</div><p class="url">${esc(joinUrl().replace(/^https?:\/\//, ''))}</p><div class="reglages"><button class="btn doux" data-m="guide">${T.guideOn(S.guide)}</button><button class="btn doux" data-m="lang">${T.other}</button><button class="btn doux large" data-m="extras">${T.extras} : ${EXTRAS.filter((k) => S.extras[k]).map((k) => T.extra[k][0]).join(', ') || '0'}</button></div>${S.players.length >= 2 ? `<button class="btn" id="start">${T.start}</button>` : `<p class="attend">${T.players}</p>`}</div>`);
 }
 
 // --- Fin de partie
@@ -569,10 +607,21 @@ function drawEnd() {
   const names = many ? all.slice(0, -1).join(', ') + T.and + all[all.length - 1] : all[0];
   const place = (r) => 1 + S.ranking.filter((o) => o.wealth > r.wealth).length;
   const gap = Math.abs(first.wealth - granny.wealth);
-  const info = (r) => (r.who === 'mamie' ? T.mamieHow : T.splitInfo(money(S.players[r.who].cash), money(r.wealth - S.players[r.who].cash)));
+  const best = (k) => { const m = Math.max(...S.players.map((p) => p[k])); return m > 1 ? S.players.findIndex((p) => p[k] === m) : -1; };
+  const titles = (i) => [best('goldTotal') === i && T.titleGold(S.players[i].goldTotal), best('pecks') === i && T.titleBec(S.players[i].pecks)].filter(Boolean).join(' · ').replace(/.+/, '<em>$&</em>');
+  const info = (r) => (r.who === 'mamie' ? T.mamieHow : titles(r.who) || T.splitInfo(money(S.players[r.who].cash), money(r.wealth - S.players[r.who].cash)));
   const h = S.ranking.length > 4 ? 90 : 102;
   const confetti = calm.matches ? '' : Array.from({ length: 34 }, (_, i) =>
     `<i class="confetti" style="left:${(i * 211) % 1900}px;background:var(--${Object.keys(TINT)[i % 5]});animation-duration:${4 + (i % 4)}s;animation-delay:${((i * 0.37) % 3).toFixed(2)}s"></i>`).join('');
+  // Pendant la course, le graphique occupe l'écran ; il se range ensuite à sa place.
+  requestAnimationFrame(() => {
+    const c = f.querySelector('.courbe');
+    if (!c) return;
+    const k = Math.min(2, 940 / c.offsetHeight, 1700 / c.offsetWidth);
+    c.style.setProperty('--k', k.toFixed(3));
+    c.style.setProperty('--dx', `${Math.round((c.offsetWidth * k) / 2 - (960 - 54))}px`);
+    c.style.setProperty('--dy', `${Math.round((c.offsetHeight * k) / 2 - (540 - 40))}px`);
+  });
   set(f, `${confetti}<div class="gagnant"><h1>${beat ? T.grand : T.wins(names, many)}</h1>${beat ? `<h2>${T.wins(names, many)}</h2>` : ''}<p>${beat ? T.beatsMamie(names, couacs(gap), many) : T.mamieWins(names, gap && couacs(gap))}</p><div class="pourquoi planche">${pawn('mamie')}<div><h3>${T.mamieIs}</h3><p>${T.mamieDid}</p>${beat ? '' : `<p>${whyMamie(first.who)}</p>`}</div></div>${thing('podium', 'podium')}<div class="heros-tous n${winners.length}">${winners.map((w) => `<div class="heros ${w.color}"><div style="position:relative">${beat ? thing('couronne', 'couronne') : ''}${pawn(w.color, 'content')}</div></div>`).join('')}</div></div><div class="droite"><div class="rangs planche" style="--h:${h}px">${S.ranking.map((r) => `<div class="rang"><span class="no">${place(r)}</span>${pawn(r.color, place(r) === 1 || winners.includes(r) ? 'content' : 'malin')}<div><b>${r.who === 'mamie' ? T.pawn.mamie.split(" ")[0] : esc(r.name)}</b><small>${info(r)}</small></div><strong>${amount(r.wealth)}</strong></div>`).join('')}</div>${chart()}</div><button class="btn" id="again">${T.again}</button>`);
 }
 // Pourquoi Mamie gagne : ce que le meilleur joueur a fait autrement qu'elle.
@@ -582,6 +631,7 @@ function whyMamie(i) {
   if (p.fees >= 50) return T.whyFees(esc(p.name), couacs(p.fees));
   return T.whyMix;
 }
+const RACE = 6; // la course des fortunes se déroule avant l'annonce du gagnant, en secondes
 function chart() {
   const W = 960;
   const H = 440;
@@ -605,7 +655,7 @@ function chart() {
   if (over > 0) labels.forEach((l) => { l.y -= over; });
   for (let i = labels.length - 2; i >= 0; i--) labels[i].y = Math.min(labels[i].y, labels[i + 1].y - 32);
   const line = (p, stroke, w, dash = '') => `<polyline points="${p.history.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${dash}/>`;
-  return `<div class="courbe planche"><h2>${T.chart}</h2><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.chartAlt}">${grid}${all.map((p) => line(p, '#fffaf0', 13) + line(p, TINT[p.color], 7, p.color === 'mamie' ? ' stroke-dasharray="3 14"' : '')).join('')}${labels.map((l) => `<text class="qui" x="${W - R + 16}" y="${l.y + 9}" style="fill:${TINT[l.p.color]}">${esc(l.p.name)}</text>`).join('')}</svg></div>`;
+  return `<div class="courbe planche"><h2>${T.chart}</h2><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.chartAlt}">${grid}<g class="course">${all.map((p) => line(p, '#fffaf0', 13) + line(p, TINT[p.color], 7, p.color === 'mamie' ? ' stroke-dasharray="3 14"' : '')).join('')}</g>${labels.map((l) => `<text class="qui" x="${W - R + 16}" y="${l.y + 9}" style="fill:${TINT[l.p.color]}">${esc(l.p.name)}</text>`).join('')}</svg></div>`;
 }
 
 function atmosphere() {
@@ -628,6 +678,8 @@ function draw() {
   drawTop();
   if (S.phase !== 'lobby') drawPrices();
   drawCarts();
+  drawPatrons();
+  drawBecs();
   drawFox();
   if (S.phase !== 'end') drawPond();
   landEggs();
@@ -640,9 +692,10 @@ function draw() {
   drawBand();
   drawHome();
   drawEnd();
+  if (S.phase === 'end' && prev && prev.phase !== 'end') nextExtra();
   atmosphere();
   noises();
-  speak(opening ? 2.4 : 0);
+  speak(opening ? 2.4 : S.phase === 'end' && prev && !calm.matches ? RACE : 0);
 }
 // --- Le son. La TV ne joue que ce que tout le monde peut voir : elle ne connaît aucun secret.
 const NOUVELLES = Object.keys(T.news).filter((n) => n !== 'renard').map((n) => `n-${n}`);
@@ -663,14 +716,16 @@ function music() {
   const play = (name, dans, volume = 1, vitesse = last) => Son.musique(name, { dans: fresh ? dans : 0, volume, vitesse });
   switch (S.phase) {
     case 'lobby': return play('accueil', 0);
+    case 'becs': return play('printemps', 0);
     case 'spring': return play('printemps', S.year === 1 ? 3.8 : S.year === S.years ? 4.6 : 2.2);
     case 'market': return S.lesson || !S.players.some((p) => p.ordered) ? play('ete', 2.2, 0.6) : play('marche', 0.6, 0.6); // on se parle : la musique chuchote
     case 'bought': case 'weather': return play('ete', 1, 0.6);
     case 'reveal': return play('automne', 2, 0.85);
+    case 'bills': return play('automne', 0, 0.85);
     case 'foxvote': return play('renard', 4.3);
     case 'foxroll': return S.foxGone ? Son.musique(null) : play('renard', 0);
     case 'winter': case 'closing': return play('hiver', 2.4);
-    default: return play(winner().grand ? 'victoire' : 'mamie', 5, 1, 1);
+    default: return play(winner().grand ? 'victoire' : 'mamie', 5 + (calm.matches ? 0 : RACE), 1, 1);
   }
 }
 function noises() {
@@ -718,6 +773,8 @@ function opening() {
       Son.joue('paie', { dans: wait });
       return;
     }
+    case 'becs': S.becs.forEach((e, k) => Son.joue(e.ok ? { vol: 'vente', cadeau: 'paie', rachat: 'achat', longuevue: 'bulletin', rumeur: 'passe' }[e.card] : 'toc', { dans: 0.4 + k * 1.3 })); return;
+    case 'bills': S.bills.forEach((b, k) => Son.joue('vente', { dans: 0.2 + k * 0.5 })); return;
     case 'market': Son.joue('s-ete'); return;
     case 'reveal': Son.joue('s-automne'); if (shownCount(S)) news(1.1); return;
     case 'weather': Son.joue(`n-${newsId(summerNews(S.weather))}`, { creux: 2.6 }); return;
@@ -734,8 +791,9 @@ function opening() {
     }
     case 'end': {
       const w = winner();
-      Son.joue(w.grand ? 'fanfare-couac' : 'fanfare-gagne');
-      parle(w.key, { dans: 5, cote: 0 });
+      const race = calm.matches ? 0 : RACE;
+      Son.joue(w.grand ? 'fanfare-couac' : 'fanfare-gagne', { dans: race });
+      parle(w.key, { dans: race + 5, cote: 0 });
       return;
     }
     default:
@@ -777,6 +835,8 @@ async function openRoom(fresh) {
   try { r = fresh ? null : JSON.parse(localStorage.getItem('couac:tv')); } catch { /* stockage indisponible */ }
   if (!r) {
     r = await post('/api/room');
+    room = r;
+    await sendExtras(savedExtras().on);
     try { localStorage.setItem('couac:tv', JSON.stringify({ code: r.code, host: r.host })); } catch { /* idem */ }
   }
   room = r;
@@ -803,6 +863,20 @@ function menu(html) {
   m.hidden = !html;
   if (html) { m.innerHTML = `<div class="planche">${html}<button class="btn" data-m="close">${T.close}</button></div>`; m.querySelector('button').focus(); }
 }
+// Les nouveautés : au choix avant la partie. Une de plus se propose après chaque partie finie.
+const EXTRAS = ['patron', 'becs', 'metiers', 'durs', 'emprunt'];
+const savedExtras = () => { try { return JSON.parse(localStorage.getItem('couac:nouveautes')) || { on: ['patron'], fresh: 'patron' }; } catch { return { on: ['patron'], fresh: 'patron' }; } };
+const keepExtras = (x) => { try { localStorage.setItem('couac:nouveautes', JSON.stringify(x)); } catch { /* stockage indisponible */ } };
+const sendExtras = (on) => act({ type: 'extras', on: Object.fromEntries(EXTRAS.map((k) => [k, on.includes(k)])) });
+function nextExtra() {
+  const on = EXTRAS.filter((k) => S.extras[k]);
+  const fresh = EXTRAS.find((k) => !on.includes(k));
+  keepExtras({ on: fresh ? [...on, fresh] : on, fresh: fresh || null });
+}
+function extrasMenu() {
+  const { fresh } = savedExtras();
+  menu(`<h2>${T.extrasT}</h2><p>${T.extrasP}</p><div class="nouveautes">${EXTRAS.map((k) => `<button class="btn doux nouveaute ${S.extras[k] ? 'mise' : ''}" data-m="extra" data-k="${k}" aria-pressed="${S.extras[k]}"><i>${S.extras[k] ? '✓' : ''}</i><span><b>${T.extra[k][0]}${k === fresh ? `<em>${T.fresh}</em>` : ''}</b><small>${T.extra[k][1]}</small></span></button>`).join('')}</div>`);
+}
 function mainMenu() {
   menu(`<h2>${T.menu}</h2>${S.phase === 'lobby' ? '' : S.players.map((p, i) => `<button class="btn doux" data-m="phone" data-i="${i}">${T.changePhone(esc(p.name))}</button>`).join('')}<div class="deux"><button class="btn doux" data-m="musique">${T.musicLevel(Son.reglages.musique)}</button><button class="btn doux" data-m="bruits">${T.noiseLevel(Son.reglages.bruits)}</button></div><div class="deux"><button class="btn doux" data-m="guide">${T.guideOn(S.guide)}</button><button class="btn doux" data-m="screen">${T.full} (F)</button></div><div class="deux"><button class="btn doux" data-m="voix">${T.voiceLevel(Son.reglages.voix)}</button><button class="btn doux" data-m="lang">${T.other}</button></div><button class="btn doux" data-m="new">${T.quit}</button>`);
 }
@@ -819,6 +893,13 @@ document.addEventListener('click', async (e) => {
   if (m === 'musique' || m === 'bruits' || m === 'voix') { Son.regle(m, (Son.reglages[m] + 2) % 3); mainMenu(); if (m === 'bruits') Son.joue('toc'); }
   if (m === 'screen') { menu(''); fullScreen(); }
   if (m === 'page') turnPage(Number(b.dataset.d));
+  if (m === 'extras') extrasMenu();
+  if (m === 'extra') {
+    const on = EXTRAS.filter((k) => S.extras[k] !== (k === b.dataset.k));
+    await sendExtras(on);
+    keepExtras({ on, fresh: savedExtras().fresh });
+    setTimeout(extrasMenu, 80);
+  }
   if (m === 'skip') act({ type: 'skip' });
   if (m === 'guide') { await act({ type: 'guide', on: !S.guide }); if (!$('menu').hidden) setTimeout(mainMenu, 80); }
   if (m === 'lang') {
