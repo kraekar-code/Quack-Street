@@ -146,13 +146,16 @@ body{background:var(--deep);overflow:hidden;position:fixed;inset:0;overscroll-be
 [data-phase=lobby] #ecran{right:860px;top:auto;bottom:34px}
 
 /* --- Le classement */
-#rangs{right:40px;top:104px;width:334px;border-radius:18px;transition:height .4s}
+#rangs{right:24px;top:104px;width:372px;border-radius:18px;transition:height .4s}
 [data-phase=lobby] #rangs{display:none}
-.place{position:absolute;left:10px;right:12px;top:10px;height:60px;display:grid;grid-template-columns:28px 58px 1fr auto;align-items:center;gap:5px;border-left:8px solid var(--p);padding-left:8px;border-radius:6px;transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.place{position:absolute;left:10px;right:12px;top:10px;height:54px;display:grid;grid-template-columns:26px 54px 1fr auto;align-items:center;gap:5px;border-left:8px solid var(--p);padding-left:8px;border-radius:6px;transition:transform .8s cubic-bezier(.4,0,.2,1)}
 .place i{font:400 32px var(--titre);color:var(--soft)}
-.place .pion{height:54px;width:60px;object-fit:contain}
-.place b{white-space:nowrap;font-size:34px;font-weight:900;line-height:1}
+.place .pion{height:48px;width:54px;object-fit:contain}
+.place b{white-space:nowrap;font-size:33px;font-weight:900;line-height:1}
 .place span{font-size:21px;letter-spacing:-.5px;font-weight:900}
+#rangs h3{position:absolute;left:18px;right:12px;top:8px;font:30px/1.2 var(--titre)}#rangs h3 small{margin-left:8px;font:800 21px var(--texte);color:var(--soft)}
+.place em{display:block;text-align:right;font-style:normal;font-size:24px;line-height:1;animation:cause .5s}.place em small{display:block;font-size:17px;color:var(--ink);margin-bottom:2px}
+@keyframes cause{0%{transform:scale(1.6);opacity:0}}
 .place.tete{background:linear-gradient(90deg,#ffe08d,#ffe08d00)}
 
 /* --- Mamie explique, en bas */

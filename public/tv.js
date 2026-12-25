@@ -254,11 +254,42 @@ function drawTop() {
   set($('outils'), `<button class="btn doux" id="menuBtn">${T.menu}</button>`);
 }
 // Le classement, toujours là : rang, canard, total, et ce qu'il a gagné depuis le début de l'année.
+// Pourquoi une fortune vient de bouger : une seule cause à la fois, montrée avant tout changement de place.
+function cause() {
+  if (S.lesson || !prev || prev.phase === 'lobby') return '';
+  if (S.phase === 'spring') return S.year > 1 ? T.salary : '';
+  if (S.phase === 'winter') return T.accEggs;
+  if (S.phase === 'foxroll') return S.foxRoll === null ? T.accFees : T.fox;
+  if (S.phase !== 'reveal') return '';
+  if (summer(S)) return T.accFees;
+  const c = lastCard();
+  return T.shop[c.kind] || T.news[newsId(c)][0];
+}
+let settle = null; // le moment où les places changent, une fois la cause lue
 function drawBoard() {
   const el = $('rangs');
   el.hidden = S.phase === 'end';
+  const old = new Map(prev ? prev.board.map((b) => [b.color, b.total]) : []);
+  const moved = S.board.filter((b) => old.has(b.color) && old.get(b.color) !== b.total);
+  const why = moved.length ? cause() : '';
+  if (why) {
+    clearTimeout(settle);
+    for (const b of S.board) {
+      const d = b.total - (old.get(b.color) ?? b.total);
+      const row = el.querySelector(`[data-c="${b.color}"]`);
+      if (row) set(row.querySelector('span'), !d ? '' : `<em class="${d > 0 ? 'up' : 'down'}"><small>${why}</small>${change(d)}</em>`);
+    }
+    settle = setTimeout(() => { settle = null; rankRows(true); }, calm.matches ? 0 : 1500);
+  } else if (settle === null) rankRows();
+}
+// L'explication reste à côté du score tant que rien d'autre ne se passe.
+let rowFor = '';
+const boardKey = () => `${S.year}/${S.phase}/${S.foxRoll}/${shownCount(S)}`;
+function rankRows(keep) {
+  const el = $('rangs');
+  if (!el.querySelector('h3')) el.insertAdjacentHTML('afterbegin', `<h3>${T.fortune}<small>${T.fortuneIs}</small></h3>`);
   for (const old of el.querySelectorAll('.place')) if (!S.board.some((b) => b.color === old.dataset.c)) old.remove();
-  el.style.height = `${S.board.length * 62 + 20}px`;
+  el.style.height = `${S.board.length * 56 + 60}px`;
   S.board.forEach((b, i) => {
     let row = el.querySelector(`[data-c="${b.color}"]`);
     if (!row) {
@@ -266,11 +297,13 @@ function drawBoard() {
       row = el.lastElementChild;
     }
     const place = 1 + S.board.filter((o) => o.total > b.total).length;
-    row.style.transform = `translateY(${i * 62}px)`;
+    row.style.transform = `translateY(${i * 56 + 42}px)`;
     row.classList.toggle('tete', place === 1);
-    const t = b.trend;
-    set(row, `<i>${place}</i>${pawn(b.color)}<b>${amount(b.total)}</b><span class="${t > 0 ? 'up' : t < 0 ? 'down' : ''}">${t ? `${t > 0 ? '▲' : '▼'}${money(t)}` : ''}</span>`);
+    const note = keep || rowFor === boardKey() ? row.querySelector('span')?.innerHTML || '' : '';
+    delete row.dataset.html;
+    set(row, `<i>${place}</i>${pawn(b.color)}<b>${amount(b.total)}</b><span>${note}</span>`);
   });
+  rowFor = boardKey();
 }
 const canFill = () => Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
 function fullScreen() {
