@@ -1,0 +1,206 @@
+'use strict';
+// Serveur de Couac Street : la TV et les téléphones se synchronisent ici.
+// Aucune dépendance : `node server.js` suffit.
+const http = require('http');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
+const G = require('./engine');
+
+const PUBLIC = path.join(__dirname, 'public');
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
+};
+const COLORS = ['bleu', 'rouge', 'jaune', 'violet'];
+const ROOM_TTL = 24 * 3600 * 1000;
+const MAX_ROOMS = 200;
+
+function lanAddress() {
+  const all = Object.entries(os.networkInterfaces()).flatMap(([name, list]) =>
+    list.filter((i) => i.family === 'IPv4' && !i.internal).map((i) => ({ name, address: i.address })));
+  const wifi = all.find((i) => /^(en|eth|wl)/.test(i.name)) || all[0];
+  return wifi ? wifi.address : null;
+}
+
+function createServer({ saveFile = null } = {}) {
+  const rooms = new Map(); // code -> { code, host, tokens: [pid -> jeton], game, touched }
+  const streams = new Map(); // code -> Set<{ res, tokens }>
+
+  if (saveFile && fs.existsSync(saveFile)) {
+    try {
+      for (const r of JSON.parse(fs.readFileSync(saveFile, 'utf8'))) {
+        if (Date.now() - r.touched < ROOM_TTL) rooms.set(r.code, r);
+      }
+    } catch (e) {
+      console.warn('Sauvegarde illisible, on repart à zéro :', e.message);
+    }
+  }
+  const save = () => {
+    if (!saveFile) return;
+    fs.writeFileSync(saveFile + '.tmp', JSON.stringify([...rooms.values()]));
+    fs.renameSync(saveFile + '.tmp', saveFile);
+  };
+
+  const pidsOf = (room, tokens) => tokens.map((t) => room.tokens.indexOf(t)).filter((i) => i >= 0);
+
+  function snapshot(room, tokens) {
+    const pids = pidsOf(room, tokens);
+    const live = [...(streams.get(room.code) || [])].flatMap((c) => pidsOf(room, c.tokens));
+    const v = G.view(room.game, pids);
+    v.players.forEach((p, i) => { p.online = live.includes(i); });
+    // -1 : jeton périmé, que le téléphone doit oublier.
+    return { code: room.code, me: tokens.map((t) => room.tokens.indexOf(t)), now: Date.now(), colors: COLORS, ...v };
+  }
+  function broadcast(room) {
+    for (const c of streams.get(room.code) || []) {
+      c.res.write(`data: ${JSON.stringify(snapshot(room, c.tokens))}\n\n`);
+    }
+  }
+
+  function newRoom() {
+    for (const [code, r] of rooms) if (Date.now() - r.touched > ROOM_TTL) rooms.delete(code);
+    if (rooms.size >= MAX_ROOMS) throw new G.RuleError('Trop de parties en cours.');
+    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    let code;
+    do code = Array.from({ length: 4 }, () => letters[crypto.randomInt(letters.length)]).join('');
+    while (rooms.has(code));
+    const room = {
+      code, host: crypto.randomUUID(), tokens: [], game: G.newGame(crypto.randomInt(2 ** 31)), touched: Date.now(),
+    };
+    rooms.set(code, room);
+    return room;
+  }
+
+  function act(room, body) {
+    const g = room.game;
+    if (body.type === 'join') {
+      if (!COLORS.includes(body.color)) throw new G.RuleError('Choisis une couleur.');
+      const token = crypto.randomUUID();
+      room.tokens[G.addPlayer(g, body.name, body.color)] = token;
+      return { token };
+    }
+    const isHost = body.host === room.host;
+    if (body.type === 'start') {
+      if (!isHost && !room.tokens.includes(body.token)) throw new G.RuleError('Rejoins d’abord la partie.');
+      G.start(g);
+      return {};
+    }
+    if (isHost && body.type === 'force') { G.force(g, Date.now()); return {}; }
+    if (isHost && body.type === 'handover') {
+      // Un téléphone est tombé en panne : un nouveau lien pour reprendre ce canard.
+      if (!room.tokens[body.pid]) throw new G.RuleError('Joueur inconnu.');
+      room.tokens[body.pid] = crypto.randomUUID();
+      return { token: room.tokens[body.pid] };
+    }
+    const pid = room.tokens.indexOf(body.token);
+    if (!body.token || pid < 0) throw new G.RuleError('Rejoins d’abord la partie.');
+    switch (body.type) {
+      case 'ready': G.ready(g, pid, Date.now()); break;
+      case 'trade': G.trade(g, pid, body.orders); break;
+      case 'foxroll': G.rollFox(g); break;
+      case 'reveal': G.reveal(g, pid); break;
+      case 'vote': G.vote(g, pid, body.flee === true); break;
+      case 'roll': G.rollWinter(g, pid); break;
+      case 'give': G.give(g, pid, body.to, body.amount); break;
+      default: throw new G.RuleError('Action inconnue.');
+    }
+    return {};
+  }
+
+  const json = (res, status, obj) => {
+    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(obj));
+  };
+  function readBody(req) {
+    return new Promise((resolve, reject) => {
+      let s = '';
+      req.on('data', (d) => {
+        s += d;
+        if (s.length > 10000) { reject(new G.RuleError('Message trop long.')); req.destroy(); }
+      });
+      req.on('end', () => {
+        try {
+          const o = JSON.parse(s || '{}');
+          if (!o || typeof o !== 'object') throw new Error();
+          resolve(o);
+        } catch { reject(new G.RuleError('Message illisible.')); }
+      });
+      req.on('error', reject);
+    });
+  }
+
+  const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://x');
+    const room = rooms.get((url.searchParams.get('code') || '').toUpperCase());
+    try {
+      if (req.method === 'POST' && url.pathname === '/api/room') {
+        const r = newRoom();
+        save();
+        return json(res, 200, { code: r.code, host: r.host });
+      }
+      if (url.pathname === '/api/where') {
+        // Sur le Mac, la page est ouverte en « localhost » : les téléphones ont besoin de l'adresse Wi-Fi.
+        return json(res, 200, { lan: lanAddress(), port: server.address().port });
+      }
+      if (url.pathname.startsWith('/api/') && !room) return json(res, 404, { error: 'Partie introuvable.' });
+      if (url.pathname === '/api/events') {
+        const client = { res, tokens: (url.searchParams.get('tokens') || '').split(',').filter(Boolean) };
+        res.writeHead(200, {
+          'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no',
+        });
+        if (!streams.has(room.code)) streams.set(room.code, new Set());
+        streams.get(room.code).add(client);
+        const beat = setInterval(() => res.write(': coin\n\n'), 15000);
+        req.on('close', () => {
+          clearInterval(beat);
+          streams.get(room.code).delete(client);
+          broadcast(room);
+        });
+        return broadcast(room);
+      }
+      if (req.method === 'POST' && url.pathname === '/api/act') {
+        const out = act(room, await readBody(req));
+        room.touched = Date.now();
+        save();
+        json(res, 200, out);
+        return broadcast(room);
+      }
+      return serveFile(url.pathname, res);
+    } catch (e) {
+      if (e instanceof G.RuleError) return json(res, 400, { error: e.message });
+      console.error(e);
+      return json(res, 500, { error: 'Couac interne, réessaie.' });
+    }
+  });
+
+  function serveFile(name, res) {
+    if (name === '/') name = '/tv.html';
+    if (name === '/j') name = '/phone.html';
+    const file = path.join(PUBLIC, path.normalize(name));
+    if (!file.startsWith(PUBLIC + path.sep) || !TYPES[path.extname(file)]) return json(res, 404, { error: 'Introuvable.' });
+    fs.readFile(file, (err, data) => {
+      if (err) return json(res, 404, { error: 'Introuvable.' });
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': 'no-cache' });
+      res.end(data);
+    });
+  }
+  return server;
+}
+
+module.exports = { createServer };
+
+if (require.main === module) {
+  const port = Number(process.env.PORT) || 4242;
+  const server = createServer({ saveFile: path.join(__dirname, '.parties.json') });
+  server.on('error', (e) => {
+    console.error(e.code === 'EADDRINUSE'
+      ? `Le port ${port} est déjà pris. Le jeu tourne peut-être déjà : ouvre http://localhost:${port}`
+      : e.message);
+    process.exit(1);
+  });
+  server.listen(port, () => {
+    console.log(`\n  Couac Street est prêt !\n\n  Sur la TV : http://localhost:${port}\n  Les téléphones scannent le QR code affiché à l'écran (même Wi-Fi).\n`);
+  });
+}
