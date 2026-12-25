@@ -33,7 +33,7 @@ function createServer({ saveFile = null } = {}) {
     try {
       for (const r of JSON.parse(fs.readFileSync(saveFile, 'utf8'))) {
         if (Date.now() - r.touched >= ROOM_TTL) continue;
-        if (r.game.v !== 2) continue; // partie d'avant les règles simplifiées
+        if (r.game.v !== 3) continue; // partie d'avant les règles simplifiées
         rooms.set(r.code, r);
       }
     } catch (e) {
@@ -92,6 +92,7 @@ function createServer({ saveFile = null } = {}) {
       return {};
     }
     if (isHost && body.type === 'force') { G.force(g); return {}; }
+    if (isHost && body.type === 'harvested') { G.endHarvest(g); return {}; }
     if (isHost && body.type === 'skip') { G.skipLessons(g); return {}; }
     if (isHost && body.type === 'guide') { G.setGuide(g, body.on); return {}; }
     if (isHost && body.type === 'handover') {
@@ -104,6 +105,7 @@ function createServer({ saveFile = null } = {}) {
     if (!body.token || pid < 0) throw new G.RuleError('Rejoins d’abord la partie.');
     switch (body.type) {
       case 'ready': G.ready(g, pid); break;
+      case 'pick': G.pick(g, pid, body.picked); break;
       case 'trade': G.trade(g, pid, body.orders); break;
       case 'undo': G.undo(g, pid); break;
       case 'foxroll': G.rollFox(g); break;

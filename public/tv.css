@@ -28,7 +28,7 @@ body{background:var(--deep);overflow:hidden;position:fixed;inset:0;overscroll-be
 [data-saison=hiver] #c-panier::before{border-color:#fff9;border-style:dashed}
 .commerce,.ardoise{transition:filter .5s,opacity .5s}
 .commerce.ombre{filter:brightness(.55) saturate(.6)}.ardoise.ombre{opacity:.4}
-.ardoise.range{opacity:0}[data-phase=spring] .ardoise,.bouclee .ardoise{opacity:0}
+.ardoise.range{opacity:0}[data-phase=spring] .ardoise,[data-phase=weather] .ardoise,.bouclee .ardoise{opacity:0}
 .commerce.hausse .art{animation:rebond .7s}
 .commerce.baisse .art{animation:tasse .8s}
 @keyframes rebond{35%{transform:translateY(-14px) scale(1.02,.99)}70%{transform:none}84%{transform:translateY(-4px)}}
@@ -52,8 +52,8 @@ body{background:var(--deep);overflow:hidden;position:fixed;inset:0;overscroll-be
 .ardoise .valeur.monte{animation:monte .26s ease-out 3}.ardoise .valeur.descend{animation:descend .26s ease-out 3}
 @keyframes monte{50%{transform:translateY(-8px)}}@keyframes descend{50%{transform:translateY(8px)}}
 .ardoise .graphe{height:0;overflow:hidden;transition:height .5s}
-.ardoise.deroule .graphe{height:104px;border-top:2px solid #ffffff2e;margin-top:4px}
-.ardoise .graphe svg{width:100%;height:100px;margin-top:4px}
+.ardoise.deroule .graphe{height:76px;border-top:2px solid #ffffff2e;margin-top:4px}
+.ardoise .graphe svg{width:100%;height:68px;margin-top:4px}
 .ardoise>.var{position:absolute;right:-22px;top:-52px;font-size:40px;line-height:1;background:#fffaf0;border-radius:14px;padding:7px 14px;box-shadow:0 4px 0 #b98647,0 8px 12px #0005;animation:pose .32s;z-index:2}
 /* Un œuf : ce que la part donne chaque hiver. Rien à voir avec son prix. */
 .ponte{position:absolute;left:-50px;top:26px;width:76px;height:90px;display:grid;place-items:center;filter:drop-shadow(0 5px 4px #0006)}
@@ -103,8 +103,7 @@ body{background:var(--deep);overflow:hidden;position:fixed;inset:0;overscroll-be
 .bulle.avoirs .part{display:grid;grid-template-columns:58px auto;align-items:center;gap:8px;text-align:left;line-height:1.05}
 .bulle.avoirs .art{width:58px}.bulle.avoirs .art.moulin,.bulle.avoirs .art.glacier{width:42px;margin:auto}
 .bulle.avoirs i{display:block;font:27px/1.05 var(--titre)}.bulle.avoirs b{font-size:33px}.bulle.avoirs em{display:block;font-style:normal;font-size:21px}
-.ponte.pousse img{display:none}.ponte.pousse b{padding:7px 9px;border-radius:14px;background:#dff0cd;color:var(--up);box-shadow:inset 0 0 0 3px #5f8f4d}.ponte.pousse small{bottom:-8px}
-.gardiens{display:flex;justify-content:center;gap:10px}.gardiens>div{position:relative;width:132px}.gardiens .pion{height:92px;width:112px;object-fit:contain}.gardiens .cartemini{position:absolute;right:-4px;top:4px;scale:.4;transform-origin:100% 0}.gardiens b{display:block;font-size:24px;overflow:hidden;text-overflow:ellipsis}
+.gardiens{display:flex;justify-content:center;gap:10px}.gardiens>div{position:relative;width:132px}.gardiens .pion{height:92px;width:112px;object-fit:contain}.gardiens .lettre{position:absolute;right:-8px;top:26px;scale:.52;transform-origin:100% 0;transform:rotate(5deg)}.gardiens b{display:block;font-size:24px;overflow:hidden;text-overflow:ellipsis}
 .ardoise .ponte small{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);margin:0;padding:1px 9px 3px;border-radius:12px;background:#fffaf0;color:var(--ink);font:800 18px/1.1 var(--texte,inherit);white-space:nowrap}
 
 /* --- Le renard : il fait son entrée au centre, puis s'installe sur le ponton */
@@ -133,15 +132,17 @@ body{background:var(--deep);overflow:hidden;position:fixed;inset:0;overscroll-be
 @keyframes tombe{0%{transform:translate(0,-20px) rotate(0);opacity:0}8%{opacity:1}50%{transform:translate(70px,480px) rotate(190deg)}92%{opacity:1}100%{transform:translate(10px,960px) rotate(400deg);opacity:0}}
 
 /* --- Haut de l'écran : l'année et les quatre étapes */
-#annee{left:54px;top:9px;display:flex;align-items:center;gap:34px;color:var(--butter)}
-#annee b{font:400 42px var(--titre)}
-#annee ol{list-style:none;padding:0;display:flex;gap:10px}
-#annee li small{display:block;font:22px/1 var(--titre);opacity:.85}
-#annee li{font-size:27px;line-height:1.1;text-align:center;padding:5px 20px 7px;border-radius:22px;color:#cdbf97;background:#0c2925}
-#annee li{position:relative}#annee li+li::before{content:"";position:absolute;left:-10px;top:50%;width:10px;height:5px;background:#cdbf97}
-#annee li em,#annee li img{position:absolute;right:-18px;bottom:-58px;width:66px;height:66px;object-fit:contain;padding:5px;border-radius:50%;background:#fffaf0;box-shadow:0 0 0 4px var(--honey),0 5px 8px #0007;z-index:3}
+#annee{left:44px;top:17px;display:flex;align-items:center;gap:22px;color:var(--butter);z-index:3}
+#annee strong{font:400 32px/1.05 var(--titre);width:112px}
+#annee ol{list-style:none;padding:0;display:flex;align-items:center;gap:8px}
+#annee li{position:relative;text-align:center;padding:7px 14px 9px;border-radius:20px;color:#cdbf97;background:#0c2925;transition:all .5s}
+#annee li b{display:block;font:400 28px/1 var(--titre)}
+#annee li small{display:none}
+#annee li.passee{opacity:.55}
+#annee .ici{padding:2px 26px 7px;background:#fffaf0;color:var(--s);box-shadow:0 0 0 6px var(--s),0 8px 14px #0008}
+#annee .ici b{font-size:41px}#annee .ici small{display:block;font-size:23px;line-height:1;font-weight:900;color:var(--ink);white-space:nowrap}
+#annee li em,#annee li img{position:absolute;right:-18px;bottom:-54px;width:62px;height:62px;object-fit:contain;padding:5px;border-radius:50%;background:#fffaf0;box-shadow:0 0 0 4px var(--honey),0 5px 8px #0007;z-index:3}
 #annee li em{display:grid;place-items:center;font:44px/1 var(--titre);color:#b2491c}
-#annee .ici{background:var(--honey);color:var(--ink);font-weight:900}
 #outils{right:144px;top:18px}
 #ecran{right:54px;top:18px;z-index:12}
 #menuBtn,#ecran .btn{height:58px;font-size:27px;padding:0 24px;display:flex;align-items:center;gap:12px}
@@ -209,7 +210,6 @@ body{background:var(--deep);overflow:hidden;position:fixed;inset:0;overscroll-be
 .prixmini .var{font-size:34px}.prixmini .up{color:#8fd694}.prixmini .down{color:#f2937f}
 .oeufmini{display:flex;align-items:center;gap:4px;font-size:52px;font-weight:900;color:var(--up)}
 .schema .oeufmini .objet{height:84px}
-.cartemini{width:120px;height:160px;border-radius:16px;border:8px solid #f7e3b8;background:repeating-linear-gradient(45deg,#1c4a40 0 14px,#163c34 14px 28px);color:var(--honey);display:grid;place-items:center;font:84px var(--titre);box-shadow:0 8px 12px #0005;transform:rotate(-4deg)}
 #lecon ul{list-style:none;padding:0;width:100%;display:grid;gap:9px}
 #lecon li{font-size:36px;line-height:1.15;padding-left:44px;position:relative}
 #lecon li::before{content:"";position:absolute;left:4px;top:9px;width:22px;height:22px;border-radius:50%;background:var(--gold);box-shadow:inset 0 -3px 0 #a8691b}
@@ -239,27 +239,19 @@ body{background:var(--deep);overflow:hidden;position:fixed;inset:0;overscroll-be
 #compte tbody th img,#compte tbody th .art{display:inline-block;height:60px;width:auto;vertical-align:middle;margin-right:14px}#compte tbody th .art img{margin:0}#compte tbody th .objet{width:44px;object-fit:contain}#compte tbody th{font-size:38px}
 #compte .debut{color:var(--soft)}#compte .total{background:#ffe08a;font-size:46px}#compte .total th{font-weight:900;font-size:36px;padding-left:14px}
 .bouclee #rangs{opacity:0}.bouclee #mare{opacity:0}
-#nouvelan{left:730px;top:296px;width:460px;text-align:center;font:78px/1 var(--titre);padding:14px 20px 24px;animation:bandePose .5s}
-#nouvelan small{display:block;font-size:36px;color:#2f7d4f;margin-bottom:4px}
-#passage{left:610px;top:400px;width:700px;text-align:center;font:150px/1 var(--titre);padding:34px 20px 50px;z-index:8;opacity:0;pointer-events:none}
-#passage.ete{color:#1f6b3c}#passage.automne{color:#b2491c}#passage.hiver{color:#2b6390}
-#passage.passe{animation:passage 2.2s ease-in-out}
-@keyframes passage{0%{opacity:0;transform:scale(.7)}14%{opacity:1;transform:scale(1.05)}20%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-30px)}}
-[data-phase=spring] .bulle{flex-direction:column;gap:0;padding:8px 22px 10px}
+#passage{inset:0;z-index:8;opacity:0;pointer-events:none;overflow:hidden;background:var(--deep);display:grid;place-items:center}
+#passage>img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover}
+#passage .planche{position:relative;min-width:1100px;padding:34px 90px 54px;text-align:center}
+#passage small{display:block;font:48px/1 var(--titre);color:var(--soft)}
+#passage b{display:block;font:400 210px/1.05 var(--titre);color:var(--s)}
+#passage span{font-size:50px;font-weight:900}
+.printemps{--s:#b8476b}.ete{--s:#1f6b3c}.automne{--s:#b2491c}.hiver{--s:#2b6390}
+#passage.passe{animation:passage 3s ease-in-out}
+@keyframes passage{0%{opacity:0}12%,84%{opacity:1}100%{opacity:0}}
+[data-saison=hiver] .bulle .objet{height:70px}
+.bulle.pile{flex-direction:column;gap:0;padding:8px 22px 10px}
 .bulle small{font-size:27px;line-height:1;font-weight:900}
 .schema .case>b small{display:block;font:26px/1.2 var(--titre);color:var(--soft)}.schema.annee .case{padding-bottom:78px}
-/* Le bilan de l'année : chaque nouvelle, avec le prix avant et après */
-.recapitule .ardoise{opacity:0}
-#nouvelles.bilan{left:210px;top:104px;width:1290px;height:auto;max-height:740px;display:block;padding:26px 44px 30px}
-#nouvelles.bilan nav{position:absolute;right:44px;top:26px}
-.bilan ul{list-style:none;padding:0;margin-top:14px}
-.bilan li{display:grid;grid-template-columns:96px 1fr 190px 280px 190px;align-items:center;gap:14px;height:96px;border-top:3px solid #d9b57a;font-size:42px}
-.bilan li>img{height:84px;width:96px;object-fit:contain}.bilan li .die{font-size:66px;margin:auto}
-.bilan li b{font:40px/1 var(--titre)}.bilan li .qui{display:flex;justify-content:center;gap:6px}
-.bilan .art{width:62px}.bilan .art.moulin,.bilan .art.glacier{width:46px}
-.bilan .passe{display:flex;align-items:center;justify-content:flex-end;font-weight:900;color:var(--soft)}
-.bilan .vers{width:34px;height:28px;margin:0 14px}.bilan .var{justify-content:flex-end;font-size:44px}
-.bilan .var:not(.up):not(.down){font-size:28px}
 #nouvelles h1{font-size:66px;white-space:nowrap}
 #nouvelles .qui{font-size:30px;color:var(--soft)}
 #nouvelles p{font-size:36px;line-height:1.14}
@@ -361,3 +353,62 @@ button:focus-visible{outline:6px solid #fff;outline-offset:4px}
 [data-phase=end] #prix,[data-phase=end] #mare,[data-phase=end] #annee,[data-phase=end] #outils,[data-phase=end] #ecran{display:none}
 #fin .gagnant,#fin .droite{z-index:1}
 #saisons{-webkit-mask-image:linear-gradient(transparent 4px,#000 60px);mask-image:linear-gradient(transparent 4px,#000 60px)}
+
+/* --- La saison en cours encadre tout l'écran, du début à la fin */
+#stage::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;border:12px solid transparent;transition:border-color 1.2s}
+[data-phase=lobby]#stage::after,[data-phase=end]#stage::after{display:none}
+#stage[data-saison=printemps]::after{border-color:#ee9db2}#stage[data-saison=ete]::after{border-color:#ffc83d}#stage[data-saison=automne]::after{border-color:#d9672b}#stage[data-saison=hiver]::after{border-color:#d6ebf7}
+/* L'été a sa lumière ; la fin de l'été, son soleil ou sa pluie */
+#saisons::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity 1.4s;background:radial-gradient(circle at 50% -10%,#fff2a8b0,#ffd65a40 45%,#ffd65a00 75%)}
+[data-saison=ete] #saisons::after{opacity:1}
+[data-temps=chaud] #saisons::after{background:radial-gradient(circle at 50% -10%,#ffe978f0,#ff9d2e80 50%,#ff9d2e30 85%)}
+[data-temps=pluie] #saisons::after{background:#1b3a55a0}
+[data-temps=pluie] #ciel{background:repeating-linear-gradient(100deg,#fff0 0 34px,#cfe6f555 34px 37px,#fff0 37px 74px);background-size:300px 600px;animation:averse .5s linear infinite}
+@keyframes averse{to{background-position:-106px 600px}}
+
+/* --- La météo : six cases, autant de soleils que de chances */
+.ciels{display:flex;justify-content:center;gap:14px}
+.ciels i{display:grid;place-items:center;width:104px;height:104px;border-radius:24px;background:#cfe6ee;box-shadow:inset 0 0 0 4px #8db9cc;transition:transform .12s}
+.ciels .gris{background:#8fa3ad;box-shadow:inset 0 0 0 4px #6b808b}
+.ciels .objet{width:82%;height:82%;object-fit:contain}
+.ciels .tire{transform:scale(1.16);box-shadow:0 0 0 9px var(--honey),0 10px 16px #0007;z-index:1}
+#meteo{left:420px;top:104px;width:1080px;padding:12px 40px 20px;text-align:center;z-index:4;animation:bandePose .5s}
+#meteo h1{font-size:54px;margin-bottom:8px}#meteo h1 small{margin-left:20px;font-size:46px;color:#b2491c}
+#meteo p{font-size:33px;line-height:1.1;font-weight:900;margin-top:6px}
+#meteo .paris{display:flex;justify-content:center;gap:60px;margin-top:2px}
+#meteo .paris span{display:flex;align-items:center;gap:12px}#meteo .paris>span>.objet{height:58px;width:auto}
+#meteo .paris i{white-space:nowrap;font-style:normal;font-size:30px}#meteo .paris .art{width:44px}#meteo .paris .var{font-size:42px}
+#meteo .effet{justify-content:center;font-size:76px}#meteo .effet .vers{margin:0 4px}#meteo .effet .art{width:80px}
+.ciel-ardoise .ciels{gap:4px;padding:6px 0 2px}.ciel-ardoise i{width:36px;height:36px;border-radius:9px;box-shadow:none}
+/* Ce que chacun peut dépenser, sous son canard, pendant les achats */
+[data-phase=market] .nom:has(.bourse){top:-46px}
+.nom .bourse{display:flex;width:max-content;margin:3px auto 0;align-items:baseline;gap:8px;padding:0 18px 3px;border-radius:16px;background:#dcecc6;color:var(--ink);font-size:40px;line-height:1.1;font-weight:900;box-shadow:0 4px 0 #8aa869,0 8px 10px #0006}
+.nom .bourse small{font-size:23px}
+
+/* Le caractère de chaque commerce, sur son ardoise */
+.ardoise .trait-de{display:block;font:400 25px/1.1 var(--titre);color:#ffd56a}
+/* Les chariots que le Glacier s'offre avec ses œufs */
+#chariots{left:1132px;top:92px;width:120px;display:flex;flex-wrap:wrap-reverse;align-content:flex-start;justify-content:flex-end;gap:4px;height:150px}
+#chariots span{position:relative;width:36px}#chariots .objet{position:absolute;left:-14px;top:-20px;width:64px;height:80px;object-fit:contain;opacity:0;animation:eclot 2.4s 3s both;z-index:2}
+#chariots .neuf .art{animation:nait 2.4s 3s both}
+@keyframes eclot{0%{opacity:1;transform:scale(1.5)}55%{opacity:1;transform:scale(1.5) rotate(12deg)}75%,100%{opacity:0;transform:scale(.4)}}
+@keyframes nait{0%,60%{opacity:0;transform:scale(.3)}80%{opacity:1;transform:scale(2.1)}100%{opacity:1;transform:none}}
+#chariots b{position:absolute;right:-20px;top:-30px;padding:3px 14px 5px;border-radius:14px;background:#fffaf0;font-size:25px;white-space:nowrap;box-shadow:0 5px 8px #0005}
+.bulle.recolte{flex-direction:column;gap:0;padding:5px 18px 7px}.bulle.recolte span{display:flex;align-items:center;gap:12px}.bulle.recolte strong{font-size:40px}.bulle.recolte .objet{height:38px!important}.bulle.recolte .art{width:36px}.bulle.recolte i{font-style:normal;font-size:32px;color:var(--soft)}
+.schema.oeufs .case:last-child{width:470px}.schema.oeufs .case:last-child .objet{height:84px}.schema.oeufs .case:last-child .art{width:74px}
+.schema.glacier .case{width:400px;padding-bottom:78px}.schema .paire{display:flex;align-items:center;gap:6px}.schema.glacier .paire .objet{height:58px}.schema.glacier .paire .prixmini{font-size:34px}
+.schema.glacier .case{flex-wrap:nowrap}.schema.glacier .paire+.paire{margin-top:6px}
+[data-phase=winter] .ardoise .trait-de{display:none}
+#meteo .ciels:has(.tire){margin-top:20px}#meteo .ciels:has(.tire)+.effet{margin-top:26px}
+/* La Gazette sur la TV, et l'année du Glacier en cinq lignes */
+#nouvelles.papier>header{grid-column:1/-1;font-size:36px;padding-bottom:7px}
+#nouvelles.papier:not(.annonce){grid-template-rows:auto 1fr;row-gap:12px;padding-top:14px;padding-bottom:18px}
+#nouvelles.papier:not(.annonce) .scene{height:264px;border-radius:4px}#nouvelles.papier:not(.annonce) .scene img{height:256px}
+#nouvelles.papier:not(.annonce) .effet{margin-top:8px}#nouvelles.papier:not(.annonce) .tableau svg{width:270px;height:auto}
+#glace{left:1570px;top:460px;width:330px;padding:14px 20px 20px;z-index:3;animation:bandePose .4s}
+#glace h2{font-size:33px;text-align:center}#glace h2 small{display:block;font:900 23px var(--texte);color:var(--soft)}
+#glace ul{list-style:none;padding:0;margin-top:6px}#glace li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:25px;line-height:1.1;padding:7px 4px;border-top:2px solid #d9b57a}#glace li b{font-size:33px;font-weight:900;white-space:nowrap}#glace .total{background:#ffe08a}
+#compte h1+small{font-size:27px;color:var(--soft)}
+.vole-oeuf{position:absolute;z-index:90;width:68px;height:80px;pointer-events:none}.vole-oeuf .objet{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 6px #0006)}
+.annonce.papier>header{font-size:25px!important;white-space:nowrap}
+#glace li span::first-letter{text-transform:uppercase}

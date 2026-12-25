@@ -53,3 +53,11 @@ img{display:block;-webkit-user-select:none;user-select:none;-webkit-user-drag:no
 
 /* Le Couac, monnaie de la mare */
 couac-or{display:inline-block;width:.72em;height:.72em;margin-left:.16em;vertical-align:-.04em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='21' r='18' fill='%238f5f2d'/%3E%3Ccircle cx='20' cy='19' r='18' fill='%23e9a62b'/%3E%3Ccircle cx='20' cy='19' r='14.5' fill='%23ffd56a' stroke='%23b9771a' stroke-width='1.5'/%3E%3Cpath d='M10 27c0-5 3-6 4-8-2-6 1-11 7-11 5 0 7 3 7.500 6l5 2.200c.8 2.500-2.500 4-6 3.600-.5 2.500 1 4 .5 7.200z' fill='%23643a12'/%3E%3Ccircle cx='22.500' cy='13.500' r='1.700' fill='%23ffd56a'/%3E%3C/svg%3E") center/contain no-repeat;flex:none}
+
+/* Les nouvelles ont leur propre matière. Publique : le journal de la mare. Secrète : une lettre par avion, cachetée. */
+.papier{color:#24211c;background:#f4f1e8 repeating-linear-gradient(0deg,#0000 0 3px,#0000000a 3px 4px);border-radius:4px;box-shadow:0 1px 0 #fff inset,5px 6px 0 -1px #dcd7c6,10px 11px 0 -2px #c4bda8,0 20px 26px #0007}
+.papier>header{font:700 1em/1 Georgia,"Times New Roman",serif;text-align:center;letter-spacing:.01em;border-bottom:4px double #24211c}
+.papier h1,.papier h2{font-family:Georgia,"Times New Roman",serif;font-weight:700}
+.lettre{position:relative;display:block;width:150px;height:100px;border-radius:8px;background:linear-gradient(#fbf5e4,#efe3c4) padding-box,repeating-linear-gradient(120deg,#c8402c 0 12px,#fbf5e4 12px 20px,#2f6f9f 20px 32px,#fbf5e4 32px 40px) border-box;border:8px solid transparent;box-shadow:0 7px 12px #0006}
+.lettre::before{content:"";position:absolute;inset:0;background:linear-gradient(#e6d6ae,#f7edd2);clip-path:polygon(0 0,100% 0,50% 68%);filter:drop-shadow(0 2px 1px #0005)}
+.lettre i{position:absolute;left:50%;top:58%;width:44px;height:44px;margin:-22px;border-radius:50%;display:grid;place-items:center;font:400 28px/1 var(--titre);color:#ffe3d6;background:radial-gradient(circle at 38% 32%,#d9553f,#9e2b1c 70%);box-shadow:0 3px 4px #0006,inset 0 0 0 4px #b53a28}
