@@ -32,6 +32,16 @@ Chaque commerce a son caractère : le Moulin est prudent, la Boulangerie équili
 - **Année 5, le Grand Panier.** Un morceau des trois commerces, au prix de leur moyenne. Mamie Colvert, qui joue toute seule, en achète depuis le début : elle se présente et entre au classement.
 - **Année 7 ou 8, le renard.** Tous les prix perdent 30. Chacun vote en secret : rester, ou s'envoler en vendant tout. Puis le dé décide : de 1 à 4, les prix remontent de 40, sinon ils perdent encore 40. Il peut revenir une fois.
 
+### Les nouveautés, une par partie
+
+Sur l'écran d'accueil, « Nouveautés » ajoute des règles au choix. La première partie commence avec les patrons, puis le jeu en propose une de plus après chaque partie finie.
+
+- **Les patrons.** Qui a le plus de parts d'un commerce (deux au moins) le dirige et ramasse un œuf d'or de 30 chaque hiver. À égalité, le patron en place reste.
+- **Les coups de bec.** Dès l'année 3, une carte chaque printemps, à jouer en secret ou à garder (deux au plus) : prendre 30 à un joueur, lire sa lettre, lui acheter une part de force, lancer une fausse rumeur, recevoir 30, se protéger. On ne vise ni deux fois le même canard dans l'année, ni le dernier du classement.
+- **Les métiers.** Dès l'année 2, apprendre un métier coûte 100, ajoute 20 à chaque salaire suivant et donne un pouvoir. Un seul par joueur, et chacun est unique : journaliste (une lettre secrète de plus), météorologue (une météo juste 5 fois sur 6), négociant (vend sans frais), fermier (un œuf de plus par commerce).
+- **Les coups durs.** Dès l'année 3, chacun reçoit deux factures dans la partie, de 60 à 90, à la fin d'un automne. Si l'argent manque, il faut vendre en urgence : 30 de frais par part, jamais plus de la moitié du prix. Mamie en reçoit aussi. Personne ne descend sous zéro.
+- **L'emprunt.** Dès l'année 4, recevoir 200 et rendre 260 trois ans après. La dette est retirée de la fortune.
+
 Le plus riche des joueurs gagne ; s'il bat aussi Mamie, c'est le Grand Couac. Le guide donne à chaque fois le vrai mot : action, dividende, fonds indiciel, krach, délit d'initié.
 
 Les gains sont volontairement bien plus rapides que dans la vraie vie, où personne ne reçoit non plus de nouvelle fiable en avance.

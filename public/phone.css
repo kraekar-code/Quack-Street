@@ -217,6 +217,23 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 .cibles button{background:#fffaf0;border:4px solid #dcb67a;border-radius:16px;padding:6px 4px;text-align:center;min-width:0}.cibles .on{border-color:var(--honey);background:#ffe19a}.cibles button:disabled{opacity:.5}
 .cibles .pion,.cibles .art{height:58px;width:100%;object-fit:contain}.cibles b{font-size:18px;overflow-wrap:anywhere}.cibles small{font-size:15px}
 /* Patrons et formation */
-.chefferie{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:17px;line-height:1.15;color:var(--soft)}.chefferie .objet{width:30px;height:24px;object-fit:contain;filter:grayscale(.8) opacity(.6)}.chefferie.oui{color:var(--ink);font-weight:900}.chefferie.oui .objet{filter:none}
-.ecole p{grid-column:1/-1;font-size:18px;line-height:1.2}.ecole>.objet{width:100%;height:auto}.ecole .quoi{grid-column:2/-1}
+.chefferie{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:17px;line-height:1.15;color:var(--soft)}.chefferie .objet{width:30px;height:24px;object-fit:contain;filter:grayscale(.8) opacity(.6)}.chefferie.oui{color:var(--ink);font-weight:900}.chefferie.oui .objet{filter:none}
+.ecole p{grid-column:1/-1;font-size:18px;line-height:1.2}.ecole>.objet{width:100%;height:auto}
 .nid.or{background:linear-gradient(#ffeeb5,#f7cf6b)}.nid.or>.objet{width:100%;height:auto}
+
+.ecole{grid-template-columns:46px minmax(0,1fr) auto!important}.ecole .cout{font-size:24px}.ecole>.objet{width:46px}
+.ecole .agir,.ecole .metiers{grid-column:1/-1}
+.metiers{display:grid;gap:7px}.metiers button{display:grid;grid-template-columns:48px 1fr 26px;gap:10px;align-items:center;text-align:left;background:#fffaf0;border:4px solid #dcb67a;border-radius:16px;padding:6px 10px}
+.metiers .quoi{display:grid;place-items:center;height:42px}.metiers .objet{width:44px;height:42px;object-fit:contain}.metiers .lettre{width:44px;height:auto}
+.metiers b{font:20px/1.1 var(--titre);display:block}.metiers small{font-size:15px!important}.metiers button:disabled{opacity:.5}
+.metiers i{width:26px;height:26px;border-radius:50%;border:4px solid #b98647}.metiers .on{border-color:var(--honey);background:#ffe19a}.metiers .on i{border-color:var(--bark);background:radial-gradient(circle,var(--bark) 45%,#fffaf0 50%)}
+.avis{grid-column:1/-1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;background:#dcecf7;border-radius:12px;padding:6px 10px;margin:6px 0;font-size:17px}.avis .objet{width:28px;height:28px;object-fit:contain}.avis small{font-size:15px}
+.dette{font-size:15px;font-weight:900;color:var(--down);text-align:center;margin-top:6px;grid-column:1/-1}
+.vente{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px 12px;border-radius:18px}.vente.bouge{background:linear-gradient(#ffe9ad,#ffdb83)}.vente .art{width:50px}.vente .art.moulin,.vente .art.glacier{width:38px;margin:auto}.vente b{font:20px/1.1 var(--titre);display:block}.vente small{font-size:15px;color:var(--soft)}
+.vente .pas{display:flex;align-items:center;gap:8px}.vente .pas button{width:48px;height:48px;border-radius:14px;font-size:28px;font-weight:900;background:#fffaf0;box-shadow:inset 0 0 0 3px #c9a469}.vente .pas button:disabled{opacity:.4}.vente output{min-width:52px;text-align:center;font-weight:900;font-size:20px}
+.liste .facture{width:36px;height:36px}
+.cibles .art{display:grid;place-items:center;overflow:hidden;width:100%}.cibles .art img{max-height:58px;width:auto;max-width:100%}.cibles .art .ailes{display:none}.cibles b{font-size:16px!important;hyphens:auto}
+
+#trades{padding:0;border-radius:18px;background-color:transparent}#trades.bouge{background:linear-gradient(#ffe9ad,#ffdb83)}#trades .rangee{box-shadow:none;background:none}#trades summary{list-style:none;padding:0;margin:0;background:none;border:0;color:inherit;font:inherit;box-shadow:none}#trades summary::-webkit-details-marker{display:none}#trades div+.rangee,#trades>.rangee{padding-top:0}
+@media(max-width:340px){.vente{gap:6px;padding:8px 8px 10px}.vente .pas{gap:4px}.vente .pas button{width:40px;height:44px}.vente output{min-width:40px;font-size:17px}.vente b{font-size:17px}}
+#trades,#trades summary{color:var(--ink)}#trades summary{display:block;position:relative;min-height:0}#trades summary .rangee{padding-right:42px}#trades summary::after{position:absolute;right:20px;top:26px;border-color:var(--bark)}

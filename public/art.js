@@ -53,8 +53,11 @@ function curve(log, a, w, h, { last = false } = {}) {
 const standYear = (y) => `<h2>${T.standT}<small>${T.standOne}</small></h2><ul>${[[T.season.printemps, amount(y.start)], [T.season.ete, y.summer ? change(y.summer) : '0', y.summer], [T.season.automne, y.news ? change(y.news) : '0', y.news], [y.growth ? T.newCart : T.noCart, y.growth ? change(y.growth) : '0', y.growth], [T.standEnd, amount(y.end)]].map(([l, v, n], i) => `<li class="${i === 4 ? 'total' : ''}"><span>${l}</span><b class="${n > 0 ? 'up' : n < 0 ? 'down' : ''}">${v}</b></li>`).join('')}</ul>`;
 
 // Les coups de bec, en images.
-const SHIELD = '<svg class="objet bouclier" viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="30" cy="34" rx="27" ry="21" fill="#5b7a3a"/><ellipse cx="30" cy="31" rx="25" ry="19" fill="#86a857"/><path d="M30 13l11 8v13l-11 8-11-8V21zM19 21L8 24M41 21l11 3M19 34L9 40M41 34l10 6M30 42v8" fill="none" stroke="#4a6530" stroke-width="3" stroke-linejoin="round"/></svg>';
-const becArt = (k) => ({ vol: thing('sac'), longuevue: LETTER, rachat: shopArt('boulangerie'), rumeur: img('nouvelles/coin-coin', 'objet'), cadeau: thing('billets'), carapace: SHIELD })[k];
+const UMBRELLA = '<svg class="objet" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 26v24q0 6 6 6t6-6" fill="none" stroke="#7a4a21" stroke-width="4" stroke-linecap="round"/><path d="M4 30Q6 6 30 5q24 1 26 25-4-5-9 0-4-5-9 0-4-5-8 0-4-5-8 0-5-5-9 0-5-5-9 0z" fill="#d8432f"/><path d="M22 30Q22 12 30 5q8 7 8 25-4-5-8 0-4-5-8 0z" fill="#f06a4e"/></svg>';
+// Une facture, pour les coups durs et l'emprunt.
+const BILL = '<svg class="objet facture" viewBox="0 0 60 60" aria-hidden="true"><path d="M12 5h36v50l-6-4-6 4-6-4-6 4-6-4-6 4z" fill="#fffaf0" stroke="#b98647" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 16h22M19 24h22M19 32h13" stroke="#8a6a4a" stroke-width="3.4" stroke-linecap="round"/><path d="M36 41h6" stroke="#b2291c" stroke-width="5" stroke-linecap="round"/></svg>';
+const tradeArt = (k) => ({ journaliste: LETTER, meteo: thing('soleil'), negociant: thing('sac'), fermier: thing('oeuf') })[k];
+const becArt = (k) => ({ vol: thing('sac'), longuevue: LETTER, rachat: shopArt('boulangerie'), rumeur: img('nouvelles/coin-coin', 'objet'), cadeau: thing('billets'), parapluie: UMBRELLA })[k];
 // Une phrase par coup joué, avec le montant exact.
 function becLine(e, name) {
   const a = name(e.by);
@@ -63,6 +66,9 @@ function becLine(e, name) {
   if (!e.ok) return T.becLate(a);
   return `${T.becDid[e.card](a, b, amount(e.n), T.shop[e.shop])}${e.card === 'rumeur' ? ` ${e.n ? delta(e.n) : '0'}` : ''}`;
 }
+
+// Ce qui a été vendu pour payer : « 1 Moulin, 2 Glacier ».
+const soldText = (sells) => Object.entries(sells).map(([a, n]) => `${n} ${T.shop[a]}`).join(', ');
 
 // Une nouvelle secrète voyage dans une enveloppe cachetée ; une nouvelle publique s'imprime dans la Gazette.
 const LETTER = '<span class="lettre"><i>?</i></span>';

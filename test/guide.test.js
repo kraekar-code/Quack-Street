@@ -15,7 +15,7 @@ test('le guide dit la même chose en français et en anglais, et couvre chaque l
   const s = G.newGame(3);
   G.addPlayer(s, 'Ana', 'a');
   G.addPlayer(s, 'Bob', 'b');
-  G.setExtras(s, { patron: true, becs: true, formation: true });
+  G.setExtras(s, Object.fromEntries(G.EXTRAS.map((k) => [k, true])));
   G.start(s);
   while (s.phase !== 'end') G.force(s);
   assert.deepEqual([...s.seen].sort(), Object.keys(fr.lessons).sort());
@@ -29,7 +29,8 @@ test('les montants dits par le guide sont ceux des règles', () => {
   assert.ok(lessons.oeufs[1][1].includes(` ${R.growth} `) && lessons.glacier[1][1].includes(` ${R.heat} `) && lessons.glacier[1][1].includes(` ${-R.rain}`));
   assert.ok(steps['glacier-grandit'][1].includes(` ${R.growth} `));
   assert.ok(lessons.renard[1][0].includes(` ${R.foxDrop}`) && lessons.renard[1][1].includes(` ${R.sellFee} `));
-  assert.ok(lessons.formation[1][0].includes(` ${R.schoolCost} `) && lessons.formation[1][1].includes(` ${R.raise} `) && lessons.patron[1][1].includes(` ${R.goldenEgg} `));
+  assert.ok(lessons.emprunt[1][0].includes(` ${R.loan} `) && lessons.emprunt[1][1].includes(` ${R.owed}.`));
+  assert.ok(lessons.metiers[1][0].includes(` ${R.schoolCost} `) && lessons.metiers[1][1].includes(` ${R.raise} `) && lessons.patron[1][1].includes(` ${R.goldenEgg} `));
   assert.ok(steps['renard-part'][1].includes(`${R.rebound}`) && steps['renard-reste'][1].includes(`${R.foxBite}`) && steps['oeufs-4'][1].includes(`${R.sellFee}`));
 });
 

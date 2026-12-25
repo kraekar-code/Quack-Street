@@ -107,6 +107,7 @@ function createServer({ saveFile = null } = {}) {
     switch (body.type) {
       case 'ready': G.ready(g, pid); break;
       case 'pick': G.pick(g, pid, body.picked); break;
+      case 'settle': G.settle(g, pid, body.sells); break;
       case 'peck': G.peck(g, pid, body.play); break;
       case 'trade': G.trade(g, pid, body.orders); break;
       case 'undo': G.undo(g, pid); break;

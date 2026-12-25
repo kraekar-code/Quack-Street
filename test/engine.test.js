@@ -354,7 +354,7 @@ const sum = (s) => s.players.reduce((t, p) => t + p.cash, 0);
 test('sans nouveauté, la partie reste celle d’avant', () => {
   const s = withExtras(5, {});
   while (s.phase !== 'end') { assert.notEqual(s.phase, 'becs'); assert.deepEqual(Object.values(s.patrons), [null, null, null]); G.force(s); }
-  assert.ok(!['patron', 'becs', 'formation'].some((k) => s.seen.includes(k)));
+  assert.ok(!G.EXTRAS.some((k) => s.seen.includes(k)));
   assert.throws(() => G.setExtras(s, { patron: true }), G.RuleError);
 });
 
@@ -378,14 +378,95 @@ test('patron : le plus de parts, l’égalité ne détrône pas, un œuf d’or 
   assert.equal(s.patrons.moulin, 1);
 });
 
-test('formation : payée une fois, puis un meilleur salaire chaque année', () => {
-  const s = withExtras(5, { formation: true });
+test('métier : payé une fois, unique, puis un meilleur salaire chaque année', () => {
+  const s = withExtras(5, { metiers: true });
   goTo(s, 2, 'market');
-  G.trade(s, 0, { school: 1 }); G.trade(s, 1, {}); G.trade(s, 2, {});
+  G.trade(s, 0, { school: 'fermier' });
+  assert.throws(() => G.trade(s, 1, { school: 'fermier' }), G.RuleError);
+  assert.ok(!G.view(s, []).trades.includes('fermier'));
+  G.undo(s, 0); // il change d'avis : le métier redevient libre
+  G.trade(s, 1, { school: 'fermier' }); G.trade(s, 0, { school: 'negociant' }); G.trade(s, 2, {});
   goTo(s, 3, 'market');
-  assert.equal(s.players[1].cash - s.players[0].cash, G.R.schoolCost - G.R.raise);
-  assert.throws(() => G.trade(s, 0, { school: 1 }), G.RuleError);
-  assert.ok(!G.view(s, [0]).players[0].canStudy && G.view(s, [1]).players[1].canStudy);
+  assert.equal(s.players[2].cash - s.players[0].cash, R.schoolCost - R.raise);
+  assert.throws(() => G.trade(s, 0, { school: 'meteo' }), G.RuleError);
+  assert.throws(() => G.trade(s, 2, { school: 'pirate' }), G.RuleError);
+});
+
+test('chaque métier a son pouvoir', () => {
+  const s = withExtras(5, { metiers: true });
+  goTo(s, 3, 'market');
+  s.players.forEach((p) => { p.shares.moulin = 2; });
+  s.players[0].school = 'negociant';
+  s.players[1].school = 'fermier';
+  assert.equal(G.quote(s, 0, { moulin: -1 }).net, G.price(s, 'moulin'));
+  assert.equal(G.quote(s, 1, { moulin: -1 }).net, G.price(s, 'moulin') - R.sellFee);
+  goTo(s, 3, 'winter');
+  assert.deepEqual(s.players.map((p) => p.net), [20, 30, 20]);
+  let right = 0;
+  for (let seed = 0; seed < 600; seed++) {
+    const t = withExtras(seed, { metiers: true });
+    t.players[0].school = 'journaliste';
+    t.players[1].school = 'meteo';
+    goTo(t, 3, 'spring');
+    const letters = (pids) => G.view(t, pids).cards.filter((c) => c.kind).length;
+    assert.equal(letters([0]), 1 + (t.cards.some((c) => c.owner === 0) ? 1 : 0));
+    assert.equal(letters([]), 0);
+    assert.ok(!G.view(t, [0]).players[1].sky && G.view(t, [1]).players[1].sky);
+    if ((t.players[1].sky === 'chaud') === (t.weather.pick < t.weather.suns)) right++;
+  }
+  assert.ok(right > 460 && right < 540, `${right} sur 600`);
+});
+
+test('coups durs : deux chacun, Mamie aussi, et vendre ne se fait que si l’argent manque', () => {
+  const s = withExtras(7, { durs: true }, 4);
+  const got = {};
+  while (s.phase !== 'end') {
+    if (s.phase === 'bills') {
+      for (const b of s.bills) {
+        if (b.paid !== null) continue;
+        const p = s.players[b.who];
+        assert.ok(p.cash < b.amount);
+        assert.throws(() => G.ready(s, 0), G.RuleError);
+        if (G.ASSETS.some((a) => p.shares[a])) assert.throws(() => G.settle(s, b.who, {}), G.RuleError);
+        G.settle(s, b.who, G.cheapest(s, b.who));
+      }
+      assert.ok(s.bills.every((b) => b.who !== 'mamie' || !b.forced)); // elle avait gardé un bas de laine
+      s.bills.forEach((b) => { got[b.who] = (got[b.who] || 0) + 1; assert.ok(b.paid !== null); });
+    }
+    if (s.phase === 'market' && !s.lessons.length) s.players.forEach((_, i) => G.trade(s, i, spread(s, i)));
+    else G.force(s);
+    for (const p of [...s.players, s.mamie]) assert.ok(p.cash >= 0);
+  }
+  assert.deepEqual(got, { 0: 2, 1: 2, 2: 2, 3: 2, mamie: 2 });
+});
+
+test('sans argent ni parts, on paie ce que l’on peut et on reste en jeu', () => {
+  const s = withExtras(7, { durs: true });
+  const year = Number(Object.keys(s.blowPlan).find((y) => s.blowPlan[y].some((b) => b.who !== 'mamie')));
+  goTo(s, year, 'market');
+  const { who } = s.blowPlan[year].find((b) => b.who !== 'mamie');
+  s.players[who].cash = 10;
+  s.players[who].shares = { moulin: 0, boulangerie: 0, glacier: 0, panier: 0 };
+  while (s.phase !== 'bills') G.force(s);
+  G.force(s);
+  assert.equal(s.players[who].cash, 0);
+  assert.equal(s.bills.find((b) => b.who === who).paid, 10);
+});
+
+test('emprunt : la dette compte tout de suite, puis se rembourse trois ans après', () => {
+  const s = withExtras(5, { emprunt: true });
+  goTo(s, 4, 'market');
+  const [cash, total] = [s.players[0].cash, G.wealth(s, s.players[0])];
+  G.trade(s, 0, { loan: true }); G.trade(s, 1, {}); G.trade(s, 2, {});
+  assert.equal(s.players[0].cash, cash + R.loan);
+  assert.equal(G.wealth(s, s.players[0]), total + R.loan - R.owed);
+  goTo(s, 5, 'market');
+  assert.throws(() => G.trade(s, 0, { loan: true }), G.RuleError); // un seul à la fois
+  goTo(s, 4 + R.loanYears, 'bills');
+  assert.deepEqual([s.bills[0].who, s.bills[0].kind, s.bills[0].paid], [0, 'emprunt', R.owed]);
+  assert.equal(s.players[0].loan, null);
+  goTo(s, 8, 'market');
+  assert.throws(() => G.trade(s, 0, { loan: true }), G.RuleError); // trop tard pour le rendre avant la fin
 });
 
 test('coups de bec : secrets jusqu’à la fin du printemps, un seul par victime, jamais le dernier', () => {
@@ -409,7 +490,7 @@ test('coups de bec : secrets jusqu’à la fin du printemps, un seul par victime
   assert.equal(s.players[s.becs.find((e) => !e.ok).by].hand.length, 1); // la carte revient en main
 });
 
-test('la carapace bloque un coup, et la longue-vue ne montre le secret qu’à celui qui a regardé', () => {
+test('le parapluie bloque un coup, et la longue-vue ne montre le secret qu’à celui qui a regardé', () => {
   const s = withExtras(8, { becs: true });
   goTo(s, 3, 'spring');
   const owner = s.cards.find((c) => c.owner !== null).owner;
@@ -426,7 +507,7 @@ test('la carapace bloque un coup, et la longue-vue ne montre le secret qu’à c
   goTo(t, 3, 'spring');
   t.players.forEach((p, i) => { p.cash = 300 + 100 * i; p.hand = []; });
   t.players[0].hand = ['vol'];
-  t.players[2].hand = ['carapace'];
+  t.players[2].hand = ['parapluie'];
   G.peck(t, 0, { card: 'vol', to: 2 });
   t.players.forEach((_, i) => G.ready(t, i));
   assert.equal(t.players[2].cash, 500);
@@ -435,7 +516,7 @@ test('la carapace bloque un coup, et la longue-vue ne montre le secret qu’à c
 
 test('avec toutes les nouveautés, le compte de chaque année tombe juste', () => {
   for (let seed = 1; seed < 80; seed++) {
-    const s = withExtras(seed, { patron: true, becs: true, formation: true }, 4);
+    const s = withExtras(seed, Object.fromEntries(G.EXTRAS.map((k) => [k, true])), 4);
     while (s.phase !== 'end') {
       if (s.phase === 'spring' && !s.lessons.length) s.players.forEach((p, i) => {
         for (const card of p.hand) for (const to of [0, 1, 2, 3]) for (const shop of G.SHOPS) {
@@ -445,7 +526,10 @@ test('avec toutes les nouveautés, le compte de chaque année tombe juste', () =
       });
       if (s.phase === 'market' && !s.lessons.length) s.players.forEach((p, i) => {
         const a = G.SHOPS[(i + seed + s.year) % 3];
-        if (p.order === null && s.phase === 'market') G.trade(s, i, p.cash >= G.price(s, a) ? { [a]: 1 } : {});
+        const job = G.canStudy(s, p) && p.cash >= R.schoolCost ? G.openTrades(s, p)[0] : null;
+        const order = job ? { school: job } : { [a]: Math.floor(p.cash / G.price(s, a)) };
+        if (G.canBorrow(s, p) && seed % 2) order.loan = true;
+        if (p.order === null && s.phase === 'market') G.trade(s, i, order);
       });
       else G.force(s);
       if (s.phase === 'closing') for (const p of G.view(s, []).players) {
