@@ -214,6 +214,12 @@ body{background:var(--deep);overflow:hidden}
 #fin .heros{position:absolute;left:0;right:0;bottom:158px;display:flex;justify-content:center;transform-origin:50% 100%;animation:fete .8s 4}
 #fin .heros .pion{height:430px;width:auto;filter:drop-shadow(0 10px 8px #0007)}
 #fin .heros.volt .pion{height:370px}
+/* Égalité : les gagnants se serrent sur le podium. */
+#fin .n2 .heros .pion{height:300px}#fin .n3 .heros .pion{height:235px}#fin .n4 .heros .pion{height:165px}#fin .n4 .heros.volt .pion{height:135px}
+#fin .n3 .couronne,#fin .n4 .couronne{scale:.6;transform-origin:50% 100%}
+#fin .n2 .heros{left:-290px}#fin .n2 .heros+.heros{left:290px}
+#fin .n3 .heros{left:-420px}#fin .n3 .heros+.heros{left:0}#fin .n3 .heros+.heros+.heros{left:420px}
+#fin .n4 .heros{left:-450px}#fin .n4 .heros+.heros{left:-160px}#fin .n4 .heros+.heros+.heros{left:125px}#fin .n4 .heros+.heros+.heros+.heros{left:440px}
 #fin .couronne{position:absolute;left:50%;top:-104px;width:170px;margin-left:-20px;transform:rotate(9deg);filter:drop-shadow(0 5px 5px #0006)}
 @keyframes fete{25%{transform:scale(1.05,.93)}55%{transform:translateY(-44px) scale(.97,1.04)}85%{transform:scale(1.03,.96)}}
 #fin .droite{display:flex;flex-direction:column;gap:30px}

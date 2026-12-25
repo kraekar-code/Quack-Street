@@ -180,11 +180,14 @@ function phase() {
       return `<h1>${p.die === 1 ? T.ouch : T.phew}</h1><div class="le-de">${die(p.die)}</div>${till(p.net, `<ul class="liste">${li(T.eggsL, '+' + d.eggs, 'oeuf')}${li(T.food, '−' + d.food, 'sac')}${d.mishap ? li(T.mishapL, '−' + d.mishap) : ''}${forced}${d.waived ? li(T.waived, d.waived) : ''}</ul>`)}${S.canReady ? readyBtn(T.settled) : foot(btn(T.waitDice, '', '', true))}`;
     }
     case 'end': {
-      const r = S.ranking.findIndex((x) => x.who === pid());
       const granny = S.ranking.find((x) => x.who === 'mamie').wealth;
-      const mine = S.ranking[r].wealth;
-      const first = S.ranking.find((x) => x.who !== 'mamie').who === pid();
-      return `<h1>${r === 0 ? T.endWin : first ? T.endFirst : T.endRank(r + 1, S.ranking.length)}</h1><div class="panneau planche resultat">${r === 0 ? thing('couronne', 'couronne') : ''}${pawn(p.color, first ? 'content' : 'malin')}<p>${T.myWealth}</p><strong>${money(mine)}</strong><p>${T.inCash(money(p.cash))}</p><ul class="liste">${li(T.vsMamie(mine - granny), '')}${li(T.endFees, money(p.fees))}${li(T.endFlights, p.flights)}</ul></div>${portfolio(p)}<p class="mot">${T.endAsk}</p>`;
+      const mine = S.ranking.find((x) => x.who === pid()).wealth;
+      const rank = 1 + S.ranking.filter((x) => x.wealth > mine).length;
+      const rivals = S.ranking.filter((x) => x.who !== 'mamie' && x.who !== pid());
+      const first = rivals.every((x) => x.wealth <= mine);
+      const tie = first && rivals.some((x) => x.wealth === mine);
+      const grand = first && mine > granny;
+      return `<h1>${tie ? T.endTie : grand ? T.endWin : first ? T.endFirst : T.endRank(rank, S.ranking.length)}</h1><div class="panneau planche resultat">${grand ? thing('couronne', 'couronne') : ''}${pawn(p.color, first ? 'content' : 'malin')}<p>${T.myWealth}</p><strong>${money(mine)}</strong><p>${T.inCash(money(p.cash))}</p><ul class="liste">${li(T.vsMamie(mine - granny), '')}${li(T.endFees, money(p.fees))}${li(T.endFlights, p.flights)}</ul></div>${portfolio(p)}<p class="mot">${T.endAsk}</p>`;
     }
     default: return '';
   }

@@ -373,12 +373,18 @@ function drawEnd() {
   const first = S.ranking.find((r) => r.who !== 'mamie');
   const granny = S.ranking.find((r) => r.who === 'mamie');
   const beat = first.wealth > granny.wealth;
+  // Les montants vont de 10 en 10 : une égalité arrive, et chacun doit être fêté.
+  const winners = S.ranking.filter((r) => r.who !== 'mamie' && r.wealth === first.wealth);
+  const many = winners.length > 1;
+  const all = winners.map((r) => esc(r.name));
+  const names = many ? all.slice(0, -1).join(', ') + T.and + all[all.length - 1] : all[0];
+  const place = (r) => 1 + S.ranking.filter((o) => o.wealth > r.wealth).length;
   const gap = Math.abs(first.wealth - granny.wealth);
   const info = (r) => (r.who === 'mamie' ? T.mamieHow : T.feesInfo(money(S.players[r.who].fees), S.players[r.who].flights));
   const h = S.ranking.length > 4 ? 90 : 102;
   const confetti = calm.matches ? '' : Array.from({ length: 34 }, (_, i) =>
     `<i class="confetti" style="left:${(i * 211) % 1900}px;background:var(--${Object.keys(TINT)[i % 5]});animation-duration:${4 + (i % 4)}s;animation-delay:${((i * 0.37) % 3).toFixed(2)}s"></i>`).join('');
-  set(f, `${confetti}<div class="gagnant"><h1>${beat ? T.grand : T.wins(esc(first.name))}</h1>${beat ? `<h2>${T.wins(esc(first.name))}</h2>` : ''}<p>${beat ? T.beatsMamie(esc(first.name), money(gap)) : T.mamieWins(esc(first.name), gap && money(gap))}</p>${thing('podium', 'podium')}<div class="heros ${first.color}"><div style="position:relative">${beat ? thing('couronne', 'couronne') : ''}${pawn(first.color, 'content')}</div></div></div><div class="droite"><div class="rangs planche" style="--h:${h}px">${S.ranking.map((r, i) => `<div class="rang"><span class="no">${i + 1}</span>${pawn(r.color, i === 0 || r === first ? 'content' : 'malin')}<div><b>${r.who === 'mamie' ? T.pawn.mamie : esc(r.name)}</b><small>${info(r)}</small></div><strong>${money(r.wealth)}</strong></div>`).join('')}</div>${chart()}</div><button class="btn" id="again">${T.again}</button>`);
+  set(f, `${confetti}<div class="gagnant"><h1>${beat ? T.grand : T.wins(names, many)}</h1>${beat ? `<h2>${T.wins(names, many)}</h2>` : ''}<p>${beat ? T.beatsMamie(names, money(gap), many) : T.mamieWins(names, gap && money(gap))}</p>${thing('podium', 'podium')}<div class="heros-tous n${winners.length}">${winners.map((w) => `<div class="heros ${w.color}"><div style="position:relative">${beat ? thing('couronne', 'couronne') : ''}${pawn(w.color, 'content')}</div></div>`).join('')}</div></div><div class="droite"><div class="rangs planche" style="--h:${h}px">${S.ranking.map((r) => `<div class="rang"><span class="no">${place(r)}</span>${pawn(r.color, place(r) === 1 || winners.includes(r) ? 'content' : 'malin')}<div><b>${r.who === 'mamie' ? T.pawn.mamie : esc(r.name)}</b><small>${info(r)}</small></div><strong>${money(r.wealth)}</strong></div>`).join('')}</div>${chart()}</div><button class="btn" id="again">${T.again}</button>`);
 }
 function chart() {
   const W = 960;

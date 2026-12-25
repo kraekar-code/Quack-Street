@@ -64,7 +64,7 @@ const FR = {
     'Le temps est le meilleur ami de l’investisseur : plus on commence tôt, plus ça pousse.',
   ],
   // Fin de partie
-  grand: 'Grand Couac !', wins: (n) => `${n} gagne la partie`, beatsMamie: (n, d) => `${n} bat Mamie Colvert de ${d}.`,
+  grand: 'Grand Couac !', and: ' et ', wins: (n, many) => (many ? `${n} gagnent ensemble` : `${n} gagne la partie`), beatsMamie: (n, d, many) => `${n} ${many ? 'battent' : 'bat'} Mamie Colvert de ${d}.`,
   mamieWins: (n, d) => (d ? `Mais Mamie Colvert reste la plus riche de la mare, avec ${d} de plus.` : 'Mais Mamie Colvert a fini avec exactement la même fortune.'),
   mamieHow: 'du Grand Panier, et de la patience', feesInfo: (f, n) => `${f} de frais, ${n ? `envolé ${n} fois` : 'jamais envolé'}`,
   again: 'Nouvelle partie', chart: 'Votre fortune, année après année', chartAlt: 'Courbe de fortune de chaque joueur', yearAxis: 'année',
@@ -93,7 +93,7 @@ const FR = {
   foxT: 'Le renard est là !', foxP: 'Personne ne verra ton choix avant la fin du vote.', stay: 'Je reste', stayS: 'Je garde toutes mes parts.', flee: 'Je m’envole', fleeS: (v) => `Je vends tout pour ${v}, sans achat l’été prochain.`, pick: 'Choisis d’abord', vote: 'Valider mon vote',
   votedT: 'A voté !', votedP: 'Garde ton choix pour toi...', youFled: 'Tu t’es envolé', youStayed: 'Tu es resté', keepShares: 'Tu gardes tes parts. Reste à attendre que le renard parte.',
   rollWinter: 'Lance ton dé d’hiver', rollWinterP: 'Sur un 1, c’est la tuile : 50 à payer en plus de la nourriture.', ouch: 'Aïe, une tuile !', phew: 'Ouf, hiver tranquille', eggsL: 'Œufs de tes parts', mishapL: 'Tuile', forced: (n, a) => `Vente forcée : ${n} ${a}`, waived: 'Dette effacée', settled: 'C’est réglé', waitDice: 'On attend les autres dés...',
-  endWin: 'Grand Couac, c’est toi !', endFirst: 'Premier des joueurs !', endRank: (r, n) => `Tu finis ${r}${r === 1 ? 'er' : 'e'} sur ${n}`, withMamie: 'Mamie Colvert comprise', myWealth: 'Ta fortune', inCash: (n) => `dont ${n} en billets`, vsMamie: (d) => (d > 0 ? `${money(d)} de plus que Mamie Colvert` : d < 0 ? `${money(d)} de moins que Mamie Colvert` : 'autant que Mamie Colvert'), endFees: 'Frais de vente payés', endFlights: 'Envols', endAsk: 'Quel a été ton meilleur choix ? Et lequel était juste de la chance ?',
+  endWin: 'Grand Couac, c’est toi !', endFirst: 'Premier des joueurs !', endTie: 'Premiers ex æquo !', endRank: (r, n) => `Tu finis ${r}${r === 1 ? 'er' : 'e'} sur ${n}`, withMamie: 'Mamie Colvert comprise', myWealth: 'Ta fortune', inCash: (n) => `dont ${n} en billets`, vsMamie: (d) => (d > 0 ? `${money(d)} de plus que Mamie Colvert` : d < 0 ? `${money(d)} de moins que Mamie Colvert` : 'autant que Mamie Colvert'), endFees: 'Frais de vente payés', endFlights: 'Envols', endAsk: 'Quel a été ton meilleur choix ? Et lequel était juste de la chance ?',
   die: (n) => `Dé : ${n}`,
   news: {
     'bon-vent': ['Bon vent', 'Les ailes tournent rond.'], 'grosse-commande': ['Grosse commande', 'Tout le village veut de la farine.'],
@@ -156,7 +156,7 @@ const EN = {
     'Plenty of news makes noise and changes nothing.',
     'Time is an investor’s best friend: the earlier you start, the more it grows.',
   ],
-  grand: 'The Grand Quack!', wins: (n) => `${n} wins the game`, beatsMamie: (n, d) => `${n} beats Granny Mallard by ${d}.`,
+  grand: 'The Grand Quack!', and: ' and ', wins: (n, many) => (many ? `${n} win together` : `${n} wins the game`), beatsMamie: (n, d, many) => `${n} ${many ? 'beat' : 'beats'} Granny Mallard by ${d}.`,
   mamieWins: (n, d) => (d ? `But Granny Mallard is still the richest on the pond, by ${d}.` : 'But Granny Mallard ends with exactly the same fortune.'),
   mamieHow: 'the Big Basket, and patience', feesInfo: (f, n) => `${f} in fees, ${n ? `flew away ${n === 1 ? 'once' : `${n} times`}` : 'never flew away'}`,
   again: 'New game', chart: 'Your fortune, year after year', chartAlt: 'Fortune of each player over time', yearAxis: 'year',
@@ -183,7 +183,7 @@ const EN = {
   foxT: 'The fox is here!', foxP: 'Nobody will see your choice until the vote is over.', stay: 'I stay', stayS: 'I keep all my shares.', flee: 'I fly away', fleeS: (v) => `I sell everything for ${v}, no buying next summer.`, pick: 'Choose first', vote: 'Confirm my vote',
   votedT: 'Vote cast!', votedP: 'Keep your choice to yourself...', youFled: 'You flew away', youStayed: 'You stayed', keepShares: 'You keep your shares. Now wait for the fox to leave.',
   rollWinter: 'Roll your winter die', rollWinterP: 'Roll a 1 and it is bad luck: 50 to pay on top of food.', ouch: 'Ouch, bad luck!', phew: 'Phew, a quiet winter', eggsL: 'Eggs from your shares', mishapL: 'Bad luck', forced: (n, a) => `Forced sale: ${n} ${a}`, waived: 'Debt written off', settled: 'All settled', waitDice: 'Waiting for the other dice...',
-  endWin: 'The Grand Quack is yours!', endFirst: 'First among the players!', endRank: (r, n) => `You finish ${r} out of ${n}`, withMamie: 'Granny Mallard included', myWealth: 'Your fortune', inCash: (n) => `including ${n} in notes`, vsMamie: (d) => (d > 0 ? `${money(d)} more than Granny Mallard` : d < 0 ? `${money(d)} less than Granny Mallard` : 'the same as Granny Mallard'), endFees: 'Selling fees paid', endFlights: 'Times flown away', endAsk: 'What was your best move? And which one was just luck?',
+  endWin: 'The Grand Quack is yours!', endFirst: 'First among the players!', endTie: 'Tied for first!', endRank: (r, n) => `You finish ${r} out of ${n}`, withMamie: 'Granny Mallard included', myWealth: 'Your fortune', inCash: (n) => `including ${n} in notes`, vsMamie: (d) => (d > 0 ? `${money(d)} more than Granny Mallard` : d < 0 ? `${money(d)} less than Granny Mallard` : 'the same as Granny Mallard'), endFees: 'Selling fees paid', endFlights: 'Times flown away', endAsk: 'What was your best move? And which one was just luck?',
   die: (n) => `Die: ${n}`,
   news: {
     'bon-vent': ['Fair wind', 'The sails are spinning nicely.'], 'grosse-commande': ['Big order', 'The whole village wants flour.'],
