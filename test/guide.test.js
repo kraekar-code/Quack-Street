@@ -41,3 +41,13 @@ test('chaque phrase du guide a sa voix française', () => {
     ...Object.keys(real).map((k) => `lecon-${k}-vrai`), ...Object.keys(steps), ...Object.keys(news).map((k) => `nouvelle-${k}`)];
   for (const id of ids) assert.ok(fs.existsSync(path.join(__dirname, `../public/son/voix/fr/${id}.mp3`)), id);
 });
+
+test('chaque vidéo annoncée existe, et explique une vraie leçon', () => {
+  const tv = fs.readFileSync(path.join(__dirname, '../public/tv.js'), 'utf8');
+  const films = [...tv.match(/const FILMS = \[(.*?)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
+  assert.ok(films.length > 0);
+  for (const k of films) {
+    assert.ok(guide('fr').lessons[k], k);
+    assert.ok(fs.existsSync(path.join(__dirname, `../public/video/fr/${k}.mp4`)), k);
+  }
+});
