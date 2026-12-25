@@ -13,6 +13,8 @@ const money = (n) => String(Math.abs(n)).replace(/\B(?=(\d{3})+$)/g, NB);
 const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + money(n);
 const s = (n) => (n > 1 ? 's' : '');
 
+const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>';
+
 const FR = {
   game: 'Couac Street', tagline: 'Qui battra Mamie Colvert ?',
   pitch: 'Des canards, des commerces et un renard.',
@@ -70,7 +72,7 @@ const FR = {
   again: 'Nouvelle partie', chart: 'Votre fortune, année après année', chartAlt: 'Courbe de fortune de chaque joueur', yearAxis: 'année',
   // Menu
   lost: 'Le serveur du jeu ne répond plus...', close: 'Fermer', changePhone: (n) => `Changer le téléphone de ${n}`,
-  sound: (on) => `Son : ${on ? 'activé' : 'coupé'}`, full: 'Plein écran', other: 'English version', quit: 'Abandonner et recommencer',
+  musicLevel: (n) => `Musique : ${['coupée', 'douce', 'forte'][n]}`, noiseLevel: (n) => `Bruitages : ${['coupés', 'doux', 'forts'][n]}`, soundOn: `${SPEAKER}Activer le son`, phoneSound: (on) => `Son de ce téléphone : ${on ? 'activé' : 'coupé'}`, full: 'Plein écran', other: 'English version', quit: 'Abandonner et recommencer',
   quitAsk: 'Abandonner la partie en cours ?', quitYes: 'Oui, nouvelle partie', resume: (n) => `${n} reprend avec ce téléphone`,
   // Téléphones
   connecting: 'Connexion à la mare...', gone: 'Partie introuvable', goneP: 'Scanne de nouveau le QR code affiché sur la TV.',
@@ -161,7 +163,7 @@ const EN = {
   mamieHow: 'the Big Basket, and patience', feesInfo: (f, n) => `${f} in fees, ${n ? `flew away ${n === 1 ? 'once' : `${n} times`}` : 'never flew away'}`,
   again: 'New game', chart: 'Your fortune, year after year', chartAlt: 'Fortune of each player over time', yearAxis: 'year',
   lost: 'The game server is not responding...', close: 'Close', changePhone: (n) => `Change ${n}’s phone`,
-  sound: (on) => `Sound: ${on ? 'on' : 'off'}`, full: 'Full screen', other: 'Version française', quit: 'Quit and start again',
+  musicLevel: (n) => `Music: ${['off', 'soft', 'loud'][n]}`, noiseLevel: (n) => `Sound effects: ${['off', 'soft', 'loud'][n]}`, soundOn: `${SPEAKER}Turn on sound`, phoneSound: (on) => `Sound on this phone: ${on ? 'on' : 'off'}`, full: 'Full screen', other: 'Version française', quit: 'Quit and start again',
   quitAsk: 'Quit the current game?', quitYes: 'Yes, new game', resume: (n) => `${n} carries on with this phone`,
   connecting: 'Connecting to the pond...', gone: 'Game not found', goneP: 'Scan the QR code on the TV again.',
   noTv: 'The TV is not responding. Check the Wi-Fi.', noCode: 'Scan the QR code on the TV to join the game.',

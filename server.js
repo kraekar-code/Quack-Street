@@ -11,7 +11,7 @@ const G = require('./engine');
 const PUBLIC = path.join(__dirname, 'public');
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.txt': 'text/plain; charset=utf-8',
 };
 // Les quatre canards à choisir. Les anciennes couleurs restent comprises (parties sauvegardées avant la v0.2).
 const PAWNS = ['bivouac', 'rafale', 'cire', 'volt'];
@@ -188,7 +188,7 @@ function createServer({ saveFile = null } = {}) {
     if (!file.startsWith(PUBLIC + path.sep) || !TYPES[path.extname(file)]) return json(res, 404, { error: 'Introuvable.' });
     fs.readFile(file, (err, data) => {
       if (err) return json(res, 404, { error: 'Introuvable.' });
-      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': name.startsWith('/art/') ? 'max-age=3600' : 'no-cache' });
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': /^\/(art|son)\//.test(name) ? 'max-age=3600' : 'no-cache' });
       res.end(data);
     });
   }

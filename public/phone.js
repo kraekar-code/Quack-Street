@@ -15,6 +15,9 @@ document.title = T.game;
 
 let S = null;
 let source = null;
+// Les sons du téléphone sont les mêmes quoi que l'on choisisse : ils ne trahissent ni la nouvelle ni le vote.
+Son.prepare(['toc', 'tic', 'tour', 'valide', 'erreur', 'des']);
+let turnKey = null; // le dernier « à toi » annoncé
 let tab = 0; // position dans S.me : plusieurs joueurs peuvent partager un iPad
 let orders = {};
 let checking = false; // l'ordre est relu avant d'être envoyé
@@ -47,13 +50,25 @@ function connect() {
     const active = S.phase === 'market' ? S.order[S.turn] : S.nextCard && S.nextCard.owner;
     if (S.me.length > 1 && S.me.includes(active) && S.me[tab] !== active) { tab = S.me.indexOf(active); forget(); }
     render();
+    callMe(active);
   };
   source.onerror = () => {
     if (source.readyState === EventSource.CLOSED) show(message(T.gone, T.goneP));
   };
 }
 
-// --- La nouvelle secrète : on la voit tant que le doigt reste posé, jamais autrement.
+// « Toc, toc » quand la partie attend ce joueur, et une vibration si l'appareil sait le faire.
+function callMe(active) {
+  const key = `${S.year}/${S.phase}/${S.turn}/${S.cards.filter((c) => c.shown).length}`;
+  if (key === turnKey) return;
+  const first = turnKey === null;
+  turnKey = key;
+  if (first || active === null || !S.me.includes(active)) return;
+  Son.joue('tour');
+  try { if (Son.reglages.bruits) navigator.vibrate?.([40, 70, 60]); } catch { /* sans vibreur */ }
+}
+
+// --- La nouvelle secrète, toujours muette : on la voit tant que le doigt reste posé, jamais autrement.
 let holding = null;
 function hide() {
   holding = null;
@@ -83,9 +98,10 @@ async function act(body) {
   try {
     const r = await fetch(`/api/act?code=${code}`, { method: 'POST', body: JSON.stringify({ token: tokens[tab], ...body }) });
     const j = await r.json();
-    if (!r.ok) { toast(errorText(j.error)); return null; }
+    if (!r.ok) { toast(errorText(j.error)); Son.joue('erreur'); return null; }
+    if (['join', 'trade', 'vote', 'give', 'ready', 'start'].includes(body.type)) Son.joue('valide');
     return j;
-  } catch { toast(T.noTv); return null; } finally { sending = false; }
+  } catch { toast(T.noTv); Son.joue('erreur'); return null; } finally { sending = false; }
 }
 
 const pid = () => S.me[tab];
@@ -208,6 +224,8 @@ function joinForm() {
   return `${adding ? '' : `<img class="logo" src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.webp" alt="${T.game}">`}<h1>${T.choose}</h1><div class="pions">${S.colors.map((c) => { const off = !free.includes(c); return `<button data-a="color" data-k="${c}" class="planche ${form.color === c ? 'on' : ''}" style="--p:var(--${c})" aria-pressed="${form.color === c}" ${off ? 'disabled' : ''}>${pawn(c, form.color === c ? 'content' : 'malin')}<b>${T.pawn[c]}</b><span>${off ? T.taken : T.trait[c]}</span></button>`; }).join('')}</div><label class="champ">${T.name}<input id="name" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="go" value="${esc(form.name)}"></label>${foot(btn(T.join, 'join', '', !form.color), adding ? btn(T.cancel, 'cancel', 'doux') : '')}`;
 }
 
+const soundLine = () => `<button class="son" data-a="son" aria-pressed="${Son.reglages.bruits > 0}">${SPEAKER}${T.phoneSound(Son.reglages.bruits > 0)}</button>`;
+
 let shown = '';
 function show(html) {
   if (html === shown) return;
@@ -229,8 +247,8 @@ function render() {
   const head = `<header class="moi planche" style="--p:var(--${p.color})"><div class="portrait">${pawn(p.color, moodOf(p))}</div><div><b>${esc(p.name)}</b><em>${S.year ? T.year(S.year, S.years) : T.diving}</em></div>${S.year ? `<div class="avoir"><span><strong>${money(p.cash)}</strong>${T.cash}</span><span><strong>${money(p.cash + worth(p))}</strong>${T.wealth}</span></div>` : '<div></div>'}</header>`;
   if (S.phase === 'lobby') {
     const n = S.players.length;
-    show(`${head}<h1>${n < 2 ? T.waitDuck : T.ducks(n)}</h1><div class="panneau planche" style="text-align:center">${thing('billets', 'liasse')}<p>${T.bank}</p></div>${foot(btn(T.start, 'start', '', n < 2), n < 4 ? btn(T.add, 'add', 'doux') : '')}`);
-  } else show(`${head}${phase()}${S.phase === 'end' || S.phase === 'market' ? '' : portfolio(p)}${giveBox()}`);
+    show(`${head}<h1>${n < 2 ? T.waitDuck : T.ducks(n)}</h1><div class="panneau planche" style="text-align:center">${thing('billets', 'liasse')}<p>${T.bank}</p></div>${foot(btn(T.start, 'start', '', n < 2), n < 4 ? btn(T.add, 'add', 'doux') : '')}${soundLine()}`);
+  } else show(`${head}${phase()}${S.phase === 'end' || S.phase === 'market' ? '' : portfolio(p)}${giveBox()}${soundLine()}`);
 }
 
 document.addEventListener('input', (e) => { if (e.target.id === 'name') form.name = e.target.value; });
@@ -253,6 +271,8 @@ document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-a]');
   if (!b || b.disabled || !b.dataset.a) return;
   const { a, k, i } = b.dataset;
+  if (a === 'son') { Son.regle('bruits', Son.reglages.bruits ? 0 : 2); Son.joue('toc'); render(); return; }
+  if (/more|less/i.test(a)) Son.joue('tic'); else Son.joue(a === 'roll' || a === 'foxroll' ? 'des' : 'toc');
   if (a === 'color') { form.color = k; render(); }
   else if (a === 'join') join();
   else if (a === 'add') { adding = true; render(); }

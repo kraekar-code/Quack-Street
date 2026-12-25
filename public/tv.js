@@ -18,7 +18,6 @@ let S = null;
 let prev = null;
 let base = location.origin;
 let skew = 0;
-let sound = true;
 let source = null;
 
 function fit() {
@@ -28,31 +27,6 @@ function fit() {
 addEventListener('resize', fit);
 fit();
 document.title = T.game;
-
-// --- Son : quelques couacs synthétiques, aucun fichier.
-let audio;
-function quack(freq = 330, times = 1) {
-  if (!sound) return;
-  try {
-    audio = audio || new AudioContext();
-    if (audio.state !== 'running') { audio.resume(); return; }
-    for (let i = 0; i < times; i++) {
-      const t = audio.currentTime + i * 0.19;
-      const o = audio.createOscillator();
-      const f = audio.createBiquadFilter();
-      const g = audio.createGain();
-      o.type = 'sawtooth';
-      o.frequency.setValueAtTime(freq, t);
-      o.frequency.exponentialRampToValueAtTime(freq * 0.55, t + 0.15);
-      f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 2.5;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.35, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
-      o.connect(f).connect(g).connect(audio.destination);
-      o.start(t); o.stop(t + 0.18);
-    }
-  } catch { sound = false; }
-}
 
 // --- Décor : posé une fois pour toutes, pour que rien ne redémarre quand un prix change.
 $('saisons').innerHTML = ['printemps', 'ete', 'automne', 'hiver'].map((s) => img(`mare/${s}`, `s-${s}`)).join('');
@@ -306,7 +280,12 @@ function drawBand() {
 }
 setInterval(() => {
   const c = $('sablier');
-  if (c && S && S.talkEnds) c.textContent = Math.max(0, Math.ceil((S.talkEnds - Date.now() - skew) / 1000));
+  if (!c || !S || !S.talkEnds) return;
+  const left = String(Math.max(0, Math.ceil((S.talkEnds - Date.now() - skew) / 1000)));
+  if (c.textContent === left) return;
+  // Les dix dernières secondes s'entendent, puis le gong. Rien si la page vient d'être rouverte.
+  if (c.textContent && Number(left) <= 10) Son.joue(left === '0' ? 'gong' : 'tic', { creux: left === '0' ? 1.5 : 0 });
+  c.textContent = left;
 }, 200);
 
 // --- Les nouvelles
@@ -438,14 +417,128 @@ function draw() {
   atmosphere();
   noises();
 }
-function noises() {
-  if (!prev) return;
-  if (S.phase === 'lobby' && S.players.length > prev.players.length) quack(300 + 60 * S.players.length, 2);
-  else if (S.fox && !prev.fox) quack(150, 5);
-  else if (S.phase === 'end' && prev.phase !== 'end') quack(420, 6);
-  else if (S.phase === 'reveal' && prev.phase === 'reveal' && JSON.stringify(S.prices) !== JSON.stringify(prev.prices)) quack(S.prices.panier >= prev.prices.panier ? 440 : 210);
-  else if (S.phase !== prev.phase) quack(340);
+// --- Le son. La TV ne joue que ce que tout le monde peut voir : elle ne connaît aucun secret.
+const NOUVELLES = Object.keys(T.news).filter((n) => n !== 'renard').map((n) => `n-${n}`);
+const VOIX = Object.keys(T.pawn).map((p) => `couac-${p}`);
+Son.prepare([...VOIX, ...NOUVELLES, 'plouf', 'toc', 'tic', 'gong', 'pret', 'de', 'oeuf', 'croque', 'tuile', 'paie', 'achat', 'vente', 'passe', 'bulletin',
+  'renard-arrive', 'renard-rode', 'renard-part', 'renard-reste', 'envol', 'courage', 's-printemps', 's-ete', 's-automne', 's-hiver',
+  'depart', 'derniere', 'fanfare-couac', 'fanfare-gagne']);
+const cote = (i) => { const el = $('mare').querySelector(`[data-key="${i}"]`); return el ? (parseFloat(el.style.left) / 960 - 1) * 0.6 : 0; };
+const parle = (key, options) => Son.joue(`couac-${key}`, { cote: cote(key), ...options });
+function winner() {
+  const first = S.ranking.find((x) => x.who !== 'mamie');
+  return { key: first.color, grand: first.wealth > S.ranking.find((x) => x.who === 'mamie').wealth };
 }
+// Une musique par moment clé. `dans` laisse finir le petit signal qui ouvre la phase.
+function music() {
+  const last = S.year === S.years ? 1.05 : 1; // la dernière année presse un peu le pas
+  const fresh = prev && prev.phase !== S.phase;
+  const play = (name, dans, volume = 1, vitesse = last) => Son.musique(name, { dans: fresh ? dans : 0, volume, vitesse });
+  switch (S.phase) {
+    case 'lobby': return play('accueil', 0);
+    case 'spring': return play('printemps', S.year === 1 ? 3.8 : S.year === S.years ? 4.6 : 2.2);
+    case 'talk': return play('ete', 2.2, 0.6); // on se parle : la musique chuchote
+    case 'market': return play('marche', 0.6, 0.85);
+    case 'foxroll': return S.foxRoll !== null && S.foxRoll <= 4 ? Son.musique(null) : play('renard', 2);
+    case 'reveal': return play('automne', 2, 0.85);
+    case 'foxvote': return play('renard', 4.3);
+    case 'winter': return play('hiver', 2.4);
+    default: return play(winner().grand ? 'victoire' : 'mamie', 5, 1, 1);
+  }
+}
+function winterDice() {
+  const rolled = S.players.filter((p, i) => p.die !== null && prev.players[i] && prev.players[i].die === null);
+  if (!rolled.length) return;
+  Son.joue('de', { cote: rolled.length > 1 ? 0 : cote(rolled[0].color) });
+  // Un « pop » par œuf affiché, de plus en plus aigu, puis ce que coûte l'hiver.
+  const eggs = Math.min(5, Math.max(...rolled.map((p) => p.detail.eggs)) / 10);
+  for (let k = 0; k < eggs; k++) Son.joue('oeuf', { dans: 0.35 + k * 0.16, vitesse: 1 + k * 0.12 });
+  Son.joue(rolled.some((p) => p.detail.mishap) ? 'tuile' : 'croque', { dans: 0.55 + eggs * 0.16 });
+}
+function noises() {
+  music();
+  if (!prev) return;
+  if (S.phase !== prev.phase || S.year !== prev.year) return opening();
+  switch (S.phase) {
+    case 'lobby':
+      if (S.players.length > prev.players.length) {
+        Son.joue('plouf');
+        parle(S.players[S.players.length - 1].color, { dans: 0.3, creux: 1 });
+      }
+      return;
+    case 'market': {
+      if (S.log.length === prev.log.length) return;
+      const l = S.log[S.log.length - 1];
+      const did = [count(l.buys) && 'achat', count(l.sells) && 'vente'].filter(Boolean);
+      (did.length ? did : ['passe']).forEach((n, k) => Son.joue(n, { dans: k * 0.5 }));
+      parle(S.players[S.order[S.turn]].color, { dans: 0.6 + did.length * 0.4, creux: 1 });
+      return;
+    }
+    case 'foxroll':
+      if (S.foxRoll !== null && prev.foxRoll === null) {
+        const gone = S.foxRoll <= 4;
+        Son.joue('de');
+        Son.joue(gone ? 'renard-part' : 'renard-reste', { dans: 0.45, creux: gone ? 0 : 2.4 });
+      } else ticks();
+      return;
+    case 'reveal':
+      if (shownCount(S) > shownCount(prev)) news(); else ticks();
+      return;
+    case 'foxvote':
+      if (S.flights && !prev.flights) Son.joue(S.flights.length ? 'envol' : 'courage', { creux: 2 });
+      else if (!S.flights && S.players.filter((p) => p.voted).length > prev.players.filter((p) => p.voted).length) Son.joue('bulletin');
+      else ticks();
+      return;
+    case 'winter':
+      winterDice();
+      ticks();
+      return;
+    default: ticks();
+  }
+}
+// Chaque nouvelle a sa petite scène, qui finit par une montée au marimba ou une descente au basson.
+function news() {
+  const id = newsId(S.cards[shownCount(S) - 1]);
+  if (id === 'renard') Son.joue('renard-rode', { creux: 2 }); else Son.joue(`n-${id}`, { creux: 2.6 });
+}
+function ticks() {
+  if (S.players.some((p, i) => p.ready && prev.players[i] && !prev.players[i].ready)) Son.joue('pret');
+}
+function opening() {
+  switch (S.phase) {
+    case 'spring': {
+      const [name, wait] = S.year === 1 ? ['depart', 2.9] : S.year === S.years ? ['derniere', 3.6] : ['s-printemps', 1.3];
+      Son.joue(name);
+      Son.joue('paie', { dans: wait });
+      return;
+    }
+    case 'talk': Son.joue('s-ete'); return;
+    case 'market': // Mamie est déjà passée à la caisse
+      parle('mamie');
+      if (count(S.log[0].buys)) Son.joue('achat', { dans: 0.9 });
+      parle(S.players[S.order[S.turn]].color, { dans: 1.6, creux: 1 });
+      return;
+    case 'foxroll': Son.joue('renard-rode'); return;
+    case 'reveal': Son.joue('s-automne'); return;
+    case 'foxvote': Son.joue('renard-arrive'); return;
+    case 'winter': Son.joue('s-hiver'); return;
+    case 'end': {
+      const w = winner();
+      Son.joue(w.grand ? 'fanfare-couac' : 'fanfare-gagne');
+      parle(w.key, { dans: 5, cote: 0 });
+      return;
+    }
+    default:
+  }
+}
+// Tant que le navigateur attend un geste, un bouton le demande.
+function soundButton() {
+  const b = $('sonner');
+  b.hidden = Son.actif() || Son.muet();
+  set(b, T.soundOn);
+}
+Son.surChangement(soundButton);
+soundButton();
 
 async function post(url, body) {
   const r = await fetch(url, { method: 'POST', body: JSON.stringify(body || {}) });
@@ -492,19 +585,19 @@ function menu(html) {
   if (html) { m.innerHTML = `<div class="planche">${html}<button class="btn" data-m="close">${T.close}</button></div>`; m.querySelector('button').focus(); }
 }
 function mainMenu() {
-  menu(`<h2>${T.menu}</h2>${S.phase === 'lobby' ? '' : S.players.map((p, i) => `<button class="btn doux" data-m="phone" data-i="${i}">${T.changePhone(esc(p.name))}</button>`).join('')}<button class="btn doux" data-m="sound">${T.sound(sound)}</button><button class="btn doux" data-m="screen">${T.full}</button><button class="btn doux" data-m="lang">${T.other}</button><button class="btn doux" data-m="new">${T.quit}</button>`);
+  menu(`<h2>${T.menu}</h2>${S.phase === 'lobby' ? '' : S.players.map((p, i) => `<button class="btn doux" data-m="phone" data-i="${i}">${T.changePhone(esc(p.name))}</button>`).join('')}<div class="deux"><button class="btn doux" data-m="musique">${T.musicLevel(Son.reglages.musique)}</button><button class="btn doux" data-m="bruits">${T.noiseLevel(Son.reglages.bruits)}</button></div><button class="btn doux" data-m="screen">${T.full}</button><button class="btn doux" data-m="lang">${T.other}</button><button class="btn doux" data-m="new">${T.quit}</button>`);
 }
 document.addEventListener('click', async (e) => {
-  quackUnlock();
   const b = e.target.closest('button');
   if (!b) return;
+  Son.joue('toc');
   if (b.id === 'force') force();
   else if (b.id === 'start') act({ type: 'start' });
   else if (b.id === 'again') openRoom(true);
   else if (b.id === 'menuBtn') mainMenu();
   const m = b.dataset.m;
   if (m === 'close') menu('');
-  if (m === 'sound') { sound = !sound; mainMenu(); }
+  if (m === 'musique' || m === 'bruits') { Son.regle(m, (Son.reglages[m] + 2) % 3); mainMenu(); if (m === 'bruits') Son.joue('toc'); }
   if (m === 'screen') { menu(''); document.documentElement.requestFullscreen?.().catch(() => {}); }
   if (m === 'lang') {
     const next = LANG === 'en' ? 'fr' : 'en';
@@ -519,12 +612,10 @@ document.addEventListener('click', async (e) => {
     if (r.ok) menu(`<h2>${T.resume(who(i))}</h2>${qr(`${joinUrl()}&t=${r.token}`)}`);
   }
 });
-function quackUnlock() {
-  if (!audio && sound) { try { audio = new AudioContext(); } catch { sound = false; } }
-}
 addEventListener('keydown', (e) => {
   if (e.code === 'Escape') menu('');
-  if (e.code === 'Space' && !e.repeat && e.target === document.body) { e.preventDefault(); quackUnlock(); force(); }
+  if (e.key === 'm' && !e.repeat) { const on = Son.muet() ? 2 : 0; Son.regle('musique', on); Son.regle('bruits', on); if (!$('menu').hidden) menu(''); }
+  if (e.code === 'Space' && !e.repeat && e.target === document.body) { e.preventDefault(); force(); }
 });
 
 (async () => {
