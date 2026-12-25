@@ -1,7 +1,7 @@
 {
   "lecon-bienvenue-1": "Moi, c’est Mamie Colvert. Approchez, mes canetons, je vais tout vous expliquer. Doucement.",
   "lecon-bienvenue-2": "Tenez, trois cents Couacs pour chacun. C’est votre argent. Ne les perdez pas dans la vase.",
-  "lecon-bienvenue-3": "Dans dix ans, le plus riche gagne. Et je compte bien que ce soit moi.",
+  "lecon-bienvenue-3": "À la fin de la partie, le canard le plus riche gagne.",
   "lecon-part-1": "Voici trois commerces. Acheter une part, c’est posséder un petit morceau du commerce.",
   "lecon-part-2": "L’ardoise montre le prix. Il monte ? Votre part vaut plus. Il baisse ? Elle vaut moins.",
   "lecon-part-vrai": "Dans la vraie vie, une part, ça s’appelle une action. Et son prix, c’est un cours de bourse.",
@@ -27,8 +27,8 @@
   "lecon-renard-3": "Ensuite, on lance le dé. Deux fois sur trois, il s’en va, et les prix remontent.",
   "lecon-renard-vrai": "Dans la vraie vie, cette grande frayeur s’appelle un krach.",
   "paie-depart": "Voici trois cents Couacs pour chacun. Dépensez-les bien.",
-  "paie": "C’est jour de paie ! Cent Couacs pour chacun. Et voici la météo de l’été.",
-  "paie-derniere": "Dernière année ! Cent Couacs pour chacun. C’est maintenant ou jamais.",
+  "paie": "C’est jour de paie ! Votre salaire tombe. Et voici la météo de l’été.",
+  "paie-derniere": "Dernière année ! Voici votre dernier salaire. C’est votre dernière chance d’investir.",
   "achats-debut": "Que voulez-vous acheter ? Choisissez sur votre écran.",
   "achats": "À vous de choisir. Si vous avez une nouvelle secrète, regardez-la d’abord.",
   "achats-faits": "Voici ce que chacun possède. Et maintenant, quel temps a-t-il fait cet été ?",
@@ -68,7 +68,7 @@
   "lecon-glacier-vrai": "Dans la vraie vie, quand un prix bouge beaucoup, on dit qu’il est volatil. Comme nous !",
   "ete-chaud": "Quelle chaleur ! Le Glacier a tout vendu. Son prix s’envole.",
   "ete-pluie": "Il a plu tout l’été ! Le Glacier n’a presque rien vendu.",
-  "compte": "Voici le bilan de votre année. Regardez bien d’où vient votre fortune.",
+  "compte": "Qu’avez-vous récolté ? Le salaire, les œufs, le prix des parts. Voici tout ce que l’année vous a apporté.",
   "glacier-grandit": "Un nouveau chariot pour le Glacier ! Et son prix monte de vingt Couacs.",
   "glacier-attend": "Pas de nouveau chariot pour le Glacier. Son prix ne bouge pas.",
   "lecon-metiers-1": "Voici une nouvelle chose à acheter : un métier. Il coûte cent Couacs, une seule fois. Et on n’en apprend qu’un.",
@@ -76,7 +76,7 @@
   "lecon-metiers-3": "Il y a quatre métiers, et chacun ne peut être pris qu’une fois. Premier arrivé, premier servi !",
   "lecon-durs-1": "Un toit qui fuit, une barque qui coule… À la fin de l’automne, une facture surprise peut vous tomber dessus.",
   "lecon-durs-2": "Pas assez d’argent ? Il faut vendre des parts en urgence. Et ça coûte cher.",
-  "lecon-durs-3": "Chacun en recevra deux dans la partie. Moi aussi, hélas. Gardez un petit bas de laine !",
+  "lecon-durs-3": "Chacun en recevra deux tous les dix ans, moi aussi. Gardez un petit bas de laine !",
   "lecon-emprunt-1": "Vous pouvez emprunter deux cents Couacs, tout de suite, pour acheter plus de parts.",
   "lecon-emprunt-2": "Trois ans après, vous en rendez deux cent soixante. Si vous ne les avez pas, il faut vendre.",
   "lecon-emprunt-3": "Si vos parts montent, vous gagnez plus. Si elles baissent, vous perdez plus.",
@@ -93,5 +93,8 @@
   "lecon-becs-vrai": "Attention ! Dans la vraie vie, lancer une fausse rumeur pour faire bouger un prix, c’est interdit.",
   "becs": "Coups de bec ! Voici ce qui vient de se jouer.",
   "factures": "Il faut payer ! Et si l’argent manque, on vend des parts.",
-  "paie-metier": "C’est jour de paie ! Un métier, ça rapporte. Et voici la météo de l’été."
+  "paie-metier": "C’est jour de paie ! Un métier, ça rapporte. Et voici la météo de l’été.",
+  "dixans": "Dix ans de plus ! La vie augmente : votre salaire double, et les dépenses aussi. L’argent qui dort vaut donc moins qu’avant.",
+  "division": "Une part en devient deux ! Elle était devenue trop chère, alors on la coupe en deux. Votre fortune ne change pas.",
+  "classement": "Et maintenant, le classement ! Qui monte ? Qui descend ? On commence par le dernier."
 }
