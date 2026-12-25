@@ -244,7 +244,13 @@ body{background:var(--deep);overflow:hidden}
 #menu>div{width:900px;padding:36px 44px 40px;display:grid;gap:20px;text-align:center}
 #menu h2{font-size:56px;margin-bottom:6px}
 #menu .btn{font-size:36px;padding:16px}
+#menu .deux{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#menu .deux .btn{font-size:32px}
 #menu .qr{width:480px;margin:auto}
+#sonner{right:54px;top:276px;font-size:28px;padding:10px 22px 10px 18px;z-index:15;display:flex;align-items:center;gap:12px}
+#sonner svg{width:36px;height:36px}
+[data-phase=lobby] #sonner{right:560px;top:112px}
+[data-phase=end] #sonner{right:auto;left:54px;top:34px}
 #perdu{left:50%;top:420px;transform:translateX(-50%);padding:26px 44px;font-size:42px;z-index:30;white-space:nowrap}
 button:focus-visible{outline:6px solid #fff;outline-offset:4px}
 .gauche .bulle{margin-left:46px}

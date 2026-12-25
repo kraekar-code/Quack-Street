@@ -13,6 +13,8 @@ Il faut un ordinateur relié à la TV, un téléphone ou une tablette par joueur
 
 Mettez la page en plein écran sur la TV (Menu, puis Plein écran), puis scannez le QR code. Si macOS demande d'autoriser les connexions entrantes, acceptez : c'est ce qui laisse entrer les téléphones. Un seul appareil peut accueillir plusieurs joueurs.
 
+Le navigateur attend un geste avant de jouer du son : touchez « Activer le son » sur la TV (ou la barre d'espace à l'accueil). Le menu règle la musique et les bruitages séparément, et la touche M coupe tout. Chaque téléphone a son propre bouton, en bas de page.
+
 Une partie en cours est gardée même si l'ordinateur ou un téléphone redémarre. La barre d'espace fait avancer la partie sans attendre un joueur absent.
 
 ## Les règles en bref
@@ -36,10 +38,12 @@ Les gains sont volontairement bien plus rapides que dans la vraie vie, où perso
 - `server.js` : synchronise la TV et les téléphones, sans dépendance.
 - `public/` : l'écran TV (`tv.*`), les téléphones (`phone.*`), les images communes (`art.js`) et tous les textes en français et en anglais (`i18n.js`).
 - `public/art/` : les sculptures, les quatre saisons, les quinze nouvelles et les logos.
+- `public/son.js` et `public/son/` : le lecteur, les 9 musiques et les 51 bruitages. `outils/son/` les fabrique, à partir de partitions et de calculs écrits en Python.
+- `public/ecoute.html` : tous les sons à essayer un par un, sur `http://localhost:4242/ecoute.html`.
 - `npm test` : les tests, dont 1000 parties complètes.
 
 Pour jouer en anglais (Quack Street), touchez « English version » sur l'écran d'accueil ou dans le menu de la TV ; les téléphones suivent. Les animations se calment d'elles-mêmes si l'appareil est réglé sur « réduire les animations ». Tout fonctionne sans Internet, il suffit que les appareils partagent le même Wi-Fi.
 
 ## Crédits
 
-Direction artistique « La Mare en boîte », projet kraekar-code/Quack-Street, CC BY 4.0 : origine et adaptations dans [`public/art/LICENCES.md`](public/art/LICENCES.md). Polices Bree Serif et Nunito Sans (SIL Open Font License 1.1, textes dans `public/fonts/`). QR codes par qrcode-generator de Kazuhiko Arase (licence MIT).
+Direction artistique « La Mare en boîte », projet kraekar-code/Quack-Street, CC BY 4.0 : origine et adaptations dans [`public/art/LICENCES.md`](public/art/LICENCES.md). Musiques et bruitages originaux, CC BY 4.0, et vrais canards enregistrés par Denis Chardonnet (BigSoundBank, CC0) : fabrication et instruments dans [`public/son/LICENCES.md`](public/son/LICENCES.md). Polices Bree Serif et Nunito Sans (SIL Open Font License 1.1, textes dans `public/fonts/`). QR codes par qrcode-generator de Kazuhiko Arase (licence MIT).
