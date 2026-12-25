@@ -102,8 +102,9 @@ function drawPrices() {
     const e = S.rules.eggs[a];
     const here = S.onSale.includes(a);
     el.hidden = $(`c-${a}`).hidden = !here;
-    set(el.querySelector('.ponte b'), e || '');
-    el.querySelector('.ponte').hidden = !e;
+    const grow = S.rules.growth[a];
+    set(el.querySelector('.ponte b'), e || (grow ? `+${grow}` : ''));
+    el.querySelector('.ponte').classList.toggle('pousse', Boolean(grow));
     // Les courbes ne se déroulent qu'au moment de choisir.
     const chart = S.phase === 'market' && S.year > 1 && !S.lesson;
     el.classList.toggle('deroule', chart);
@@ -248,7 +249,7 @@ function drawTop() {
   if (S.phase === 'lobby') return;
   // La nouvelle annoncée attend sur l'étape de l'automne : on voit quand elle tombera.
   const ahead = S.phase === 'market' && !S.lesson && S.cards.find((c) => c.open);
-  set($('annee'), `<b>${T.year(S.year, S.years)}</b><ol>${T.steps.map((t, i) => `<li class="${i === (summer(S) ? 1 : STEP[S.phase]) ? 'ici' : ''}"><small>${Object.values(T.season)[i]}</small>${t}${i === 2 && ahead ? img(`nouvelles/${newsId(ahead)}`) : ''}</li>`).join('')}</ol>`);
+  set($('annee'), `<b>${T.year(S.year, S.years)}</b><ol>${T.steps.map((t, i) => `<li class="${i === (summer(S) ? 1 : STEP[S.phase]) ? 'ici' : ''}"><small>${Object.values(T.season)[i]}</small>${t}${i === 2 && ahead ? img(`nouvelles/${newsId(ahead)}`) : i === 2 && S.phase === 'market' && !S.lesson && S.holders.length ? '<em>?</em>' : ''}</li>`).join('')}</ol>`);
   set($('enseigne'), `<img src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.webp" alt="${T.game}">`);
   drawBoard();
   set($('outils'), `<button class="btn doux" id="menuBtn">${T.menu}</button>`);
@@ -390,7 +391,8 @@ function drawNews() {
   const recap = S.phase === 'bilan' && page === null;
   const c = soon || (newsPages() && !recap && shown[pageNow()]);
   // Le renard se passe de carte : il entre en scène lui-même.
-  el.hidden = !c && !recap;
+  const hush = S.phase === 'market' && !S.lesson && S.holders.length > 0;
+  el.hidden = !c && !recap && !hush;
   stage.classList.toggle('nouvelle', Boolean(c || recap) && !soon);
   stage.classList.toggle('recapitule', recap);
   const turn = (d, label) => `<button class="btn doux" data-m="page" data-d="${d}" aria-label="${label}" ${pageNow() + d < 0 || pageNow() + d >= newsPages() ? 'disabled' : ''}>${d < 0 ? '◀' : '▶'}</button>`;
@@ -404,6 +406,11 @@ function drawNews() {
     set(el, `<h1>${T.recapT}</h1><ul>${rows.join('')}</ul>${pager}`);
     return;
   }
+  if (hush) {
+    el.className = 'planche annonce';
+    set(el, `<h1>${T.holdersT}</h1><div class="gardiens">${S.holders.map((i) => `<div>${pawn(S.players[i].color)}<span class="cartemini">?</span><b>${who(i)}</b></div>`).join('')}</div><span class="qui">${T.holders}</span>`);
+    return;
+  }
   if (!c) { delete el.dataset.html; return; }
   el.className = `planche ${soon ? 'annonce' : ''}`;
   const id = newsId(c);
@@ -414,7 +421,7 @@ function drawNews() {
   if (soon) effect = `<div class="effet">${shopArt(c.kind)}${delta(c.value)}</div>`;
   else if (single) effect = `<div class="effet">${shopArt(c.kind)}<s>${from[c.kind]}</s>${delta(to[c.kind] - from[c.kind])}</div>`;
   else if (c.value) effect = `<div class="effet trois">${['moulin', 'boulangerie', 'glacier'].map(shopArt).join('')}${delta(c.value)}</div>`;
-  const label = soon ? T.announced : `${c.owner !== null ? T.newsOf(who(c.owner)) : c.open ? T.asSaid : T.surprise} <small>${n}/${S.cards.length}</small>`;
+  const label = soon ? `<b>${T.publicT}</b><br>${T.announced}` : `${c.owner !== null ? T.newsOf(who(c.owner)) : c.open ? T.asSaid : T.surprise} <small>${n}/${S.cards.length}</small>`;
   const now = S.phase === 'reveal' && page === null ? `<em class="tampon">${T.now}</em>` : '';
   set(el, `<div class="scene ${c.value > 0 ? '' : c.value < 0 ? 'mauvaise' : 'neutre'}">${img(`nouvelles/${id}`)}${now}</div><div class="recit"><span class="qui">${label}${soon ? '' : pager}</span><h1>${T.news[id][0]}</h1><p>${T.news[id][1]}</p>${effect}</div>${soon || !single ? '' : `<div class="tableau">${curve(S.priceLog.slice(0, c.at), c.kind, 330, 330, { last: true })}</div>`}`);
 }
@@ -426,10 +433,10 @@ function drawClosing() {
   stage.classList.toggle('bouclee', !el.hidden);
   if (el.hidden) return;
   const all = S.players.concat(S.mamie || []);
-  const row = (label, key, icon) => (['fees', 'gifts'].includes(key) && !all.some((p) => p.account[key]) ? ''
+  const row = (label, key, icon) => (['fees', 'gifts', 'growth'].includes(key) && !all.some((p) => p.account[key]) ? ''
     : `<tr><th scope="row">${icon}${label}</th>${all.map(({ account: a }) => `<td class="${a[key] > 0 ? 'up' : a[key] < 0 ? 'down' : ''}">${a[key] ? change(a[key]) : '0'}</td>`).join('')}</tr>`);
   const sum = (label, key, cls) => `<tr class="${cls}"><th scope="row">${label}</th>${all.map((p) => `<td>${amount(p.account[key])}</td>`).join('')}</tr>`;
-  set(el, `<table><thead><tr><th><h1>${T.closeT(S.year)}</h1></th>${all.map((p) => `<th scope="col" style="--p:var(--${p.color})">${pawn(p.color, mood(p))}<span>${esc(p.color === 'mamie' ? T.pawn.mamie.split(" ")[0] : p.name)}</span></th>`).join('')}</tr></thead><tbody>${sum(T.accStart, 'start', 'debut')}${row(T.accPricesAll, 'prices', shopArt('moulin'))}${row(T.accEggs, 'eggs', thing('oeuf'))}${row(T.accFees, 'fees', '')}${row(T.accGifts, 'gifts', '')}${sum(T.accEnd, 'end', 'total')}</tbody></table>`);
+  set(el, `<table><thead><tr><th><h1>${T.closeT(S.year)}</h1></th>${all.map((p) => `<th scope="col" style="--p:var(--${p.color})">${pawn(p.color, mood(p))}<span>${esc(p.color === 'mamie' ? T.pawn.mamie.split(" ")[0] : p.name)}</span></th>`).join('')}</tr></thead><tbody>${sum(T.accStart, 'start', 'debut')}${row(T.accPricesAll, 'prices', shopArt('moulin'))}${row(T.accEggs, 'eggs', thing('oeuf'))}${row(T.accGrowth, 'growth', shopArt('glacier'))}${row(T.accFees, 'fees', '')}${row(T.accGifts, 'gifts', '')}${sum(T.accEnd, 'end', 'total')}</tbody></table>`);
 }
 // Au printemps, une grande pancarte ouvre la nouvelle année.
 function drawNewYear() {
@@ -470,7 +477,14 @@ function drawEnd() {
   const h = S.ranking.length > 4 ? 90 : 102;
   const confetti = calm.matches ? '' : Array.from({ length: 34 }, (_, i) =>
     `<i class="confetti" style="left:${(i * 211) % 1900}px;background:var(--${Object.keys(TINT)[i % 5]});animation-duration:${4 + (i % 4)}s;animation-delay:${((i * 0.37) % 3).toFixed(2)}s"></i>`).join('');
-  set(f, `${confetti}<div class="gagnant"><h1>${beat ? T.grand : T.wins(names, many)}</h1>${beat ? `<h2>${T.wins(names, many)}</h2>` : ''}<p>${beat ? T.beatsMamie(names, couacs(gap), many) : T.mamieWins(names, gap && couacs(gap))}</p>${thing('podium', 'podium')}<div class="heros-tous n${winners.length}">${winners.map((w) => `<div class="heros ${w.color}"><div style="position:relative">${beat ? thing('couronne', 'couronne') : ''}${pawn(w.color, 'content')}</div></div>`).join('')}</div></div><div class="droite"><div class="rangs planche" style="--h:${h}px">${S.ranking.map((r) => `<div class="rang"><span class="no">${place(r)}</span>${pawn(r.color, place(r) === 1 || winners.includes(r) ? 'content' : 'malin')}<div><b>${r.who === 'mamie' ? T.pawn.mamie.split(" ")[0] : esc(r.name)}</b><small>${info(r)}</small></div><strong>${amount(r.wealth)}</strong></div>`).join('')}</div>${chart()}</div><button class="btn" id="again">${T.again}</button>`);
+  set(f, `${confetti}<div class="gagnant"><h1>${beat ? T.grand : T.wins(names, many)}</h1>${beat ? `<h2>${T.wins(names, many)}</h2>` : ''}<p>${beat ? T.beatsMamie(names, couacs(gap), many) : T.mamieWins(names, gap && couacs(gap))}</p><div class="pourquoi planche">${pawn('mamie')}<div><h3>${T.mamieIs}</h3><p>${T.mamieDid}</p>${beat ? '' : `<p>${whyMamie(first.who)}</p>`}</div></div>${thing('podium', 'podium')}<div class="heros-tous n${winners.length}">${winners.map((w) => `<div class="heros ${w.color}"><div style="position:relative">${beat ? thing('couronne', 'couronne') : ''}${pawn(w.color, 'content')}</div></div>`).join('')}</div></div><div class="droite"><div class="rangs planche" style="--h:${h}px">${S.ranking.map((r) => `<div class="rang"><span class="no">${place(r)}</span>${pawn(r.color, place(r) === 1 || winners.includes(r) ? 'content' : 'malin')}<div><b>${r.who === 'mamie' ? T.pawn.mamie.split(" ")[0] : esc(r.name)}</b><small>${info(r)}</small></div><strong>${amount(r.wealth)}</strong></div>`).join('')}</div>${chart()}</div><button class="btn" id="again">${T.again}</button>`);
+}
+// Pourquoi Mamie gagne : ce que le meilleur joueur a fait autrement qu'elle.
+function whyMamie(i) {
+  const p = S.players[i];
+  if (p.flights) return T.whyFled(esc(p.name));
+  if (p.fees >= 50) return T.whyFees(esc(p.name), couacs(p.fees));
+  return T.whyMix;
 }
 function chart() {
   const W = 960;

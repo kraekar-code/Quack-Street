@@ -37,7 +37,7 @@ const spread = (s, i) => {
   return { [a]: Math.floor(s.players[i].cash / G.price(s, a)) };
 };
 
-test('le paquet suffit pour la plus longue partie', () => assert.ok(G.buildDeck().length >= 2 * 3 + 8 * 5));
+test('le paquet suffit pour la plus longue partie', () => assert.ok(G.buildDeck().length >= 10 * 2));
 
 test('300 au départ, puis 100 par an', () => {
   const s = game();
@@ -64,14 +64,14 @@ test('tout le monde choisit en même temps, et peut changer d’avis avant le de
   assert.equal(s.players[0].shares.moulin, 1);
 });
 
-test('vendre coûte 30 par part', () => {
+test('vendre coûte 10 par part', () => {
   const s = game(2);
   toMarket(s);
   s.players[0].shares.moulin = 2;
   G.trade(s, 0, { moulin: -2 });
   G.trade(s, 1, {});
-  assert.equal(s.players[0].cash, 300 + 2 * 70);
-  assert.equal(s.players[0].fees, 60);
+  assert.equal(s.players[0].cash, 300 + 2 * 90);
+  assert.equal(s.players[0].fees, 20);
 });
 
 test('les idées arrivent une par une', () => {
@@ -79,8 +79,11 @@ test('les idées arrivent une par une', () => {
     const s = game(2 + (seed % 3), seed);
     while (s.phase !== 'end') {
       const secrets = s.cards.filter((c) => c.owner !== null).length;
-      assert.equal(s.cards.filter((c) => c.open).length, 1, 'une nouvelle publique chaque année');
-      assert.equal(secrets, s.year < R.secretFrom ? 0 : s.players.length);
+      const early = s.year < R.secretFrom;
+      assert.equal(s.cards.length, 2, 'deux nouvelles par an');
+      assert.equal(s.cards.filter((c) => c.open).length, early ? 1 : 0, 'publique au début seulement');
+      assert.equal(secrets, early ? 0 : 2);
+      if (!early) assert.notEqual(s.cards[0].owner, s.cards[1].owner);
       assert.equal(G.view(s, []).onSale.includes('panier'), s.year >= R.basketFrom);
       if (s.year < R.basketFrom) assert.equal(G.view(s, []).mamie, null);
       if (s.cards.some((c) => c.kind === 'renard')) assert.ok(s.year >= R.foxFrom && !s.cards.find((c) => c.kind === 'renard').open);
@@ -125,7 +128,7 @@ test('renard : −30, vote simultané, fuite avec frais, puis le dé', () => {
   G.vote(s, 0, true);
   assert.equal(G.view(s, [1]).players[0].vote, null, 'vote secret tant que tout le monde n’a pas voté');
   G.vote(s, 1, false);
-  assert.equal(s.players[0].cash, 200 + 40);
+  assert.equal(s.players[0].cash, 200 + 60);
   G.rollFox(s);
   assert.equal(s.prices.moulin, s.foxRoll <= 4 ? 110 : 30);
   everyoneReady(s);
@@ -158,11 +161,13 @@ test('une nouvelle attend que tout le monde ait lu, puis le bilan garde les prix
 test('la vue ne révèle ni les nouvelles, ni l’argent, ni les choix des autres', () => {
   const s = game(4);
   toYear(s, R.secretFrom);
+  s.cards[0].owner = 2;
+  s.cards[1].owner = 0;
   const tv = G.view(s, []);
-  assert.deepEqual(tv.cards.map((c) => c.kind !== undefined), [true, false, false, false, false]);
+  assert.deepEqual(tv.cards.map((c) => c.kind !== undefined), [false, false]);
   assert.ok(tv.players.every((p) => p.cash === undefined && p.order === undefined));
   const ph = G.view(s, [2]);
-  assert.deepEqual(ph.cards.map((c) => c.kind !== undefined), [true, false, false, true, false]);
+  assert.deepEqual(ph.cards.map((c) => c.kind !== undefined), [true, false]);
   assert.deepEqual(ph.players.map((p) => p.cash !== undefined), [false, false, true, false]);
 });
 
@@ -173,6 +178,30 @@ test('le classement ne trahit ni un don ni un choix pendant les achats', () => {
   G.give(s, 0, 1, 50);
   G.trade(s, 0, { moulin: 2 });
   assert.equal(JSON.stringify(G.view(s, []).board), before);
+});
+
+test('le Glacier ne pond pas : son prix monte chaque hiver, et le compte de l’année tombe juste', () => {
+  const s = game(3);
+  toMarket(s);
+  allTrade(s, () => ({ glacier: 2 }));
+  while (s.phase !== 'bilan') G.force(s);
+  const before = s.prices.glacier;
+  G.force(s);
+  assert.equal(s.prices.glacier, before + R.growth.glacier);
+  const { account, cash } = G.view(s, [0]).players[0];
+  assert.equal(account.eggs, 0);
+  assert.equal(account.growth, 40);
+  assert.equal(account.start + account.prices + account.growth + account.eggs + account.fees + account.gifts, account.end);
+  assert.equal(account.end, cash + 2 * s.prices.glacier);
+});
+
+test('chacun reçoit son tour de secret', () => {
+  for (let n = 2; n <= 4; n++) {
+    const s = game(n, n);
+    const got = Array(n).fill(0);
+    for (let y = R.secretFrom; y <= R.years; y++) { toYear(s, y); s.cards.forEach((c) => { got[c.owner]++; }); }
+    assert.ok(Math.max(...got) - Math.min(...got) <= 1, String(got));
+  }
 });
 
 test('donner de l’argent n’en crée pas', () => {

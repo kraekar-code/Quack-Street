@@ -19,21 +19,21 @@ const GUIDE = (LANG === 'en' ? {
     nouvelles: ['The autumn news', [
       'Good news raises the price of a shop.',
       'Bad news lowers it. Watch the slates!',
-      'Every year, one piece of news is announced in advance. It comes true that same autumn, right after you buy. The others are surprises.',
+      'There are two every autumn, right after you buy. The first is announced in advance, the second is a surprise.',
     ]],
     oeufs: ['The winter eggs', [
       'Every winter, a share in the Windmill or the Bakery lays an egg: that is 10 Quacks for you, and you keep the share.',
-      'The Ice cream stand lays none: it keeps its money to grow. Its price can jump very high, or fall very low.',
-      'So a share can earn you money in two ways: its price, and its eggs.',
+      'The Ice cream stand lays none. It keeps everything to grow: every winter, its price goes up by 20 Quacks.',
+      'Bought at 80, a share is worth 100 after one winter. But bad news can melt it away.',
     ]],
     annee: ['One year, four steps', [
       'First you get your pay. Then you buy shares.',
       'Next, the news moves the prices. And in winter, you collect your eggs.',
       'There, you know how to play! I will explain each new thing when it comes.',
     ]],
-    secret: ['Your secret news', [
-      'So far, everyone read the same news. Now each of you also gets a secret one, on your own screen.',
-      'It will land in autumn too. Use it to buy or sell before the others.',
+    secret: ['Secret news', [
+      'No more public news! From now on, both pieces of news are secret.',
+      'Every year, two players each get one on their screen, taking turns. The TV shows who has it, but not what it says.',
       'Keep it to yourself, or say whatever you like to trick the others. Nothing forces you to talk about it.',
     ]],
     panier: ['The Big Basket', [
@@ -42,12 +42,12 @@ const GUIDE = (LANG === 'en' ? {
     ]],
     mamie: ['Granny plays too!', [
       'I have been playing since the first year, with the same salary as you.',
-      'I only buy the Big Basket, and I never sell.',
+      'I only buy the Big Basket, so a little of the whole market, and I never sell.',
       'From now on, you will see me in the ranking. Try to beat me!',
     ]],
     renard: ['The fox!', [
       'Everybody is scared: every price has just lost 30 Quacks.',
-      'You can stay and keep your shares, or fly away and sell everything right now, losing 30 Quacks per share.',
+      'You can stay and keep your shares, or fly away and sell everything right now, losing 10 Quacks per share.',
       'Then we roll the die. Two times out of three, the fox leaves and prices go back up.',
     ]],
   },
@@ -63,21 +63,21 @@ const GUIDE = (LANG === 'en' ? {
     paie: ['It is payday!', 'You each get 100 Quacks.'],
     'paie-derniere': ['Last year!', 'You each get 100 Quacks. This is your last chance to invest.'],
     'achats-debut': ['What would you like to buy?', 'Choose your shares on your screen. You can also keep your money.'],
-    achats: ['Time to choose', 'Look at your secret news, then buy or sell on your screen.'],
+    achats: ['Time to choose', 'If you have secret news, look at it. Then buy or sell on your screen.'],
     'achats-faits': ['This is what everyone owns', 'Now let us see the autumn news.'],
     'nouvelles-fin': ['That is all for this autumn', 'Winter is coming, and the eggs with it.'],
     vote: ['Stay or fly away?', 'Vote in secret on your screen.'],
     de: ['Will the fox leave?', 'Roll the die on a screen. From 1 to 4, it goes.'],
     'renard-part': ['It is leaving!', 'Prices go back up by 40 Quacks. Those who kept their shares benefit.'],
     'renard-reste': ['Ouch, it bites again!', 'Prices lose another 40 Quacks. Patience does not win every time.'],
-    oeufs: ['The eggs are here!', 'Each share has laid one, except at the Ice cream stand. One egg is 10 Quacks.'],
+    oeufs: ['The eggs are here!', 'Each share has laid one, except at the Ice cream stand: there, the price goes up by 20 Quacks.'],
     'oeufs-2': ['The eggs are here!', 'With the egg money, you can buy more shares, which will lay eggs too.'],
-    'oeufs-4': ['The eggs are here!', 'Selling costs 30 Quacks per share. Changing your mind all the time gets expensive.'],
+    'oeufs-4': ['The eggs are here!', 'Selling costs 10 Quacks per share. Changing your mind all the time gets expensive.'],
     'oeufs-6': ['The eggs are here!', 'Look at the Big Basket: it climbs more slowly, but it falls less far.'],
     'oeufs-8': ['The eggs are here!', 'A falling price is only a loss if you sell.'],
     'oeufs-9': ['The eggs are here!', 'The earlier you start, the more eggs pile up.'],
-    'fin-couac': ['The Grand Quack!', 'You beat me. Well done, truly!'],
-    'fin-mamie': ['The game is over', 'I am still the richest on the pond. Ready for a rematch?'],
+    'fin-couac': ['The Grand Quack!', 'You did better than the whole market. Well done, truly!'],
+    'fin-mamie': ['The game is over', 'I guessed nothing: I bought a little of everything, every year, and never sold.'],
   },
   news: {
     'bon-vent': 'Fair wind! The Windmill goes up.', 'grosse-commande': 'Big order of flour! The Windmill goes up.',
@@ -102,21 +102,21 @@ const GUIDE = (LANG === 'en' ? {
     nouvelles: ['Les nouvelles de l’automne', [
       'Une bonne nouvelle fait monter le prix d’un commerce.',
       'Une mauvaise nouvelle le fait baisser. Regardez bien les ardoises !',
-      'Chaque année, une nouvelle est annoncée d’avance. Elle se réalise le même automne, juste après vos achats. Les autres sont des surprises.',
+      'Il y en a deux chaque automne, juste après vos achats. La première est annoncée d’avance, la seconde est une surprise.',
     ]],
     oeufs: ['Les œufs de l’hiver', [
       'Chaque hiver, une part du Moulin ou de la Boulangerie pond un œuf : c’est 10 Couacs pour vous, et vous gardez la part.',
-      'Le Glacier ne pond pas : il garde son argent pour grandir. Son prix peut grimper très haut, ou tomber très bas.',
-      'Une part peut donc rapporter de deux façons : par son prix, et par ses œufs.',
+      'Le Glacier ne pond pas. Il garde tout pour grandir : chaque hiver, son prix monte de 20 Couacs.',
+      'Achetée 80, sa part vaut 100 après un hiver. Mais une mauvaise nouvelle peut la faire fondre.',
     ]],
     annee: ['Une année, quatre étapes', [
       'D’abord vous recevez votre paie. Ensuite, vous achetez des parts.',
       'Puis les nouvelles font bouger les prix. Et l’hiver, vous ramassez vos œufs.',
       'Voilà, vous savez jouer ! J’expliquerai chaque nouveauté quand elle arrivera.',
     ]],
-    secret: ['Votre nouvelle secrète', [
-      'Jusqu’ici, tout le monde lisait la même nouvelle. Maintenant, chacun en reçoit aussi une secrète, sur son écran.',
-      'Elle arrivera à l’automne, elle aussi. Servez-vous-en pour acheter ou vendre avant les autres.',
+    secret: ['Les nouvelles secrètes', [
+      'Fini les nouvelles publiques ! Maintenant, les deux nouvelles de l’année sont secrètes.',
+      'Chaque année, deux joueurs en reçoivent une sur leur écran, à tour de rôle. La TV montre qui, mais pas quoi.',
       'Gardez-la pour vous, ou racontez ce que vous voulez pour piéger les autres. Rien ne vous oblige à en parler.',
     ]],
     panier: ['Le Grand Panier', [
@@ -125,12 +125,12 @@ const GUIDE = (LANG === 'en' ? {
     ]],
     mamie: ['Moi aussi, je joue !', [
       'Je joue depuis la première année, avec le même salaire que vous.',
-      'Je n’achète que le Grand Panier, et je ne vends jamais.',
+      'Je n’achète que le Grand Panier, donc un peu de tout le marché, et je ne vends jamais.',
       'À partir de maintenant, vous me verrez dans le classement. Essayez donc de me battre !',
     ]],
     renard: ['Le renard !', [
       'Tout le monde a peur : tous les prix viennent de perdre 30 Couacs.',
-      'Vous pouvez rester et garder vos parts, ou vous envoler : tout vendre maintenant, en perdant 30 Couacs par part.',
+      'Vous pouvez rester et garder vos parts, ou vous envoler : tout vendre maintenant, en perdant 10 Couacs par part.',
       'Ensuite, on lance le dé. Deux fois sur trois, le renard s’en va et les prix remontent.',
     ]],
   },
@@ -147,21 +147,21 @@ const GUIDE = (LANG === 'en' ? {
     paie: ['C’est jour de paie !', 'Vous recevez 100 Couacs chacun.'],
     'paie-derniere': ['Dernière année !', 'Vous recevez 100 Couacs chacun. C’est votre dernière chance d’investir.'],
     'achats-debut': ['Que voulez-vous acheter ?', 'Choisissez vos parts sur votre écran. Vous pouvez aussi garder votre argent.'],
-    achats: ['À vous de choisir', 'Regardez votre nouvelle secrète, puis achetez ou vendez sur votre écran.'],
+    achats: ['À vous de choisir', 'Si vous avez une nouvelle secrète, regardez-la. Puis achetez ou vendez sur votre écran.'],
     'achats-faits': ['Voilà ce que chacun possède', 'Voyons maintenant les nouvelles de l’automne.'],
     'nouvelles-fin': ['C’est tout pour cet automne', 'L’hiver arrive, et les œufs avec lui.'],
     vote: ['Rester ou s’envoler ?', 'Votez en secret sur votre écran.'],
     de: ['Le renard va-t-il partir ?', 'Lancez le dé sur un écran. De 1 à 4, il s’en va.'],
     'renard-part': ['Il s’en va !', 'Les prix remontent de 40 Couacs. Ceux qui ont gardé leurs parts en profitent.'],
     'renard-reste': ['Aïe, il mord encore !', 'Les prix perdent encore 40 Couacs. La patience ne gagne pas à tous les coups.'],
-    oeufs: ['Les œufs sont là !', 'Chaque part en a pondu un, sauf au Glacier. Un œuf, c’est 10 Couacs.'],
+    oeufs: ['Les œufs sont là !', 'Chaque part en a pondu un, sauf au Glacier : là, c’est le prix qui monte de 20 Couacs.'],
     'oeufs-2': ['Les œufs sont là !', 'Avec l’argent des œufs, vous pouvez acheter d’autres parts, qui pondront à leur tour.'],
-    'oeufs-4': ['Les œufs sont là !', 'Vendre coûte 30 Couacs par part. Changer d’avis sans arrêt finit par coûter cher.'],
+    'oeufs-4': ['Les œufs sont là !', 'Vendre coûte 10 Couacs par part. Changer d’avis sans arrêt finit par coûter cher.'],
     'oeufs-6': ['Les œufs sont là !', 'Regardez le Grand Panier : il grimpe moins vite, mais il tombe moins bas.'],
     'oeufs-8': ['Les œufs sont là !', 'Un prix qui baisse n’est une perte que si l’on vend.'],
     'oeufs-9': ['Les œufs sont là !', 'Plus on commence tôt, plus les œufs s’accumulent.'],
-    'fin-couac': ['Grand Couac !', 'Vous m’avez battue. Bravo, vraiment !'],
-    'fin-mamie': ['La partie est finie', 'Je reste la plus riche de la mare. On prend une revanche ?'],
+    'fin-couac': ['Grand Couac !', 'Vous avez fait mieux que tout le marché. Bravo, vraiment !'],
+    'fin-mamie': ['La partie est finie', 'Je n’ai rien deviné : j’ai acheté un peu de tout, chaque année, sans jamais vendre.'],
   },
   news: {
     'bon-vent': 'Bon vent ! Le Moulin monte.', 'grosse-commande': 'Grosse commande de farine ! Le Moulin monte.',
@@ -184,7 +184,7 @@ function sketch(key, rules) {
     case 'bienvenue': return box(thing('billets'), T.k300(rules.start)) + sign('→') + box(shopArt('moulin') + shopArt('boulangerie'), T.kInvest) + sign('→') + box(thing('couronne'), T.kRichest);
     case 'part': return box(shopArt('boulangerie') + slate(100), T.kBuy) + sign('→') + box(shopArt('boulangerie') + slate(130, 30), T.kWorthMore, 'bien') + sign(T.kOr) + box(shopArt('boulangerie') + slate(80, -20), T.kWorthLess, 'mal');
     case 'nouvelles': return box(img('nouvelles/canicule') + slate(100, 40), T.kGood, 'bien') + box(img('nouvelles/ete-pluvieux') + slate(30, -30), T.kBad, 'mal');
-    case 'oeufs': return box(shopArt('moulin') + egg, T.kEgg, 'bien') + box(shopArt('boulangerie') + egg, T.kEgg, 'bien') + box(shopArt('glacier'), T.kGrows);
+    case 'oeufs': return box(shopArt('moulin') + egg, T.kEgg, 'bien') + box(shopArt('boulangerie') + egg, T.kEgg, 'bien') + box(shopArt('glacier') + slate(80, rules.growth.glacier), T.kGrows, 'bien');
     case 'annee': return box(thing('billets'), `<small>${Object.values(T.season)[0]}</small>${T.steps[0]}`) + sign('→') + box(shopArt('boulangerie'), `<small>${Object.values(T.season)[1]}</small>${T.steps[1]}`) + sign('→') + box(img('nouvelles/canicule'), `<small>${Object.values(T.season)[2]}</small>${T.steps[2]}`) + sign('→') + box(thing('oeuf'), `<small>${Object.values(T.season)[3]}</small>${T.steps[3]}`);
     case 'secret': return box('<span class="cartemini">?</span>', T.kAlone) + sign('→') + box(pawn('volt', 'malin') + pawn('bivouac', 'inquiet'), T.kBluff) + sign('→') + box(shopArt('glacier'), T.kChoose);
     case 'panier': return box(shopArt('moulin'), T.shop.moulin) + sign('+') + box(shopArt('boulangerie'), T.shop.boulangerie) + sign('+') + box(shopArt('glacier'), T.shop.glacier) + sign('=') + box(shopArt('panier'), T.shop.panier, 'bien');

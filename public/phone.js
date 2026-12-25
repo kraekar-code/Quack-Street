@@ -119,6 +119,7 @@ function portfolio(p) {
 }
 function secret() {
   const c = S.cards.find((x) => x.owner === pid());
+  if (!S.holders.includes(pid())) return S.holders.length ? `<p class="mot">${T.noSecret(S.holders.map(name).join(', '))}</p>` : '';
   if (!c || !c.kind) return '';
   return `<div class="secret" role="button" tabindex="0" aria-label="${T.secretAria}"><div class="dos">${pawn(me().color)}<span>${T.hold}</span><small>${T.holdS}</small></div>${newsCard(c)}</div>`;
 }
@@ -128,7 +129,7 @@ const readyBtn = (label) => foot(me().ready ? btn(T.waiting, '', '', true) : btn
 function closing(p) {
   const a = p.account;
   const row = (label, n, note = '') => `<li><span>${label}${note && `<small>${note}</small>`}</span><b class="${n > 0 ? 'up' : n < 0 ? 'down' : ''}">${n ? change(n) : '0'}</b></li>`;
-  return `<div class="panneau planche"><ul class="liste seule compte"><li><span>${T.accStart}</span><b>${amount(a.start)}</b></li>${row(T.accPrices, a.prices)}${row(T.accEggs, a.eggs, T.eggsP(a.eggs / S.rules.egg))}${a.fees ? row(T.accFees, a.fees) : ''}${a.gifts ? row(T.accGifts, a.gifts) : ''}<li class="total"><span>${T.accEnd}</span><b>${amount(a.end)}</b></li></ul></div>`;
+  return `<div class="panneau planche"><ul class="liste seule compte"><li><span>${T.accStart}</span><b>${amount(a.start)}</b></li>${row(T.accPrices, a.prices)}${row(T.accEggs, a.eggs, T.eggsP(a.eggs / S.rules.egg))}${a.growth ? row(T.accGrowth, a.growth) : ''}${a.fees ? row(T.accFees, a.fees) : ''}${a.gifts ? row(T.accGifts, a.gifts) : ''}<li class="total"><span>${T.accEnd}</span><b>${amount(a.end)}</b></li></ul></div>`;
 }
 const big = (n, text, art = '') => `<div class="panneau planche gros">${art}<strong class="${n > 0 ? 'up' : n < 0 ? 'down' : ''}">${n ? change(n) : '0'}</strong><p>${text}</p></div>`;
 
@@ -161,7 +162,7 @@ function market() {
   const rows = S.onSale.map((a) => {
     const o = orders[a] || 0;
     const egg = S.rules.eggs[a];
-    return `<div class="rangee planche ${o ? 'bouge' : ''}">${shopArt(a)}<div class="quoi"><h3>${T.shop[a]}</h3><small>${T.risk[a]}</small></div><div class="ardoisine"><span>${T.price}</span><b>${amount(S.prices[a])}</b>${curve(S.priceLog, a, 90, 34)}</div><div class="oeufine ${egg ? '' : 'sans'}">${egg ? `${thing('oeuf')}<b>${egg}</b><small>${T.eggEach}</small>` : `<small>${T.noEgg}</small>`}</div><div class="mien">${o ? `<b>${o > 0 ? T.buying(o) : T.selling(-o)}</b><button data-a="zero" data-k="${a}">${T.undoOne}</button>` : T.own(p.shares[a])}</div><div class="agir"><button data-a="more" data-k="${a}" aria-label="${T.buy} : ${T.shop[a]}" ${o >= 0 && left >= S.prices[a] ? '' : 'disabled'}><b>${T.buy}</b><span>${change(-S.prices[a])}</span></button>${p.shares[a] ? `<button data-a="less" data-k="${a}" aria-label="${T.sell} : ${T.shop[a]}" ${o <= 0 && p.shares[a] + o > 0 ? '' : 'disabled'}><b>${T.sell}</b><span>${change(Math.max(0, S.prices[a] - S.rules.sellFee))}</span></button>` : ''}</div></div>`;
+    return `<div class="rangee planche ${o ? 'bouge' : ''}">${shopArt(a)}<div class="quoi"><h3>${T.shop[a]}</h3><small>${T.risk[a]}</small></div><div class="ardoisine"><span>${T.price}</span><b>${amount(S.prices[a])}</b>${curve(S.priceLog, a, 90, 34)}</div><div class="oeufine ${egg ? '' : 'sans'}">${egg ? `${thing('oeuf')}<b>${egg}</b><small>${T.eggEach}</small>` : `<b class="up">+${S.rules.growth[a] || 0}</b><small>${T.grows}</small>`}</div><div class="mien">${o ? `<b>${o > 0 ? T.buying(o) : T.selling(-o)}</b><button data-a="zero" data-k="${a}">${T.undoOne}</button>` : T.own(p.shares[a])}</div><div class="agir"><button data-a="more" data-k="${a}" aria-label="${T.buy} : ${T.shop[a]}" ${o >= 0 && left >= S.prices[a] ? '' : 'disabled'}><b>${T.buy}</b><span>${change(-S.prices[a])}</span></button>${p.shares[a] ? `<button data-a="less" data-k="${a}" aria-label="${T.sell} : ${T.shop[a]}" ${o <= 0 && p.shares[a] + o > 0 ? '' : 'disabled'}><b>${T.sell}</b><span>${change(Math.max(0, S.prices[a] - S.rules.sellFee))}</span></button>` : ''}</div></div>`;
   }).join('');
   return `<h1>${owns ? T.investSell : T.invest}</h1>${known()}${secret()}${rows}<div class="panneau planche bilan">${net ? `<span>${net < 0 ? T.spend : T.receive}</span><b>${amount(net)}</b>` : ''}<span>${T.left}</span><b class="${left < 0 ? 'down' : ''}">${amount(left)}</b>${ASSETS.some((a) => orders[a] < 0) ? `<small>${T.feeNote(S.rules.sellFee)}</small>` : ''}</div>${foot(btn(left < 0 ? T.tooMuch : any ? T.okTrade : T.okNothing, 'trade', any ? '' : 'doux', left < 0))}`;
 }

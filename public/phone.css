@@ -87,7 +87,7 @@ details .secret{margin:16px auto 14px}
 .oeufine .objet{position:absolute;top:0;height:60px;width:auto}
 .oeufine b{position:absolute;top:21px;font-size:19px;font-weight:900}
 .oeufine small{font-size:13px;line-height:1}
-.oeufine.sans{justify-content:center}
+.oeufine.sans{justify-content:center;gap:3px}.oeufine.sans b{position:static;font-size:22px}
 .rangee .mien{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;min-height:34px;font-size:17px;line-height:1.25;color:var(--soft)}
 .rangee .mien b{color:var(--ink);font-size:19px}.rangee .mien button{padding:6px 14px;border-radius:12px;background:#fffaf0;box-shadow:inset 0 0 0 2px #c9a469;font-weight:900;font-size:16px;color:var(--ink)}
 .agir{grid-column:1/-1;display:flex;gap:10px}
