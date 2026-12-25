@@ -35,8 +35,9 @@ def c_rafale():  # pressée : trois couacs d'affilée, sans respirer
     return pose(0.8, (0, canard(18.28, 18.92, 1.05), 1))
 
 
-def c_cire():  # rieur : la cascade qui descend
-    return pose(1.7, (0, canard(1.39, 3.06), 1))
+def c_cire():  # bonhomme : la plus grosse voix de la mare, « coin, coin, couaaac », et deux gouttes de pluie
+    return pose(1.75, (0, canard(18.30, 18.45, 0.72), 0.85), (0.27, canard(18.49, 18.68, 0.72), 0.85), (0.62, canard(0.79, 1.15, 0.68), 1),
+                (1.24, goutte(620, 0.13), 0.4), (1.4, goutte(850, 0.1), 0.3))
 
 
 def c_volt():  # vif : des coups de bec aigus
