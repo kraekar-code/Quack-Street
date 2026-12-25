@@ -16,9 +16,9 @@ body{background:var(--deep);overflow:hidden}
 .commerce .art{transition:opacity .8s}
 .commerce .neige{position:absolute;inset:0;opacity:0;transition:opacity 1.6s}
 [data-saison=hiver] .commerce .neige{opacity:1}
-#c-moulin{left:418px;top:14px;width:208px}
-#c-boulangerie{left:752px;top:8px;width:408px}
-#c-glacier{left:1246px;top:4px;width:240px}
+#c-moulin{left:424px;top:26px;width:198px}
+#c-boulangerie{left:772px;top:36px;width:366px}
+#c-glacier{left:1250px;top:12px;width:228px}
 #c-panier{left:640px;top:408px;width:290px}
 #c-panier::before{left:-14%;right:-14%;bottom:-8%;height:52%;background:none;border:4px solid #ffffff4d;border-top-color:#ffffff26}
 #c-panier .art{animation:flotte 7s ease-in-out infinite}
@@ -29,10 +29,10 @@ body{background:var(--deep);overflow:hidden}
 @keyframes rebond{35%{transform:translateY(-14px) scale(1.02,.99)}70%{transform:none}84%{transform:translateY(-4px)}}
 @keyframes tasse{25%{transform:translateY(5px) scaleY(.965)}55%{transform:translateY(5px) scaleY(.965) rotate(-.6deg)}}
 
-.fumee{position:absolute;left:69.5%;top:-3%;width:1px;height:1px}
+.fumee{position:absolute;left:73.6%;top:1%;width:1px;height:1px}
 .fumee i{position:absolute;left:-15px;bottom:0;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fffdf6,#e6dcc8 70%,#c9bca3);opacity:0;animation:fumee 6.6s linear infinite}
 .fumee i:nth-child(2){animation-delay:2.2s}.fumee i:nth-child(3){animation-delay:4.4s}
-@keyframes fumee{0%{opacity:0;transform:scale(.45)}14%{opacity:.85}100%{opacity:0;transform:translate(46px,-74px) scale(1.7)}}
+@keyframes fumee{0%{opacity:0;transform:scale(.45)}14%{opacity:.85}100%{opacity:0;transform:translate(38px,-50px) scale(1.5)}}
 [data-fumee=non] .fumee{display:none}
 [data-fumee=noire] .fumee i{background:radial-gradient(circle at 38% 34%,#7d7068,#4b403a 70%,#332a26)}
 
@@ -44,7 +44,7 @@ body{background:var(--deep);overflow:hidden}
 .etiquette .valeur.monte{animation:monte .26s ease-out 3}.etiquette .valeur.descend{animation:descend .26s ease-out 3}
 @keyframes monte{50%{transform:translateY(-8px)}}@keyframes descend{50%{transform:translateY(8px)}}
 .etiquette .var{position:absolute;right:-46px;top:-28px;font-size:38px;line-height:1;background:#fffaf0;border-radius:14px;padding:7px 14px;box-shadow:0 4px 0 #b98647,0 8px 12px #0005;animation:pose .32s}
-#p-moulin{left:362px;top:286px}#p-boulangerie{left:792px;top:286px}#p-glacier{left:1186px;top:286px}#p-panier{left:946px;top:440px}
+#p-moulin{left:362px;top:286px}#p-boulangerie{left:792px;top:286px}#p-glacier{left:1164px;top:286px}#p-panier{left:946px;top:440px}
 #p-panier h3{font-size:39px}
 @keyframes pose{0%{transform:translateY(-26px) scale(1.12);opacity:0}65%{transform:none;opacity:1}82%{transform:translateY(-5px)}}
 
@@ -66,9 +66,10 @@ body{background:var(--deep);overflow:hidden}
 .canard.volt .figure img{height:182px}.canard.mamie .figure img{height:226px}
 .figure.change{animation:change .42s}
 @keyframes change{30%{transform:scale(1.05,.93)}65%{transform:scale(.97,1.05)}}
-.absent .figure{opacity:.6}
+.absent .figure img{filter:saturate(.5) brightness(1.05) drop-shadow(0 5px 4px #0a182455)}
 .vole .figure{transform:translateY(-74px) rotate(-7deg)}
 .vole.gauche .figure{transform:translateY(-74px) rotate(7deg)}
+.fond.vole.gauche .figure{transform:translate(64px,-52px) rotate(7deg)}
 .vole .figure img{animation:ailes .3s ease-in-out 6}
 @keyframes ailes{50%{margin-bottom:18px}}
 .nom{left:-138px;top:-6px;width:276px;padding:5px 12px 8px;text-align:center;border-radius:17px;border-bottom:7px solid var(--p);box-shadow:inset 0 3px 0 #fffdf5,0 5px 0 #8f5f2d,0 11px 14px #0006;z-index:2}
@@ -78,6 +79,7 @@ body{background:var(--deep);overflow:hidden}
 .nom .parts span.part{display:flex;align-items:center;gap:3px}
 .nom .parts .art{width:38px}.nom .parts .art.moulin{width:30px}.nom .parts .art.glacier{width:29px}
 .nom .parts em{font-style:normal;font-size:26px;color:var(--soft)}
+.nom .parts.serre{font-size:25px;gap:7px}.nom .parts.serre .art{width:28px}.nom .parts.serre .art.moulin,.nom .parts.serre .art.glacier{width:23px}
 .tour .nom{background:linear-gradient(#ffe08d,#ffca54)}
 .fleche{position:absolute;left:-34px;top:-292px;width:68px;height:56px;background:linear-gradient(#ffe08d,#e8a02e);-webkit-clip-path:polygon(0 0,100% 0,50% 100%);clip-path:polygon(0 0,100% 0,50% 100%);animation:fleche 1s ease-in-out 4}
 @keyframes fleche{50%{transform:translateY(-14px)}}
@@ -156,6 +158,8 @@ body{background:var(--deep);overflow:hidden}
 .effets div{display:flex;align-items:center;gap:14px;font-size:38px;font-weight:900}
 .effets .art{width:56px}.effets .art.moulin{width:42px}.effets .art.glacier{width:42px}
 .effets.un div{font-size:62px}.effets.un .art{width:84px}.effets.un .art.moulin{width:62px}.effets.un .art.glacier{width:58px}
+.effets:not(.un):not(.suite){grid-template-columns:auto auto;justify-content:start;column-gap:34px}
+.effets.suite{margin-top:4px}
 .effets s{text-decoration:none;color:var(--soft);font-weight:800}
 #nouvelles .jetons{grid-column:1/3;display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:14px}
 .jeton{height:84px;border-radius:18px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#efd6a4;box-shadow:inset 0 3px 6px #7a4a1c66;font-size:28px;line-height:1;overflow:hidden}
@@ -237,7 +241,9 @@ body{background:var(--deep);overflow:hidden}
 #menu .qr{width:480px;margin:auto}
 #perdu{left:50%;top:420px;transform:translateX(-50%);padding:26px 44px;font-size:42px;z-index:30;white-space:nowrap}
 button:focus-visible{outline:6px solid #fff;outline-offset:4px}
-.gauche .bulle{margin-left:104px}
+.gauche .bulle{margin-left:46px}
+.fond.gauche .bulle{margin-left:104px}
+.fond.gauche.vole .bulle{margin-left:214px}
 /* La plaque s'agrandit vers le haut quand la banque paie ou réclame. */
 .compte .nom{top:auto;bottom:-85px;animation:pose .32s}
 .nom strong{display:flex;align-items:center;justify-content:center;gap:10px;font-size:48px;line-height:1;font-weight:900}
@@ -253,3 +259,5 @@ button:focus-visible{outline:6px solid #fff;outline-offset:4px}
 #fin .gagnant,#fin .droite{z-index:1}
 .gauche .oeufs{left:-80px}
 [data-phase=lobby] #saisons{-webkit-mask-image:linear-gradient(transparent 4px,#000 60px);mask-image:linear-gradient(transparent 4px,#000 60px)}
+[data-phase=reveal] #p-panier .var{display:none}
+:lang(en) .canard.mamie .nom b{font-size:32px}

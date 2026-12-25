@@ -9,9 +9,9 @@ const SEASON = {
 // Où chaque pion flotte : point de contact avec l'eau, et s'il regarde vers la gauche.
 const SPOTS = {
   lobby: [[250, 655], [610, 800], [1070, 655, 1], [1400, 800, 1]],
-  2: [[300, 612], [1520, 612, 1], [890, 803]],
-  3: [[300, 612], [1520, 612, 1], [600, 803], [1180, 803, 1]],
-  4: [[300, 612], [1520, 612, 1], [540, 803], [1240, 803, 1], [890, 803]],
+  2: [[300, 628], [1520, 628, 1], [890, 803]],
+  3: [[300, 628], [1520, 628, 1], [600, 803], [1220, 803, 1]],
+  4: [[300, 628], [1520, 628, 1], [540, 803], [1240, 803, 1], [890, 803]],
 };
 let room = null;
 let S = null;
@@ -172,14 +172,16 @@ const held = (shares) => {
   const h = ASSETS.filter((a) => shares[a]).map((a) => `<span class="part">${shopArt(a)}${shares[a]}</span>`).join('');
   return h || `<em>${T.noShare}</em>`;
 };
+// Beaucoup de parts différentes : on serre un peu pour que tout tienne sur la plaque.
+const tight = (shares) => { const n = ASSETS.filter((a) => shares[a]).map((a) => String(shares[a]).length + 2); return n.reduce((a, b) => a + b, 0) > 12; };
 // Ce que la banque annonce à voix haute, gravé sur la plaque du joueur.
 function account(p) {
   const d = p.detail;
   if (S.phase === 'spring') {
-    return `<strong class="up">${thing('billets')}${signed(p.net)}</strong><small>${[[d.first && T.first(d.first), T.salary(d.salary)].filter(Boolean).join(', '), T.interest(d.interest)].join('<br>')}</small>`;
+    return `<strong class="up">${thing('billets')}${signed(p.net)}</strong><small>${[d.first && T.first(d.first), T.salary(d.salary), T.interest(d.interest)].filter(Boolean).join('<br>')}</small>`;
   }
   if (S.phase === 'winter' && p.die !== null) {
-    return `<strong class="${p.net >= 0 ? 'up' : 'down'}">${die(p.die)}${p.net ? signed(p.net) : '0'}</strong><small>${[d.eggs && `<span>${thing('oeuf')}+${d.eggs}</span>`, `<span>${thing('sac')}−${d.food}</span>`, d.mishap && `<span class="down">${T.mishap} −${d.mishap}</span>`].filter(Boolean).join(' ')}</small>`;
+    return `<strong class="${p.net >= 0 ? 'up' : 'down'}">${die(p.die)}${p.net ? signed(p.net) : '0'}</strong><small>${[d.eggs && `<span>${thing('oeuf')}+${d.eggs}</span>`, `<span>${thing('sac')}−${d.food}</span>`, ].filter(Boolean).join(' ')}${d.mishap || count(d.forced) ? `<br>${[d.mishap && `<span class="down">${T.mishap} −${d.mishap}</span>`, count(d.forced) && `<span>${T.mustSell(count(d.forced))}</span>`].filter(Boolean).join('<br>')}` : ''}</small>`;
   }
   return '';
 }
@@ -202,11 +204,12 @@ function drawPond() {
     }
     const [x0, y, left] = spots[n];
     // Pendant les nouvelles, les canards du fond s'écartent pour laisser lire le panneau.
-    const x = S.phase === 'reveal' && y === 612 ? (left ? 1732 : 188) : x0;
+    const x = S.phase === 'reveal' && y === 628 ? (left ? 1732 : 188) : x0;
     el.style.left = `${x}px`;
     el.style.top = `${y}px`;
     el.style.zIndex = Math.round(y / 10);
     el.classList.toggle('gauche', Boolean(left));
+    el.classList.toggle('fond', y === 628);
     el.classList.toggle('libre', lobby && !p.name);
     el.classList.toggle('tour', active !== null && active === i);
     el.classList.toggle('absent', !lobby && !p.online);
@@ -219,7 +222,7 @@ function drawPond() {
     const name = i === 'mamie' ? T.pawn.mamie : p.name || T.pawn[key];
     set(el.querySelector('.nom'), lobby
       ? `<b>${esc(name)}</b><div class="parts">${p.name ? T.pawn[key] : T.free}</div>`
-      : `<b>${esc(name)}${S.canReady && p.ready ? ` <i>${T.ready}</i>` : ''}</b>${account(p) || `<div class="parts">${held(p.shares)}</div>`}`);
+      : `<b>${esc(name)}${S.canReady && p.ready ? ` <i>${T.ready}</i>` : ''}</b>${account(p) || `<div class="parts ${tight(p.shares) ? 'serre' : ''}">${held(p.shares)}</div>`}`);
     el.classList.toggle('compte', !lobby && Boolean(account(p)));
     set(el.querySelector('.dit'), lobby ? '' : bubble(p, i) || (active === i ? '<div class="fleche"></div>' : ''));
     // Un œuf pour 10 couacs de dividendes, cinq à l'écran au maximum.
@@ -334,12 +337,13 @@ function drawNews() {
     const c = S.cards[n - 1];
     const id = newsId(c);
     const st = steps[n - 1];
-    const hit = c.kind === 'rien' ? [] : T.shop[c.kind] ? [c.kind] : ASSETS.slice(0, 3);
+    const basket = Boolean(st && st.to.panier !== st.from.panier);
+    const hit = c.kind === 'rien' ? [] : T.shop[c.kind] ? [c.kind] : ASSETS.slice(0, basket ? 4 : 3);
     const line = (a) => {
       const change = st ? st.to[a] - st.from[a] : c.value;
       return `<div>${shopArt(a)}${st ? `<s>${st.from[a]}</s>` : ''}${delta(change)}</div>`;
     };
-    top = `<div class="scene ${c.value > 0 ? '' : c.value < 0 ? 'mauvaise' : 'neutre'}">${img(`nouvelles/${id}`)}</div><div class="recit"><span class="qui">${owner(c)}</span><h1>${T.news[id][0]}</h1><p>${T.news[id][1]}</p><div class="effets ${hit.length === 1 ? 'un' : ''}">${hit.map(line).join('') || `<div style="font-size:38px">= ${T.noEffect}</div>`}</div></div>`;
+    top = `<div class="scene ${c.value > 0 ? '' : c.value < 0 ? 'mauvaise' : 'neutre'}">${img(`nouvelles/${id}`)}</div><div class="recit"><span class="qui">${owner(c)}</span><h1>${T.news[id][0]}</h1><p>${T.news[id][1]}</p><div class="effets ${hit.length === 1 ? 'un' : ''}">${hit.map(line).join('') || `<div style="font-size:38px">= ${T.noEffect}</div>`}</div>${basket && hit.length === 1 ? `<div class="effets suite">${line('panier')}</div>` : ''}</div>`;
   }
   const tokens = S.cards.map((c, i) => (c.shown
     ? `<div class="jeton vu">${img(`nouvelles/${newsId(c)}`, 'illu')}${delta(c.value)}</div>`

@@ -125,7 +125,7 @@ input{font:900 24px var(--texte);border:0;border-radius:16px;padding:14px 16px;w
 .resultat .couronne{height:62px;width:auto;margin:0 auto -8px}
 .resultat strong{display:block;font-size:56px;line-height:1.05;font-weight:900}
 
-#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:528px;margin:auto;background:#fff0cd;color:var(--ink);font-size:19px;padding:16px 18px;border-radius:18px;border-left:10px solid var(--down);text-align:center;box-shadow:0 10px 24px #0009;transform:translateY(200%);visibility:hidden;transition:transform .25s,visibility .25s;z-index:9}
+#toast{position:fixed;left:16px;right:16px;top:calc(14px + env(safe-area-inset-top));max-width:528px;margin:auto;background:#fff0cd;color:var(--ink);font-size:19px;padding:16px 18px;border-radius:18px;border-left:10px solid var(--down);text-align:center;box-shadow:0 10px 24px #0009;transform:translateY(-200%);visibility:hidden;transition:transform .25s,visibility .25s;z-index:9}
 #toast.on{transform:none;visibility:visible}#toast.bon{border-color:var(--up)}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid #fff;outline-offset:3px}
 

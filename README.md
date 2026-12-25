@@ -34,7 +34,12 @@ Les gains sont volontairement bien plus rapides que dans la vraie vie, où perso
 
 - `engine.js` : les règles, sans réseau ni affichage. Tous les réglages sont en haut du fichier.
 - `server.js` : synchronise la TV et les téléphones, sans dépendance.
-- `public/` : l'écran TV (`tv.*`), les téléphones (`phone.*`) et les dessins (`art.js`).
+- `public/` : l'écran TV (`tv.*`), les téléphones (`phone.*`), les images communes (`art.js`) et tous les textes en français et en anglais (`i18n.js`).
+- `public/art/` : les sculptures, les quatre saisons, les quinze nouvelles et les logos.
 - `npm test` : les tests, dont 1000 parties complètes.
 
-Police Baloo 2 (SIL Open Font License, voir `public/fonts/OFL.txt`). QR codes par qrcode-generator de Kazuhiko Arase (licence MIT).
+Pour jouer en anglais (Quack Street), touchez « English version » sur l'écran d'accueil ou dans le menu de la TV ; les téléphones suivent. Les animations se calment d'elles-mêmes si l'appareil est réglé sur « réduire les animations ». Tout fonctionne sans Internet, il suffit que les appareils partagent le même Wi-Fi.
+
+## Crédits
+
+Direction artistique « La Mare en boîte », projet kraekar-code/Quack-Street, CC BY 4.0 : origine et adaptations dans [`public/art/LICENCES.md`](public/art/LICENCES.md). Polices Bree Serif et Nunito Sans (SIL Open Font License 1.1, textes dans `public/fonts/`). QR codes par qrcode-generator de Kazuhiko Arase (licence MIT).
