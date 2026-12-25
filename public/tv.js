@@ -321,6 +321,7 @@ function cause() {
   if (S.phase === 'weather') return T.weather;
   if (S.phase !== 'reveal') return '';
   const c = lastCard();
+  if (!c) return ''; // la TV a sauté une étape : aucune nouvelle n'est encore montrée
   return T.shop[c.kind] || T.news[newsId(c)][0];
 }
 let atWinter = null; // les fortunes en entrant dans l'hiver : la récolte s'y ajoute sous les yeux de tous
