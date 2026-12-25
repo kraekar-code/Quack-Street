@@ -58,6 +58,15 @@ const UMBRELLA = '<svg class="objet" viewBox="0 0 60 60" aria-hidden="true"><pat
 const BILL = '<svg class="objet facture" viewBox="0 0 60 60" aria-hidden="true"><path d="M12 5h36v50l-6-4-6 4-6-4-6 4-6-4-6 4z" fill="#fffaf0" stroke="#b98647" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 16h22M19 24h22M19 32h13" stroke="#8a6a4a" stroke-width="3.4" stroke-linecap="round"/><path d="M36 41h6" stroke="#b2291c" stroke-width="5" stroke-linecap="round"/></svg>';
 const tradeArt = (k) => ({ journaliste: LETTER, meteo: thing('soleil'), negociant: thing('sac'), fermier: thing('oeuf') })[k];
 const becArt = (k) => ({ vol: thing('sac'), longuevue: LETTER, rachat: shopArt('boulangerie'), rumeur: img('nouvelles/coin-coin', 'objet'), cadeau: thing('billets'), parapluie: UMBRELLA })[k];
+// Ce qui double au cap des dix ans : seulement ce qui existe dans cette partie.
+function doubling({ from, to }) {
+  const r = S.rules; // les montants des dix années qui se terminent
+  const rows = [[thing('billets'), T.salary, r.salary], S.extras.patron && [thing('oeuf', 'dor'), T.extra.patron[0], r.goldenEgg], S.extras.becs && [becArt('rumeur'), T.extra.becs[0], r.steal],
+    S.extras.metiers && [thing('sac'), T.schoolT, r.schoolCost], S.extras.durs && [BILL, T.blowT, 80 * from], S.extras.emprunt && [BILL, T.loanT, r.loan]].filter(Boolean);
+  return `<ul class="double">${rows.map(([art, label, n]) => `<li>${art}<span>${label}</span><s>${money(n)}</s><i class="vers"></i><b>${amount((n / from) * to)}</b></li>`).join('')}</ul>`;
+}
+// Une part coupée en deux : la même valeur, en deux morceaux.
+const halves = ({ shop, from, to }) => `<div class="coupe"><span>${shopArt(shop)}<b>${amount(from)}</b><small>${T.oneShare}</small></span><i class="vers"></i><span>${shopArt(shop)}${shopArt(shop)}<b>${amount(to)} + ${amount(to)}</b><small>${T.twoShares}${S.rules.eggs[shop] ? `, ${T.splitEggs}` : ''}</small></span></div>`;
 // Une phrase par coup joué, avec le montant exact.
 function becLine(e, name) {
   const a = name(e.by);

@@ -47,9 +47,9 @@ function connect() {
       connect();
     }
     if (tab >= S.me.length) tab = 0;
-    const now = `${S.year}/${S.phase}/${S.lesson}`;
+    const now = `${S.year}/${S.phase}/${S.lesson}/${S.stop ? S.stop.kind + S.stop.shop : ''}`;
     if (now !== stamp) {
-      const pause = { weather: 5000, winter: 2700 }[S.phase];
+      const pause = { weather: 5000, winter: 2700, closing: S.year === S.years ? 6000 : 11000 }[S.phase]; // la TV raconte d'abord
       if (pause && stamp) { suspense = Date.now() + pause; setTimeout(render, pause + 50); }
       stamp = now;
       forget();
@@ -141,7 +141,7 @@ const readyBtn = (label) => foot(me().ready ? btn(T.waiting, '', '', true) : btn
 function closing(p) {
   const a = p.account;
   const row = (label, n, note = '') => `<li><span>${label}${note && `<small>${note}</small>`}</span><b class="${n > 0 ? 'up' : n < 0 ? 'down' : ''}">${n ? change(n) : '0'}</b></li>`;
-  return `<div class="panneau planche"><ul class="liste seule compte"><li><span>${T.accStart}</span><b>${amount(a.start)}</b></li>${row(T.accPrices, a.prices)}${a.weather ? row(T.accWeather, a.weather) : ''}${row(T.accEggs, a.eggs, T.eggsP(a.eggs / S.rules.egg))}${a.gold ? row(T.accGold, a.gold) : ''}${a.school ? row(T.accSchool, a.school) : ''}${a.becs ? row(T.accBecs, a.becs) : ''}${a.blow ? row(T.accBlow, a.blow) : ''}${a.interest ? row(T.accInterest, a.interest) : ''}${a.growth ? row(T.accGrowth, a.growth) : ''}${a.fees ? row(T.accFees, a.fees) : ''}${a.gifts ? row(T.accGifts, a.gifts) : ''}<li class="total"><span>${T.accEnd}</span><b>${amount(a.end)}</b></li></ul></div>`;
+  return `<div class="panneau planche"><ul class="liste seule compte"><li><span>${T.accStart}</span><b>${amount(a.start)}</b></li>${row(S.year === 1 ? T.stake : T.salary, a.salary)}${row(T.accPrices, a.prices)}${a.weather ? row(T.accWeather, a.weather) : ''}${row(T.accEggs, a.eggs, T.eggsP(a.eggs / S.rules.egg))}${a.gold ? row(T.accGold, a.gold) : ''}${a.school ? row(T.accSchool, a.school) : ''}${a.becs ? row(T.accBecs, a.becs) : ''}${a.blow ? row(T.accBlow, a.blow) : ''}${a.interest ? row(T.accInterest, a.interest) : ''}${a.growth ? row(T.accGrowth, a.growth) : ''}${a.fees ? row(T.accFees, a.fees) : ''}${a.gifts ? row(T.accGifts, a.gifts) : ''}<li class="total"><span>${T.accEnd}</span><b>${amount(a.end)}</b></li></ul></div>`;
 }
 const big = (n, text, art = '') => `<div class="panneau planche gros">${art}<strong class="${n > 0 ? 'up' : n < 0 ? 'down' : ''}">${n ? change(n) : '0'}</strong><p>${text}</p></div>`;
 
@@ -171,7 +171,7 @@ function hand(p) {
   return `<h2 class="titre-becs">${T.myBecs}</h2>${p.hand.map((k, n) => {
     const on = bec && bec.k === n;
     const auto = k === 'parapluie';
-    return `<div class="bec planche ${on ? 'on' : ''}"><button data-a="bec" data-i="${n}" aria-pressed="${Boolean(on)}" ${auto ? 'disabled' : ''}><span class="quoi">${becArt(k)}</span><span><b>${T.becs[k][0]}</b><small>${T.becs[k][1]}</small></span>${auto ? '' : '<i></i>'}</button>${on ? more() : ''}</div>`;
+    return `<div class="bec planche ${on ? 'on' : ''}"><button data-a="bec" data-i="${n}" aria-pressed="${Boolean(on)}" ${auto ? 'disabled' : ''}><span class="quoi">${becArt(k)}</span><span><b>${T.becs[k][0]}</b><small>${fill(T.becs[k][1])}</small></span>${auto ? '' : '<i></i>'}</button>${on ? more() : ''}</div>`;
   }).join('')}`;
 }
 function spring(p) {
@@ -223,6 +223,8 @@ function bossLine(a) {
   return `<div class="chefferie">${crown}<span>${T.bossNeed(goal - n, rival === null ? '' : name(rival), rival === null ? 0 : S.players[rival].shares[a])}</span></div>`;
 }
 const orderLines = (o) => (o.school ? li(T.trade[o.school][0], change(-S.rules.schoolCost)) : '') + (o.loan ? li(T.loanT, change(S.rules.loan)) : '') + ASSETS.filter((a) => o[a]).map((a) => li(o[a] > 0 ? T.buyL(o[a], T.shop[a]) : T.sellL(-o[a], T.shop[a]), change(o[a] > 0 ? -o[a] * S.prices[a] : -o[a] * sellAt(a)))).join('');
+// Ce que le métier ajoutera d'ici la fin : l'augmentation double tous les dix ans.
+const raises = () => Array.from({ length: S.years - S.year }, (_, i) => S.rules.raise * 2 ** (Math.floor((S.year + i) / 10) - Math.floor((S.year - 1) / 10))).reduce((a, b) => a + b, 0);
 // Apprendre un métier : un investissement dans son propre salaire, et un pouvoir que personne d'autre n'aura.
 function training(left) {
   const { schoolCost, raise } = S.rules;
@@ -231,7 +233,7 @@ function training(left) {
     const free = S.trades.includes(k);
     return `<button data-a="learn" data-k="${k}" class="${mine === k ? 'on' : ''}" aria-pressed="${mine === k}" ${mine === k || (free && (mine || left >= schoolCost)) ? '' : 'disabled'}><span class="quoi">${tradeArt(k)}</span><span><b>${T.trade[k][0]}</b><small>${free ? T.trade[k][1] : T.taken}</small></span><i></i></button>`;
   };
-  return `<details id="trades" class="planche ecole-boite ${mine ? 'bouge' : ''}" ${trades || mine ? 'open' : ''}><summary><div class="rangee ecole">${thing('sac')}<div class="quoi"><h3>${T.schoolT}</h3><small>${T.schoolS(raise)}</small></div><b class="cout down">${change(-schoolCost)}</b></div></summary><div class="rangee ecole"><p>${!mine && left < schoolCost ? T.missing(amount(schoolCost - left)) : T.schoolP(raise * (S.years - S.year))}</p><div class="metiers">${Object.keys(T.trade).map(row).join('')}</div></div></details>`;
+  return `<details id="trades" class="planche ecole-boite ${mine ? 'bouge' : ''}" ${trades || mine ? 'open' : ''}><summary><div class="rangee ecole">${thing('sac')}<div class="quoi"><h3>${T.schoolT}</h3><small>${T.schoolS(raise)}</small></div><b class="cout down">${change(-schoolCost)}</b></div></summary><div class="rangee ecole"><p>${!mine && left < schoolCost ? T.missing(amount(schoolCost - left)) : T.schoolP(raises())}</p><div class="metiers">${Object.keys(T.trade).map(row).join('')}</div></div></details>`;
 }
 function loan() {
   const { loan: n, owed, loanYears } = S.rules;
@@ -258,6 +260,15 @@ function bills(p) {
   }).join('');
   return `<h1>${T.mustSell(couacs(due - p.cash))}</h1>${list}<p class="mot">${T.mustSellP(S.rules.rush + (p.school === 'negociant' ? 0 : S.rules.sellFee))}</p>${rows}${foot(btn(short > 0 && !all ? T.stillMissing(amount(short)) : T.payNow, 'settle', '', short > 0 && !all))}`;
 }
+// Quand on peut en prendre beaucoup d'un coup, deux raccourcis évitent de toucher vingt fois le même bouton.
+function bulk(a, o, left) {
+  const can = o < 0 ? 0 : Math.max(0, Math.floor(left / S.prices[a]));
+  const has = o > 0 ? 0 : me().shares[a] + o;
+  const chip = (n, label, cls = '') => `<button data-a="lot" data-k="${a}" data-n="${n}" class="${cls}">${label}</button>`;
+  const buys = can >= 5 ? chip(5, T.five) + chip(can, T.buyMax(can)) : '';
+  const sells = has >= 5 ? chip(-5, T.five0) + chip(-has, T.sellAll(has)) : '';
+  return buys || sells ? `<div class="lots"><span>${buys}</span><span>${sells}</span></div>` : '';
+}
 function market() {
   const p = me();
   if (p.ordered) return `<h1>${T.noted}</h1><div class="panneau planche"><ul class="liste seule">${orderLines(p.order) || `<li>${T.nothing}</li>`}</ul></div><p class="mot">${T.notedP}</p>${foot(btn(T.change, 'undo', 'doux'))}`;
@@ -267,7 +278,7 @@ function market() {
   const rows = S.onSale.map((a) => {
     const o = orders[a] || 0;
     const egg = S.rules.eggs[a];
-    return `<div class="rangee planche ${o ? 'bouge' : ''}">${shopArt(a)}<div class="quoi"><h3>${T.shop[a]}</h3><small>${T.risk[a]}</small></div><div class="ardoisine"><span>${T.price}</span><b>${amount(S.prices[a])}</b>${curve(S.priceLog, a, 90, 34)}</div><div class="oeufine ${egg ? '' : 'sans'}">${egg ? `${thing('oeuf')}<b>${egg}</b><small>${T.eggEach}</small>` : `<b class="up">+${S.rules.growth}</b><small>${T.growEach}</small>`}</div>${a === 'glacier' ? `<div class="meteo-ligne">${sky(S.weather.suns)}<span>${delta(S.rules.heat)}<i>${T.kOr}</i>${delta(S.rules.rain)}</span></div>${mySky()}` : ''}${bossLine(a)}<div class="mien">${o ? `<b>${o > 0 ? T.buying(o) : T.selling(-o)}</b><button data-a="zero" data-k="${a}">${T.undoOne}</button>` : T.own(p.shares[a])}</div><div class="agir"><button data-a="more" data-k="${a}" aria-label="${T.buy} : ${T.shop[a]}" ${o >= 0 && left >= S.prices[a] ? '' : 'disabled'}><b>${T.buy}</b><span>${o < 0 ? T.undoFirst : left < S.prices[a] ? T.missing(amount(S.prices[a] - left)) : change(-S.prices[a])}</span></button>${p.shares[a] ? `<button data-a="less" data-k="${a}" aria-label="${T.sell} : ${T.shop[a]}" ${o <= 0 && p.shares[a] + o > 0 ? '' : 'disabled'}><b>${T.sell}</b><span>${o > 0 ? T.undoFirst : p.shares[a] + o > 0 ? change(sellAt(a)) : T.soldAll}</span></button>` : ''}</div></div>`;
+    return `<div class="rangee planche ${o ? 'bouge' : ''}">${shopArt(a)}<div class="quoi"><h3>${T.shop[a]}</h3><small>${T.risk[a]}</small></div><div class="ardoisine"><span>${T.price}</span><b>${amount(S.prices[a])}</b>${curve(S.priceLog, a, 90, 34)}</div><div class="oeufine ${egg ? '' : 'sans'}">${egg ? `${thing('oeuf')}<b>${egg}</b><small>${T.eggEach}</small>` : `<b class="up">+${S.rules.growth}</b><small>${T.growEach}</small>`}</div>${a === 'glacier' ? `<div class="meteo-ligne">${sky(S.weather.suns)}<span>${delta(S.rules.heat)}<i>${T.kOr}</i>${delta(S.rules.rain)}</span></div>${mySky()}` : ''}${bossLine(a)}<div class="mien">${o ? `<b>${o > 0 ? T.buying(o) : T.selling(-o)}</b><button data-a="zero" data-k="${a}">${T.undoOne}</button>` : T.own(p.shares[a])}</div><div class="agir"><button data-a="more" data-k="${a}" aria-label="${T.buy} : ${T.shop[a]}" ${o >= 0 && left >= S.prices[a] ? '' : 'disabled'}><b>${T.buy}</b><span>${o < 0 ? T.undoFirst : left < S.prices[a] ? T.missing(amount(S.prices[a] - left)) : change(-S.prices[a])}</span></button>${p.shares[a] ? `<button data-a="less" data-k="${a}" aria-label="${T.sell} : ${T.shop[a]}" ${o <= 0 && p.shares[a] + o > 0 ? '' : 'disabled'}><b>${T.sell}</b><span>${o > 0 ? T.undoFirst : p.shares[a] + o > 0 ? change(sellAt(a)) : T.soldAll}</span></button>` : ''}</div>${bulk(a, o, left)}</div>`;
   }).join('');
   // L'argent qui reste ne quitte jamais l'écran, même en faisant défiler la page.
   const purse = `<div class="bourse planche ${left < 0 ? 'vide' : ''}"><span>${T.left}</span><strong>${amount(left)}</strong><small>${net ? T.before0(amount(p.cash)) : T.allLeft}</small></div>`;
@@ -283,6 +294,8 @@ function nest(a) {
   for (let i = 0; done.size < me().picked[a]; i++) done.add(i); // page rouverte en pleine récolte
   return done;
 }
+// Au-delà de douze œufs par commerce, chaque œuf à toucher en vaut plusieurs.
+const lot = (p, a) => Math.ceil(eggsIn(p, a) / 12);
 const gathered = (p) => laying(p).reduce((t, a) => t + nest(a).size, 0);
 const allEggs = (p) => laying(p).reduce((t, a) => t + eggsIn(p, a), 0);
 const gain = (p) => laying(p).reduce((t, a) => t + nest(a).size * eggWorth(a), 0);
@@ -292,7 +305,7 @@ function harvest(p) {
   if (Date.now() < suspense) return `<h1>${T.lookTv}</h1>`;
   const n = gathered(p);
   const all = allEggs(p);
-  const rows = laying(p).map((a) => `<div class="nid planche ${a === 'gold' ? 'or' : ''}">${a === 'gold' ? thing('couronne') : shopArt(a, true)}<div><h3>${a === 'gold' ? T.goldEgg : T.shop[a]}</h3><div class="oeufs">${Array.from({ length: eggsIn(p, a) }, (_, i) => `<button class="oeuf ${nest(a).has(i) ? 'pris' : ''}" data-egg="${a}" data-i="${i}" aria-label="${T.eggAria(a === 'gold' ? T.accGold : T.shop[a])}" ${nest(a).has(i) ? 'disabled' : ''}>${thing('oeuf', a === 'gold' ? 'dor' : '')}<b>${change(eggWorth(a))}</b></button>`).join('')}</div></div></div>`).join('');
+  const rows = laying(p).map((a) => `<div class="nid planche ${a === 'gold' ? 'or' : ''}">${a === 'gold' ? thing('couronne') : shopArt(a, true)}<div><h3>${a === 'gold' ? T.goldEgg : T.shop[a]}</h3><div class="oeufs">${Array.from({ length: Math.ceil(eggsIn(p, a) / lot(p, a)) }, (_, k) => k * lot(p, a)).map((i) => `<button class="oeuf ${nest(a).has(i) ? 'pris' : ''}" data-egg="${a}" data-i="${i}" aria-label="${T.eggAria(a === 'gold' ? T.accGold : T.shop[a])}" ${nest(a).has(i) ? 'disabled' : ''}>${thing('oeuf', a === 'gold' ? 'dor' : '')}<b>${change(eggWorth(a) * Math.min(lot(p, a), eggsIn(p, a) - i))}</b></button>`).join('')}</div></div></div>`).join('');
   const cart = `<div class="panneau planche glace">${standYear(S.stand)}${p.growth ? `<p>${T.standShares(p.shares.glacier)} : <b class="up">${change(p.growth)}</b></p>` : ''}</div>`;
   const count = all ? `<div class="bourse planche"><span>${T.picked}</span><strong class="up">${n ? change(gain(p)) : '0'}</strong><small>${T.pickedOf(n, all)}</small></div>` : '';
   return `<h1>${!all ? T.noEggs : n < all ? T.harvestT : T.harvestDone}</h1>${n < all ? `<p class="mot">${T.harvestP}</p>` : ''}${count}${rows}${n < all ? foot(btn(T.pickAll, 'rafle', 'doux')) : readyBtn(T.next)}${cart}`;
@@ -300,9 +313,9 @@ function harvest(p) {
 function gather(el) {
   const { egg: a, i } = el.dataset;
   if (S.phase !== 'winter' || nest(a).has(Number(i))) return;
-  nest(a).add(Number(i));
+  for (let n = Number(i); n < Math.min(Number(i) + lot(me(), a), eggsIn(me(), a)); n++) nest(a).add(n);
   el.classList.add('pris', 'saute');
-  Son.joue('oeuf', { vitesse: 1 + Math.min(12, gathered(me())) * 0.04 });
+  Son.joue('oeuf', { vitesse: 1 + Math.min(12, document.querySelectorAll('.oeuf.pris').length) * 0.04 });
   try { if (Son.reglages.bruits) navigator.vibrate?.(14); } catch { /* sans vibreur */ }
   // Le total ramassé, et non un œuf de plus : un message perdu ou en double ne change rien.
   const picked = Object.fromEntries(laying(me()).map((k) => [k, nest(k).size]));
@@ -325,7 +338,7 @@ function giveBox() {
 // Le petit lexique : seulement ce que Mamie a déjà expliqué.
 function glossary() {
   if (S.lesson || S.phase === 'end') return '';
-  return `<details id="help" ${help ? 'open' : ''}><summary>${T.help}</summary><dl>${['total', ...S.seen].filter((k) => T.glossary[k]).map((k) => `<dt>${T.glossary[k][0]}</dt><dd>${T.glossary[k][1]}${GUIDE.real[k] ? ` <em>${GUIDE.real[k]}</em>` : ''}</dd>`).join('')}</dl></details>`;
+  return `<details id="help" ${help ? 'open' : ''}><summary>${T.help}</summary><dl>${['total', ...S.seen].filter((k) => T.glossary[k]).map((k) => `<dt>${T.glossary[k][0]}</dt><dd>${fill(T.glossary[k][1])}${GUIDE.real[k] ? ` <em>${GUIDE.real[k]}</em>` : ''}</dd>`).join('')}</dl></details>`;
 }
 
 function phase() {
@@ -357,9 +370,14 @@ function phase() {
     case 'foxroll': return S.foxRoll === null
       ? `<h1>${T.foxRollT}</h1>${pawn('renard', 'malin', 'vedette')}<p class="mot">${T.foxRollP}</p>${foot(btn(T.roll, 'foxroll'))}`
       : `<h1>${S.foxGone ? T.left1 : T.stay1}</h1><div class="le-de">${die(S.foxRoll)}</div>${readyBtn(T.next)}`;
+    case 'etape': {
+      const { kind, shop } = S.stop;
+      if (kind === 'dixans') return `<h1>${T.stop.dixans(S.year)}</h1><div class="panneau planche"><h2>${T.doubles}</h2>${doubling(S.stop)}</div>${readyBtn(T.next)}`;
+      return `<h1>${T.stop.division()}</h1><div class="panneau planche">${halves(S.stop)}<p class="centre">${p.shares[shop] ? T.splitYou(p.shares[shop], T.shop[shop]) : ''}<br>${T.splitP}</p></div>${readyBtn(T.next)}`;
+    }
     case 'bills': return bills(p);
     case 'winter': return harvest(p);
-    case 'closing': return `<h1>${T.closeT(S.year)}</h1>${closing(p)}${readyBtn(S.year < S.years ? T.toYear(S.year + 1) : T.toEnd)}`;
+    case 'closing': return Date.now() < suspense ? `<h1>${T.lookTv}</h1><p class="mot">${S.year === S.years ? T.tellHarvest : T.tellRanks}</p>` : `<h1>${T.closeT(S.year)}</h1>${closing(p)}${readyBtn(S.year === S.years ? T.toEnd : S.year % 10 ? T.toYear(S.year + 1) : T.next)}`;
     case 'end': {
       const granny = S.ranking.find((x) => x.who === 'mamie').wealth;
       const mine = S.ranking.find((x) => x.who === pid()).wealth;
@@ -430,7 +448,7 @@ function render() {
   if (S.phase === 'lobby') {
     const n = S.players.length;
     show(`${head}<h1>${n < 2 ? T.waitDuck : T.ducks(n)}</h1><div class="panneau planche" style="text-align:center">${pawn('mamie', 'content', 'vedette')}<p>${T.lobbyP}</p></div>${foot(btn(T.start, 'start', '', n < 2), n < 4 ? btn(T.add, 'add', 'doux') : '')}${soundLine()}`);
-  } else show(`${head}${phase()}${S.phase === 'end' || S.phase === 'market' || S.lesson ? '' : portfolio(p)}${giveBox()}${glossary()}${soundLine()}`);
+  } else show(`${head}${phase()}${S.phase === 'end' || S.phase === 'market' || S.lesson || (S.phase === 'closing' && Date.now() < suspense) ? '' : portfolio(p)}${giveBox()}${glossary()}${soundLine()}`);
 }
 
 document.addEventListener('input', (e) => { if (e.target.id === 'name') form.name = e.target.value; });
@@ -455,13 +473,14 @@ document.addEventListener('click', async (e) => {
   if (!b || b.disabled || !b.dataset.a) return;
   const { a, k, i } = b.dataset;
   if (a === 'son') { Son.regle('bruits', Son.reglages.bruits ? 0 : 2); Son.joue('toc'); render(); return; }
-  if (/more|less/i.test(a)) Son.joue('tic'); else Son.joue(a === 'foxroll' ? 'des' : 'toc');
+  if (/more|less|lot/i.test(a)) Son.joue('tic'); else Son.joue(a === 'foxroll' ? 'des' : 'toc');
   if (a === 'color') { form.color = k; render(); }
   else if (a === 'join') join();
   else if (a === 'add') { adding = true; render(); }
   else if (a === 'cancel') { adding = false; render(); }
   else if (a === 'tab') { tab = Number(i); forget(); gift.to = null; render(); }
   else if (a === 'more' || a === 'less') { orders[k] = (orders[k] || 0) + (a === 'more' ? 1 : -1); render(); }
+  else if (a === 'lot') { orders[k] = (orders[k] || 0) + Number(b.dataset.n); render(); }
   else if (a === 'learn') { if (orders.school === k) delete orders.school; else orders.school = k; render(); }
   else if (a === 'borrow') { orders.loan = true; render(); }
   else if (a === 'settle') act({ type: 'settle', sells: orders });

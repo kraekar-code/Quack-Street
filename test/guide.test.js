@@ -25,7 +25,8 @@ test('les montants dits par le guide sont ceux des règles', () => {
   const { lessons, steps } = guide('fr');
   const { R } = G;
   assert.ok(lessons.bienvenue[1][1].includes(`${R.start}`) && steps['paie-depart'][0].includes(`${R.start}`));
-  assert.ok(steps.paie[1].includes(`${R.salary}`) && lessons.oeufs[1][0].includes(` ${R.egg} `));
+  assert.ok(!/\d/.test(steps.paie[1] + steps['paie-derniere'][1]), 'le salaire double tous les dix ans : aucun montant dans la phrase');
+  assert.ok(lessons.oeufs[1][0].includes(` ${R.egg} `));
   assert.ok(lessons.oeufs[1][1].includes(` ${R.growth} `) && lessons.glacier[1][1].includes(` ${R.heat} `) && lessons.glacier[1][1].includes(` ${-R.rain}`));
   assert.ok(steps['glacier-grandit'][1].includes(` ${R.growth} `));
   assert.ok(lessons.renard[1][0].includes(` ${R.foxDrop}`) && lessons.renard[1][1].includes(` ${R.sellFee} `));

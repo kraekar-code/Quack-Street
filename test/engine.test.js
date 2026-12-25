@@ -197,7 +197,7 @@ test('le Glacier réinvestit ses œufs, et le compte de l’année tombe juste',
   assert.equal(a.eggs, 0);
   assert.equal(a.growth, 2 * s.stand.growth);
   assert.equal(Math.abs(a.weather), 2 * R.heat);
-  assert.equal(a.start + a.prices + a.weather + a.growth + a.eggs + a.fees + a.gifts, a.end);
+  assert.equal(a.start + a.salary + a.prices + a.weather + a.growth + a.eggs + a.fees + a.gifts, a.end);
   assert.equal(a.end, cash + 2 * s.prices.glacier);
 });
 
@@ -538,5 +538,71 @@ test('avec toutes les nouveautés, le compte de chaque année tombe juste', () =
       }
       for (const p of s.players) assert.ok(p.cash >= 0 && p.hand.length <= 2);
     }
+  }
+});
+
+// --- La durée de la partie
+function long(years, seed, n = 3) {
+  const s = G.newGame(seed);
+  for (let i = 0; i < n; i++) G.addPlayer(s, `J${i}`, `c${i}`);
+  s.guide = false;
+  G.setExtras(s, Object.fromEntries(G.EXTRAS.map((k) => [k, true])));
+  G.setYears(s, years);
+  G.start(s);
+  return s;
+}
+test('la durée se choisit avant la partie : 10, 20 ou 30 ans', () => {
+  assert.equal(G.newGame(1).years, 10);
+  assert.throws(() => G.setYears(G.newGame(1), 15), G.RuleError);
+  for (const y of G.YEARS) {
+    const s = long(y, 5);
+    assert.throws(() => G.setYears(s, 10), G.RuleError);
+    while (s.phase !== 'end') G.force(s);
+    assert.equal(s.year, y);
+    assert.equal(s.players[0].history.length, y + 1);
+  }
+});
+test('tous les dix ans, le salaire et les autres montants doublent', () => {
+  const s = long(30, 8);
+  const at = {};
+  let caps = 0;
+  while (s.phase !== 'end') {
+    if (s.phase === 'spring') at[s.year] = s.mamie.book.salary;
+    if (s.phase === 'etape' && s.stops[0].kind === 'dixans') { caps++; assert.equal(s.year % 10, 0); }
+    G.force(s);
+  }
+  assert.deepEqual([at[1], at[2], at[10], at[11], at[20], at[21], at[30]], [300, 120 - 20, 120, 240, 240, 480, 480]);
+  assert.equal(caps, 2);
+});
+test('une part coupée en deux ne change la fortune de personne, ni l’équilibre du Grand Panier', () => {
+  let seen = 0;
+  for (let seed = 1; seed < 40; seed++) {
+    const s = long(30, seed);
+    let before = null;
+    while (s.phase !== 'end') {
+      if (s.phase === 'market') s.players.forEach((p, i) => { if (s.phase === 'market' && !p.order) G.trade(s, i, { [G.SHOPS[(i + s.year) % 3]]: Math.floor(p.cash / G.price(s, G.SHOPS[(i + s.year) % 3])) }); });
+      else {
+        const all = [...s.players, s.mamie];
+        before = all.map((p) => G.wealth(s, p));
+        const basket = G.price(s, 'panier') * s.cut.panier;
+        const was = s.phase;
+        G.force(s);
+        if (s.phase === 'etape' && s.stops[0].kind === 'division') {
+          seen++;
+          assert.ok(['closing', 'etape'].includes(was));
+          assert.deepEqual(all.map((p) => G.wealth(s, p)), before, `graine ${seed}`);
+          assert.equal(G.price(s, 'panier') * s.cut.panier, basket);
+        }
+      }
+      for (const a of G.ASSETS) assert.equal(G.price(s, a) % 10, 0);
+      for (const p of s.players) assert.ok(p.cash >= 0);
+    }
+  }
+  assert.ok(seen > 5);
+});
+test('une partie de dix ans ne connaît ni cap ni part coupée en deux', () => {
+  for (let seed = 1; seed < 30; seed++) {
+    const s = long(10, seed);
+    while (s.phase !== 'end') { assert.notEqual(s.phase, 'etape'); G.force(s); }
   }
 });

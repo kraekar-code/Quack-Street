@@ -10,7 +10,7 @@ const GUIDE = (LANG === 'en' ? {
     bienvenue: ['Welcome to the pond!', [
       'I am Granny Mallard. I will explain everything, one step at a time.',
       'You each get 300 Quacks, the money of the pond. They are yours to spend.',
-      'In ten years, the richest duck wins.',
+      'At the end of the game, the richest duck wins.',
     ]],
     part: ['Buying a share', [
       'Here are three shops. Buying a share means owning a small piece of a shop.',
@@ -58,7 +58,7 @@ const GUIDE = (LANG === 'en' ? {
     durs: ['Hard knocks', [
       'A leaking roof, a sunken boat... At the end of autumn, a surprise bill can land on you.',
       'If you do not have enough money, you must sell shares in a rush, and that is expensive.',
-      'Everyone will get two during the game, me included. Keep a little money aside!',
+      'Everyone will get two every ten years, me included. Keep a little money aside!',
     ]],
     emprunt: ['The loan', [
       'You can borrow 200 Quacks, right away, to buy more shares.',
@@ -96,8 +96,8 @@ const GUIDE = (LANG === 'en' ? {
   },
   steps: {
     'paie-depart': ['Here are 300 Quacks each', 'This is your money. You will use it to buy shares.'],
-    paie: ['It is payday!', 'You each get 100 Quacks. And here is the summer forecast.'],
-    'paie-derniere': ['Last year!', 'You each get 100 Quacks. This is your last chance to invest.'],
+    paie: ['It is payday!', 'Here is your salary. And here is the summer forecast.'],
+    'paie-derniere': ['Last year!', 'Here is your last salary. This is your last chance to invest.'],
     'achats-debut': ['What would you like to buy?', 'Choose your shares on your screen. You can also keep your money.'],
     achats: ['Time to choose', 'If you have secret news, look at it. Then buy or sell on your screen.'],
     'achats-faits': ['This is what everyone owns', 'Now, what was the weather like this summer?'],
@@ -106,7 +106,10 @@ const GUIDE = (LANG === 'en' ? {
     'paie-metier': ['It is payday!', 'A trade pays off: some of you earn more. And here is the summer forecast.'],
     'ete-chaud': ['What a hot summer!', 'The Ice cream stand sold plenty: its price soars.'],
     'ete-pluie': ['It rained all summer!', 'The Ice cream stand sold almost nothing.'],
-    compte: ['Your year in full', 'This is where your fortune comes from, line by line.'],
+    dixans: ['Ten more years!', 'Life gets more expensive: your salary doubles, and so do the costs. Money that sleeps is worth less than before.'],
+    division: ['One share becomes two', 'It had become too expensive, so we cut it in half. Your fortune does not change.'],
+    compte: ['What did you harvest?', 'Salary, eggs, share prices... This is everything the year brought you.'],
+    classement: ['And now, the ranking!', 'Who climbs? Who drops? Let us start from the bottom.'],
     vote: ['Stay or fly away?', 'Vote in secret on your screen.'],
     de: ['Will the fox leave?', 'Roll the die on a screen. From 1 to 4, it goes.'],
     'renard-part': ['It is leaving!', 'Prices go back up by 40 Quacks. Those who kept their shares benefit.'],
@@ -136,7 +139,7 @@ const GUIDE = (LANG === 'en' ? {
     bienvenue: ['Bienvenue sur la mare !', [
       'Moi, c’est Mamie Colvert. Je vais tout vous expliquer, pas à pas.',
       'Vous recevez chacun 300 Couacs, la monnaie de la mare. À vous de bien les dépenser.',
-      'Dans dix ans, le canard le plus riche gagne.',
+      'À la fin de la partie, le canard le plus riche gagne.',
     ]],
     part: ['Acheter une part', [
       'Voici trois commerces. Acheter une part, c’est posséder un petit morceau d’un commerce.',
@@ -184,7 +187,7 @@ const GUIDE = (LANG === 'en' ? {
     durs: ['Les coups durs', [
       'Un toit qui fuit, une barque qui coule... À la fin de l’automne, une facture surprise peut vous tomber dessus.',
       'Si vous n’avez pas assez d’argent, il faut vendre des parts en urgence, et ça coûte cher.',
-      'Chacun en recevra deux dans la partie, moi aussi. Gardez un petit bas de laine !',
+      'Chacun en recevra deux tous les dix ans, moi aussi. Gardez un petit bas de laine !',
     ]],
     emprunt: ['L’emprunt', [
       'Vous pouvez emprunter 200 Couacs, tout de suite, pour acheter plus de parts.',
@@ -223,8 +226,8 @@ const GUIDE = (LANG === 'en' ? {
   },
   steps: {
     'paie-depart': ['Voici 300 Couacs pour chacun', 'C’est votre argent. Il va vous servir à acheter des parts.'],
-    paie: ['C’est jour de paie !', 'Vous recevez 100 Couacs chacun. Et voici la météo de l’été.'],
-    'paie-derniere': ['Dernière année !', 'Vous recevez 100 Couacs chacun. C’est votre dernière chance d’investir.'],
+    paie: ['C’est jour de paie !', 'Votre salaire tombe. Et voici la météo de l’été.'],
+    'paie-derniere': ['Dernière année !', 'Voici votre dernier salaire. C’est votre dernière chance d’investir.'],
     'achats-debut': ['Que voulez-vous acheter ?', 'Choisissez vos parts sur votre écran. Vous pouvez aussi garder votre argent.'],
     achats: ['À vous de choisir', 'Si vous avez une nouvelle secrète, regardez-la. Puis achetez ou vendez sur votre écran.'],
     'achats-faits': ['Voici ce que chacun possède', 'Et maintenant, quel temps a-t-il fait cet été ?'],
@@ -233,7 +236,10 @@ const GUIDE = (LANG === 'en' ? {
     'paie-metier': ['C’est jour de paie !', 'Un métier, ça rapporte : certains gagnent plus. Et voici la météo de l’été.'],
     'ete-chaud': ['Quelle chaleur !', 'Le Glacier a tout vendu : son prix s’envole.'],
     'ete-pluie': ['Il a plu tout l’été !', 'Le Glacier n’a presque rien vendu.'],
-    compte: ['Le bilan de votre année', 'Voici d’où vient votre fortune, ligne par ligne.'],
+    dixans: ['Dix ans de plus !', 'La vie augmente : votre salaire double, et les dépenses aussi. L’argent qui dort vaut donc moins qu’avant.'],
+    division: ['Une part en devient deux', 'Elle était devenue trop chère, alors on la coupe en deux. Votre fortune ne change pas.'],
+    compte: ['Qu’avez-vous récolté ?', 'Le salaire, les œufs, le prix des parts... Voici tout ce que l’année vous a apporté.'],
+    classement: ['Et maintenant, le classement !', 'Qui monte ? Qui descend ? On commence par le dernier.'],
     vote: ['Rester ou s’envoler ?', 'Votez en secret sur votre écran.'],
     de: ['Le renard va-t-il partir ?', 'Lancez le dé sur un écran. De 1 à 4, il s’en va.'],
     'renard-part': ['Il s’en va !', 'Les prix remontent de 40 Couacs. Ceux qui ont gardé leurs parts en profitent.'],
