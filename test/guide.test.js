@@ -30,3 +30,10 @@ test('les montants dits par le guide sont ceux des règles', () => {
   assert.ok(lessons.renard[1][0].includes(` ${R.foxDrop}`) && lessons.renard[1][1].includes(` ${R.sellFee} `));
   assert.ok(steps['renard-part'][1].includes(`${R.rebound}`) && steps['renard-reste'][1].includes(`${R.foxBite}`) && steps['oeufs-4'][1].includes(`${R.sellFee}`));
 });
+
+test('chaque phrase du guide a sa voix française', () => {
+  const { lessons, real, steps, news } = guide('fr');
+  const ids = [...Object.entries(lessons).flatMap(([k, [, lignes]]) => lignes.map((_, i) => `lecon-${k}-${i + 1}`)),
+    ...Object.keys(real).map((k) => `lecon-${k}-vrai`), ...Object.keys(steps), ...Object.keys(news).map((k) => `nouvelle-${k}`)];
+  for (const id of ids) assert.ok(fs.existsSync(path.join(__dirname, `../public/son/voix/fr/${id}.mp3`)), id);
+});
