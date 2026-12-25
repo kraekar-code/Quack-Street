@@ -4,9 +4,12 @@ const stage = $('stage');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const SEASON = {
   lobby: 'printemps', spring: 'printemps', market: 'ete',
-  reveal: 'automne', foxvote: 'automne', foxroll: 'automne', winter: 'hiver', end: 'hiver',
+  reveal: 'automne', bilan: 'automne', foxvote: 'automne', foxroll: 'automne', winter: 'hiver', end: 'hiver',
 };
-const STEP = { spring: 0, market: 1, reveal: 2, foxvote: 2, foxroll: 2, winter: 3 };
+// On regarde qui possède quoi encore en été : l'automne arrive avec la première nouvelle.
+const summer = (st) => st.phase === 'reveal' && !st.cards.some((c) => c.shown);
+const seasonOf = (st) => (summer(st) ? 'ete' : SEASON[st.phase]);
+const STEP = { spring: 0, market: 1, reveal: 2, bilan: 2, foxvote: 2, foxroll: 2, winter: 3 };
 // Où chaque pion flotte : point de contact avec l'eau, et s'il regarde vers la gauche.
 const SPOTS = {
   lobby: [[250, 655], [610, 800], [1070, 655, 1], [1400, 800, 1]],
@@ -35,7 +38,7 @@ $('commerces').innerHTML = ASSETS.map((a) =>
   `<div class="commerce" id="c-${a}"><span class="art ${a}">${img(`lieux/${a}`)}${img(`lieux/${a}-hiver`, 'neige')}${a === 'moulin' ? '<img src="art/lieux/ailes.webp" class="ailes" alt="">' : ''}</span>${a === 'boulangerie' ? '<span class="fumee"><i></i><i></i><i></i></span>' : ''}</div>`).join('');
 // Un prix est toujours une ardoise ; un œuf est toujours un œuf ; un joueur est toujours un canard et sa pastille.
 $('prix').innerHTML = ASSETS.map((a) =>
-  `<div class="ardoise" id="p-${a}"><h3>${T.shop[a]}</h3><p><small>${T.oneShare}</small><span class="valeur"></span></p><div class="graphe"></div><span class="ponte">${thing('oeuf')}<b></b></span></div>`).join('');
+  `<div class="ardoise" id="p-${a}"><h3>${T.shop[a]}</h3><small>${T.sharePrice}</small><p><span class="valeur"></span>${COIN}</p><div class="graphe"></div><span class="ponte">${thing('oeuf')}<b></b><small>${T.perYear}</small></span></div>`).join('');
 $('renard').innerHTML = pawn('renard');
 
 // Les ailes : un tour lent, plus vite par bon vent, à l'arrêt quand le vent tombe.
@@ -60,6 +63,13 @@ function preload() {
 }
 addEventListener('load', preload);
 
+// Chaque changement de saison s'annonce en grand, un court instant.
+function announce(name) {
+  const el = $('passage');
+  el.className = `planche ${name}`;
+  set(el, T.season[name]);
+  replay(el, 'passe');
+}
 function setSeason(name) {
   if (stage.dataset.saison === name) return;
   stage.dataset.saison = name;
@@ -92,8 +102,9 @@ function drawPrices() {
     const e = S.rules.eggs[a];
     const here = S.onSale.includes(a);
     el.hidden = $(`c-${a}`).hidden = !here;
-    set(el.querySelector('.ponte b'), e ? `+${e}` : '');
-    el.querySelector('.ponte').hidden = !e;
+    const grow = S.rules.growth[a];
+    set(el.querySelector('.ponte b'), e || (grow ? `+${grow}` : ''));
+    el.querySelector('.ponte').classList.toggle('pousse', Boolean(grow));
     // Les courbes ne se déroulent qu'au moment de choisir.
     const chart = S.phase === 'market' && S.year > 1 && !S.lesson;
     el.classList.toggle('deroule', chart);
@@ -111,8 +122,12 @@ function drawPrices() {
       el.insertAdjacentHTML('beforeend', delta(now - was));
     } else if (!prev || prev.phase !== S.phase || (S.phase === 'reveal' && shownCount(S) !== shownCount(prev))) el.querySelector('.var')?.remove();
     // Pendant une nouvelle, seul le commerce concerné reste en pleine lumière.
-    const c = S.phase === 'reveal' && lastCard();
-    const lit = !c || a === 'panier' || c.kind === a || ['soleil', 'rien'].includes(c.kind);
+    const c = newsPages() && S.cards.filter((x) => x.shown)[pageNow()];
+    if (page !== null) el.querySelector('.var')?.remove();
+    // Juste après les achats, on regarde qui possède quoi : les prix s'effacent, les commerces choisis restent éclairés.
+    const owners = S.phase === 'reveal' && !c;
+    const lit = owners ? S.players.some((p) => p.shares[a]) : !c || a === 'panier' || c.kind === a || ['soleil', 'rien'].includes(c.kind);
+    el.classList.toggle('range', owners);
     el.classList.toggle('ombre', !lit);
     $(`c-${a}`).classList.toggle('ombre', !lit);
   }
@@ -121,6 +136,17 @@ function drawPrices() {
 // --- Les expressions : uniquement d'après ce que tout le monde peut voir.
 const shownCount = (st) => st.cards.filter((c) => c.shown).length;
 const lastCard = () => S.cards[shownCount(S) - 1];
+// Revenir en arrière dans les nouvelles de l'année ; en fin d'automne, la dernière page est le bilan.
+let page = null;
+const newsPages = () => (['reveal', 'bilan'].includes(S.phase) && !S.lesson ? shownCount(S) + (S.phase === 'bilan' ? 1 : 0) : 0);
+const pageNow = () => (page === null ? newsPages() - 1 : page);
+function turnPage(d) {
+  const n = pageNow() + d;
+  if (n < 0 || n >= newsPages()) return;
+  page = n === newsPages() - 1 ? null : n;
+  drawPrices();
+  drawNews();
+}
 let panicUntil = 0;
 function mood(p) {
   if (S.phase === 'lobby') return p.name ? 'content' : 'malin';
@@ -141,20 +167,19 @@ function above(p, i) {
   const say = (t, cls = '') => `<div class="bulle ${cls}">${t}</div>`;
   const ok = '<span class="ok">✓</span>';
   switch (S.phase) {
-    case 'spring': return say(`${thing('billets')}<strong class="up">${signed(p.net)}</strong>`);
+    case 'spring': return say(`<small>${S.year === 1 ? T.stake : T.salary}</small><strong class="up">${change(p.net)}</strong>`);
     case 'market': return ''; // qui a fini se lit dans la barre du bas
     case 'reveal': {
       if (shownCount(S)) return '';
       const l = S.log.find((x) => x.who === i) || { buys: {}, sells: {} };
       const own = ASSETS.filter((a) => p.shares[a] || l.sells[a]).map((a) => {
         const d = (l.buys[a] || 0) - (l.sells[a] || 0);
-        return `<span class="part">${shopArt(a)}<b>${p.shares[a]}</b>${d ? `<em class="${d > 0 ? 'up' : 'down'}">${signed(d)}</em>` : ''}</span>`;
+        return `<span class="part">${shopArt(a)}<span><i>${T.shop[a]}</i><b>${T.shares(p.shares[a])}</b>${d ? `<em class="${d > 0 ? 'up' : 'down'}">${d > 0 ? T.bought(d, p.shares[a]) : T.sold(-d)}</em>` : ''}</span></span>`;
       });
       return say(own.join('') || T.noShare, 'avoirs');
     }
     case 'foxvote': return p.voted ? say(ok) : say('<i></i><i></i><i></i>', 'pense');
     case 'foxroll': return p.vote === 'flee' ? say(T.flees, 'down') : say(T.stays, 'up');
-    case 'winter': return p.net ? say(`${thing('oeuf')}<strong class="up">${signed(p.net)}</strong>`) : say('0');
     default: return '';
   }
 }
@@ -222,17 +247,50 @@ function drawTop() {
   const wide = document.fullscreenElement || document.webkitFullscreenElement;
   set($('ecran'), wide || !canFill() ? '' : `<button class="btn doux" data-m="screen" aria-label="${T.full}">${EXPAND}${S.phase === 'lobby' ? `${T.full}<small>${T.fullKey}</small>` : ''}</button>`);
   if (S.phase === 'lobby') return;
-  set($('annee'), `<b>${T.year(S.year, S.years)}</b><ol>${T.steps.map((t, i) => `<li class="${i === STEP[S.phase] ? 'ici' : ''}">${t}</li>`).join('')}</ol>`);
+  // La nouvelle annoncée attend sur l'étape de l'automne : on voit quand elle tombera.
+  const ahead = S.phase === 'market' && !S.lesson && S.cards.find((c) => c.open);
+  set($('annee'), `<b>${T.year(S.year, S.years)}</b><ol>${T.steps.map((t, i) => `<li class="${i === (summer(S) ? 1 : STEP[S.phase]) ? 'ici' : ''}"><small>${Object.values(T.season)[i]}</small>${t}${i === 2 && ahead ? img(`nouvelles/${newsId(ahead)}`) : i === 2 && S.phase === 'market' && !S.lesson && S.holders.length ? '<em>?</em>' : ''}</li>`).join('')}</ol>`);
   set($('enseigne'), `<img src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.webp" alt="${T.game}">`);
   drawBoard();
   set($('outils'), `<button class="btn doux" id="menuBtn">${T.menu}</button>`);
 }
 // Le classement, toujours là : rang, canard, total, et ce qu'il a gagné depuis le début de l'année.
+// Pourquoi une fortune vient de bouger : une seule cause à la fois, montrée avant tout changement de place.
+function cause() {
+  if (S.lesson || !prev || prev.phase === 'lobby') return '';
+  if (S.phase === 'spring') return S.year > 1 ? T.salary : '';
+  if (S.phase === 'winter') return T.accEggs;
+  if (S.phase === 'foxroll') return S.foxRoll === null ? T.accFees : T.fox;
+  if (S.phase !== 'reveal') return '';
+  if (summer(S)) return T.accFees;
+  const c = lastCard();
+  return T.shop[c.kind] || T.news[newsId(c)][0];
+}
+let settle = null; // le moment où les places changent, une fois la cause lue
 function drawBoard() {
   const el = $('rangs');
   el.hidden = S.phase === 'end';
+  const old = new Map(prev ? prev.board.map((b) => [b.color, b.total]) : []);
+  const moved = S.board.filter((b) => old.has(b.color) && old.get(b.color) !== b.total);
+  const why = moved.length ? cause() : '';
+  if (why) {
+    clearTimeout(settle);
+    for (const b of S.board) {
+      const d = b.total - (old.get(b.color) ?? b.total);
+      const row = el.querySelector(`[data-c="${b.color}"]`);
+      if (row) set(row.querySelector('span'), !d ? '' : `<em class="${d > 0 ? 'up' : 'down'}"><small>${why}</small>${change(d)}</em>`);
+    }
+    settle = setTimeout(() => { settle = null; rankRows(true); }, calm.matches ? 0 : 1500);
+  } else if (settle === null) rankRows();
+}
+// L'explication reste à côté du score tant que rien d'autre ne se passe.
+let rowFor = '';
+const boardKey = () => `${S.year}/${S.phase}/${S.foxRoll}/${shownCount(S)}`;
+function rankRows(keep) {
+  const el = $('rangs');
+  if (!el.querySelector('h3')) el.insertAdjacentHTML('afterbegin', `<h3>${T.fortune}<small>${T.fortuneIs}</small></h3>`);
   for (const old of el.querySelectorAll('.place')) if (!S.board.some((b) => b.color === old.dataset.c)) old.remove();
-  el.style.height = `${S.board.length * 62 + 20}px`;
+  el.style.height = `${S.board.length * 56 + 60}px`;
   S.board.forEach((b, i) => {
     let row = el.querySelector(`[data-c="${b.color}"]`);
     if (!row) {
@@ -240,11 +298,13 @@ function drawBoard() {
       row = el.lastElementChild;
     }
     const place = 1 + S.board.filter((o) => o.total > b.total).length;
-    row.style.transform = `translateY(${i * 62}px)`;
+    row.style.transform = `translateY(${i * 56 + 42}px)`;
     row.classList.toggle('tete', place === 1);
-    const t = b.trend;
-    set(row, `<i>${place}</i>${pawn(b.color)}<b>${money(b.total)}</b><span class="${t > 0 ? 'up' : t < 0 ? 'down' : ''}">${t ? `${t > 0 ? '▲' : '▼'}${money(t)}` : ''}</span>`);
+    const note = keep || rowFor === boardKey() ? row.querySelector('span')?.innerHTML || '' : '';
+    delete row.dataset.html;
+    set(row, `<i>${place}</i>${pawn(b.color)}<b>${amount(b.total)}</b><span>${note}</span>`);
   });
+  rowFor = boardKey();
 }
 const canFill = () => Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
 function fullScreen() {
@@ -268,12 +328,13 @@ function cue() {
     case 'market': return say(S.seen.includes('secret') ? 'achats' : 'achats-debut');
     case 'reveal': {
       const n = shownCount(S);
-      if (!S.nextCard) return say('nouvelles-fin');
+      if (!n) { const g = grannyLog(); return say('achats-faits', g && g.buys.panier ? T.mamieBuys(g.buys.panier) : ''); }
+      if (!S.nextCard) return { id: null, t: T.readT, p: T.readP };
       const o = S.nextCard.owner;
       const next = o !== null ? T.showT(who(o)) : S.seen.includes('secret') ? T.mysteryT : T.nextNewsT;
-      if (!n) { const g = grannyLog(); return say('achats-faits', g && g.buys.panier ? T.mamieBuys(g.buys.panier) : ''); }
       return { id: null, t: next, p: T.showP };
     }
+    case 'bilan': return say('nouvelles-fin');
     case 'foxvote': return say('vote');
     case 'foxroll': return S.foxRoll === null ? say('de') : { ...say(S.foxGone ? 'renard-part' : 'renard-reste'), die: S.foxRoll };
     case 'winter': return say(GUIDE.steps[`oeufs-${S.year}`] ? `oeufs-${S.year}` : 'oeufs', S.mamie ? T.mamieEggs(S.mamie.net) : '');
@@ -326,23 +387,61 @@ function drawLesson() {
 function drawNews() {
   const el = $('nouvelles');
   const soon = S.phase === 'market' && !S.lesson && S.cards.find((c) => c.open);
-  const c = soon || (S.phase === 'reveal' && !S.lesson && lastCard());
+  const shown = S.cards.filter((x) => x.shown);
+  const recap = S.phase === 'bilan' && page === null;
+  const c = soon || (newsPages() && !recap && shown[pageNow()]);
   // Le renard se passe de carte : il entre en scène lui-même.
-  el.hidden = !c;
-  stage.classList.toggle('nouvelle', Boolean(c) && !soon);
+  const hush = S.phase === 'market' && !S.lesson && S.holders.length > 0;
+  el.hidden = !c && !recap && !hush;
+  stage.classList.toggle('nouvelle', Boolean(c || recap) && !soon);
+  stage.classList.toggle('recapitule', recap);
+  const turn = (d, label) => `<button class="btn doux" data-m="page" data-d="${d}" aria-label="${label}" ${pageNow() + d < 0 || pageNow() + d >= newsPages() ? 'disabled' : ''}>${d < 0 ? '◀' : '▶'}</button>`;
+  const pager = newsPages() > 1 ? `<nav>${turn(-1, T.before)}${turn(1, T.after)}</nav>` : '';
+  if (recap) {
+    const arts = ['moulin', 'boulangerie', 'glacier'].map((a) => shopArt(a)).join('');
+    const row = (pic, title, kind, from, to, v) => `<li>${pic}<b>${title}</b><span class="qui">${T.shop[kind] ? shopArt(kind) : v ? arts : ''}</span><span class="passe">${T.shop[kind] ? `${from[kind]}<i class="vers"></i>${to[kind]}${COIN}` : ''}</span>${v ? delta(T.shop[kind] ? to[kind] - from[kind] : v) : `<span class="var">${T.noEffect}</span>`}</li>`;
+    const rows = shown.map((x) => row(img(`nouvelles/${newsId(x)}`), T.news[newsId(x)][0], x.kind, x.from, x.to, x.value));
+    if (S.foxRoll) rows.push(row(die(S.foxRoll), S.foxGone ? T.foxOut : T.foxBites, '', null, null, S.foxGone ? S.rules.rebound : -S.rules.foxBite));
+    el.className = 'planche bilan';
+    set(el, `<h1>${T.recapT}</h1><ul>${rows.join('')}</ul>${pager}`);
+    return;
+  }
+  if (hush) {
+    el.className = 'planche annonce';
+    set(el, `<h1>${T.holdersT}</h1><div class="gardiens">${S.holders.map((i) => `<div>${pawn(S.players[i].color)}<span class="cartemini">?</span><b>${who(i)}</b></div>`).join('')}</div><span class="qui">${T.holders}</span>`);
+    return;
+  }
   if (!c) { delete el.dataset.html; return; }
   el.className = `planche ${soon ? 'annonce' : ''}`;
   const id = newsId(c);
-  const n = shownCount(S);
-  const from = S.priceLog[S.priceLog.length - 2];
-  const to = S.priceLog[S.priceLog.length - 1];
+  const n = pageNow() + 1;
+  const { from, to } = c;
   const single = Boolean(T.shop[c.kind]);
   let effect = `<div class="effet">${T.noEffect}</div>`;
   if (soon) effect = `<div class="effet">${shopArt(c.kind)}${delta(c.value)}</div>`;
   else if (single) effect = `<div class="effet">${shopArt(c.kind)}<s>${from[c.kind]}</s>${delta(to[c.kind] - from[c.kind])}</div>`;
   else if (c.value) effect = `<div class="effet trois">${['moulin', 'boulangerie', 'glacier'].map(shopArt).join('')}${delta(c.value)}</div>`;
-  const label = soon ? T.announced : c.owner === null ? T.newsCount(n, S.cards.length) : T.newsOf(who(c.owner));
-  set(el, `<div class="scene ${c.value > 0 ? '' : c.value < 0 ? 'mauvaise' : 'neutre'}">${img(`nouvelles/${id}`)}</div><div class="recit"><span class="qui">${label}</span><h1>${T.news[id][0]}</h1><p>${T.news[id][1]}</p>${effect}</div>${soon || !single ? '' : `<div class="tableau">${curve(S.priceLog, c.kind, 330, 330, { last: true })}</div>`}`);
+  const label = soon ? `<b>${T.publicT}</b><br>${T.announced}` : `${c.owner !== null ? T.newsOf(who(c.owner)) : c.open ? T.asSaid : T.surprise} <small>${n}/${S.cards.length}</small>`;
+  const now = S.phase === 'reveal' && page === null ? `<em class="tampon">${T.now}</em>` : '';
+  set(el, `<div class="scene ${c.value > 0 ? '' : c.value < 0 ? 'mauvaise' : 'neutre'}">${img(`nouvelles/${id}`)}${now}</div><div class="recit"><span class="qui">${label}${soon ? '' : pager}</span><h1>${T.news[id][0]}</h1><p>${T.news[id][1]}</p>${effect}</div>${soon || !single ? '' : `<div class="tableau">${curve(S.priceLog.slice(0, c.at), c.kind, 330, 330, { last: true })}</div>`}`);
+}
+
+// --- La fin de l'année : d'où vient la fortune de chacun, ligne par ligne.
+function drawClosing() {
+  const el = $('compte');
+  el.hidden = S.phase !== 'winter';
+  stage.classList.toggle('bouclee', !el.hidden);
+  if (el.hidden) return;
+  const all = S.players.concat(S.mamie || []);
+  const row = (label, key, icon) => (['fees', 'gifts', 'growth'].includes(key) && !all.some((p) => p.account[key]) ? ''
+    : `<tr><th scope="row">${icon}${label}</th>${all.map(({ account: a }) => `<td class="${a[key] > 0 ? 'up' : a[key] < 0 ? 'down' : ''}">${a[key] ? change(a[key]) : '0'}</td>`).join('')}</tr>`);
+  const sum = (label, key, cls) => `<tr class="${cls}"><th scope="row">${label}</th>${all.map((p) => `<td>${amount(p.account[key])}</td>`).join('')}</tr>`;
+  set(el, `<table><thead><tr><th><h1>${T.closeT(S.year)}</h1></th>${all.map((p) => `<th scope="col" style="--p:var(--${p.color})">${pawn(p.color, mood(p))}<span>${esc(p.color === 'mamie' ? T.pawn.mamie.split(" ")[0] : p.name)}</span></th>`).join('')}</tr></thead><tbody>${sum(T.accStart, 'start', 'debut')}${row(T.accPricesAll, 'prices', shopArt('moulin'))}${row(T.accEggs, 'eggs', thing('oeuf'))}${row(T.accGrowth, 'growth', shopArt('glacier'))}${row(T.accFees, 'fees', '')}${row(T.accGifts, 'gifts', '')}${sum(T.accEnd, 'end', 'total')}</tbody></table>`);
+}
+// Au printemps, une grande pancarte ouvre la nouvelle année.
+function drawNewYear() {
+  $('nouvelan').hidden = S.phase !== 'spring' || Boolean(S.lesson);
+  set($('nouvelan'), `<small>${T.season.printemps}</small>${T.newYear(S.year)}`);
 }
 
 // --- Accueil
@@ -378,7 +477,14 @@ function drawEnd() {
   const h = S.ranking.length > 4 ? 90 : 102;
   const confetti = calm.matches ? '' : Array.from({ length: 34 }, (_, i) =>
     `<i class="confetti" style="left:${(i * 211) % 1900}px;background:var(--${Object.keys(TINT)[i % 5]});animation-duration:${4 + (i % 4)}s;animation-delay:${((i * 0.37) % 3).toFixed(2)}s"></i>`).join('');
-  set(f, `${confetti}<div class="gagnant"><h1>${beat ? T.grand : T.wins(names, many)}</h1>${beat ? `<h2>${T.wins(names, many)}</h2>` : ''}<p>${beat ? T.beatsMamie(names, money(gap), many) : T.mamieWins(names, gap && money(gap))}</p>${thing('podium', 'podium')}<div class="heros-tous n${winners.length}">${winners.map((w) => `<div class="heros ${w.color}"><div style="position:relative">${beat ? thing('couronne', 'couronne') : ''}${pawn(w.color, 'content')}</div></div>`).join('')}</div></div><div class="droite"><div class="rangs planche" style="--h:${h}px">${S.ranking.map((r) => `<div class="rang"><span class="no">${place(r)}</span>${pawn(r.color, place(r) === 1 || winners.includes(r) ? 'content' : 'malin')}<div><b>${r.who === 'mamie' ? T.pawn.mamie : esc(r.name)}</b><small>${info(r)}</small></div><strong>${money(r.wealth)}</strong></div>`).join('')}</div>${chart()}</div><button class="btn" id="again">${T.again}</button>`);
+  set(f, `${confetti}<div class="gagnant"><h1>${beat ? T.grand : T.wins(names, many)}</h1>${beat ? `<h2>${T.wins(names, many)}</h2>` : ''}<p>${beat ? T.beatsMamie(names, couacs(gap), many) : T.mamieWins(names, gap && couacs(gap))}</p><div class="pourquoi planche">${pawn('mamie')}<div><h3>${T.mamieIs}</h3><p>${T.mamieDid}</p>${beat ? '' : `<p>${whyMamie(first.who)}</p>`}</div></div>${thing('podium', 'podium')}<div class="heros-tous n${winners.length}">${winners.map((w) => `<div class="heros ${w.color}"><div style="position:relative">${beat ? thing('couronne', 'couronne') : ''}${pawn(w.color, 'content')}</div></div>`).join('')}</div></div><div class="droite"><div class="rangs planche" style="--h:${h}px">${S.ranking.map((r) => `<div class="rang"><span class="no">${place(r)}</span>${pawn(r.color, place(r) === 1 || winners.includes(r) ? 'content' : 'malin')}<div><b>${r.who === 'mamie' ? T.pawn.mamie.split(" ")[0] : esc(r.name)}</b><small>${info(r)}</small></div><strong>${amount(r.wealth)}</strong></div>`).join('')}</div>${chart()}</div><button class="btn" id="again">${T.again}</button>`);
+}
+// Pourquoi Mamie gagne : ce que le meilleur joueur a fait autrement qu'elle.
+function whyMamie(i) {
+  const p = S.players[i];
+  if (p.flights) return T.whyFled(esc(p.name));
+  if (p.fees >= 50) return T.whyFees(esc(p.name), couacs(p.fees));
+  return T.whyMix;
 }
 function chart() {
   const W = 960;
@@ -418,13 +524,18 @@ function atmosphere() {
 }
 
 function draw() {
+  if (!prev || prev.phase !== S.phase || shownCount(prev) !== shownCount(S)) page = null;
   stage.dataset.phase = S.phase;
-  setSeason(SEASON[S.phase]);
+  setSeason(seasonOf(S));
+  if (S.phase === 'spring') $('passage').classList.remove('passe');
+  if (prev && !S.lesson && S.phase !== 'end' && seasonOf(S) !== 'printemps' && seasonOf(prev) !== seasonOf(S)) announce(seasonOf(S));
   drawTop();
   if (S.phase !== 'lobby') drawPrices();
   drawFox();
   if (S.phase !== 'end') drawPond();
   drawNews();
+  drawClosing();
+  drawNewYear();
   drawLesson();
   drawBand();
   drawHome();
@@ -454,7 +565,7 @@ function music() {
     case 'lobby': return play('accueil', 0);
     case 'spring': return play('printemps', S.year === 1 ? 3.8 : S.year === S.years ? 4.6 : 2.2);
     case 'market': return S.lesson || !S.players.some((p) => p.ordered) ? play('ete', 2.2, 0.6) : play('marche', 0.6, 0.6); // on se parle : la musique chuchote
-    case 'reveal': return play('automne', 2, 0.85);
+    case 'reveal': case 'bilan': return summer(S) ? play('ete', 1, 0.6) : play('automne', 2, 0.85);
     case 'foxvote': return play('renard', 4.3);
     case 'foxroll': return S.foxGone ? Son.musique(null) : play('renard', 0);
     case 'winter': return play('hiver', 2.4);
@@ -476,7 +587,10 @@ function noises() {
       if (S.players.filter((p) => p.ordered).length > prev.players.filter((p) => p.ordered).length) Son.joue('pret'); else ticks();
       return;
     case 'reveal':
-      if (shownCount(S) > shownCount(prev)) news(); else ticks();
+      if (shownCount(S) > shownCount(prev)) {
+        if (summer(prev)) Son.joue('s-automne');
+        news(summer(prev) ? 1.1 : 0);
+      } else ticks();
       return;
     case 'foxvote':
       if (S.players.filter((p) => p.voted).length > prev.players.filter((p) => p.voted).length) Son.joue('bulletin'); else ticks();
@@ -491,9 +605,9 @@ function noises() {
   }
 }
 // Chaque nouvelle a sa petite scène, qui finit par une montée au marimba ou une descente au basson.
-function news() {
+function news(dans) {
   const id = newsId(S.cards[shownCount(S) - 1]);
-  Son.joue(`n-${id}`, { creux: 2.6 });
+  Son.joue(`n-${id}`, { dans, creux: 2.6 });
 }
 function ticks() {
   if (S.players.some((p, i) => p.ready && prev.players[i] && !prev.players[i].ready)) Son.joue('pret');
@@ -510,7 +624,6 @@ function opening() {
     case 'reveal': {
       const did = [S.log.some((l) => count(l.buys)) && 'achat', S.log.some((l) => count(l.sells)) && 'vente'].filter(Boolean);
       (did.length ? did : ['passe']).forEach((n, k) => Son.joue(n, { dans: k * 0.5 }));
-      Son.joue('s-automne', { dans: 1.1 });
       return;
     }
     case 'foxvote': Son.joue('renard-arrive'); return;
@@ -598,6 +711,7 @@ document.addEventListener('click', async (e) => {
   if (m === 'close') menu('');
   if (m === 'musique' || m === 'bruits' || m === 'voix') { Son.regle(m, (Son.reglages[m] + 2) % 3); mainMenu(); if (m === 'bruits') Son.joue('toc'); }
   if (m === 'screen') { menu(''); fullScreen(); }
+  if (m === 'page') turnPage(Number(b.dataset.d));
   if (m === 'skip') act({ type: 'skip' });
   if (m === 'guide') { await act({ type: 'guide', on: !S.guide }); if (!$('menu').hidden) setTimeout(mainMenu, 80); }
   if (m === 'lang') {
@@ -615,6 +729,7 @@ document.addEventListener('click', async (e) => {
 });
 addEventListener('keydown', (e) => {
   if (e.code === 'Escape') menu('');
+  if (S && (e.code === 'ArrowLeft' || e.code === 'ArrowRight') && $('menu').hidden) turnPage(e.code === 'ArrowLeft' ? -1 : 1);
   if (e.key.toLowerCase() === 'f' && !e.repeat && !e.metaKey && !e.ctrlKey) fullScreen();
   if (e.key === 'm' && !e.repeat) { const on = Son.muet() ? 2 : 0; Son.regle('musique', on); Son.regle('bruits', on); Son.regle('voix', on); if (!$('menu').hidden) menu(''); }
   if (e.code === 'Space' && !e.repeat && e.target === document.body) { e.preventDefault(); force(); }

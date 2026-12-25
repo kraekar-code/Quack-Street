@@ -9,14 +9,14 @@ const R = {
   start: 300,
   salary: 100,
   egg: 10,
-  sellFee: 30,
+  sellFee: 10,
   minPrice: 10,
   foxDrop: 30,
   foxDie: 4, // de 1 à 4 : le renard s'en va
   rebound: 40,
   foxBite: 40,
-  announced: 30, // une annonce publique n'est jamais plus forte que ça
-  startPrices: { moulin: 100, boulangerie: 100, glacier: 60 },
+  growth: { glacier: 20 }, // le Glacier garde ses œufs : chaque hiver, son prix grandit
+  startPrices: { moulin: 100, boulangerie: 100, glacier: 80 },
   eggs: { moulin: 10, boulangerie: 10, glacier: 0, panier: 10 },
   // Une seule idée à la fois, puis une année au moins pour s'y habituer.
   secretFrom: 3,
@@ -39,7 +39,7 @@ const CARD_TYPES = [
   ['glacier', -30, 4, 'Été pluvieux', 'Personne au comptoir.'],
   ['glacier', -40, 3, 'Tout a fondu', 'Le congélateur a lâché.'],
   ['soleil', 20, 4, 'Grand soleil', 'Les trois commerces montent.'],
-  ['rien', 0, 4, 'Coin-coin inutile', 'Beaucoup de bruit, aucun effet.'],
+  ['rien', 0, 2, 'Coin-coin inutile', 'Beaucoup de bruit, aucun effet.'],
 ];
 
 class RuleError extends Error {}
@@ -67,13 +67,13 @@ function buildDeck() {
 const noShares = () => ({ moulin: 0, boulangerie: 0, glacier: 0, panier: 0 });
 const newPlayer = (name, color) => ({
   name, color, cash: 0, shares: noShares(), order: null, ready: false,
-  vote: null, net: 0, fees: 0, flights: 0, history: [],
+  vote: null, net: 0, fees: 0, flights: 0, history: [], book: null,
 });
 
 function newGame(seed) {
   return {
     v: 2, phase: 'lobby', year: 0, rng: seed | 0, players: [], mamie: null,
-    guide: true, lessons: [], seen: [], foxYears: [],
+    guide: true, reading: false, lessons: [], seen: [], foxYears: [],
     prices: { ...R.startPrices }, priceLog: [], board: [], fox: false, deck: [], cards: [],
     log: [], foxRoll: null, flights: null,
   };
@@ -109,6 +109,7 @@ function start(s) {
   need(s.players.length >= 2, 'Il faut au moins 2 joueurs.');
   s.mamie = newPlayer('Mamie Colvert', 'mamie');
   s.deck = shuffle(s, buildDeck());
+  s.turn = Math.floor(random(s) * s.players.length); // qui reçoit le premier secret
   // Un renard est certain, sans que l'on sache quand ; un second est possible.
   const first = R.foxFrom + Math.floor(random(s) * 2);
   s.foxYears = [first, first + 2 + Math.floor(random(s) * 2)];
@@ -134,22 +135,22 @@ function teach(s, ...keys) {
   if (s.guide) s.lessons.push(...fresh);
 }
 
+// Deux nouvelles par an, jamais plus. D'abord publiques, puis secrètes : jamais les deux sortes à la fois.
 function deal(s) {
-  const n = s.players.length;
+  const draw = (ok) => s.deck.splice(s.deck.findIndex(ok), 1)[0];
   if (s.year < R.secretFrom) {
-    // Premières années : une nouvelle par commerce, et une bonne, connue de tous, pour se lancer.
-    const cards = shuffle(s, [...SHOPS]).map((shop, i) =>
-      s.deck.splice(s.deck.findIndex((c) => c.kind === shop && (i || c.value > 0)), 1)[0]);
-    s.cards = cards.map((c, i) => ({ ...c, owner: null, open: i === 0, shown: false }));
+    // Une bonne nouvelle annoncée à tous, puis une surprise sur un autre commerce.
+    const first = draw((c) => SHOPS.includes(c.kind) && c.value > 0);
+    const second = draw((c) => SHOPS.includes(c.kind) && c.kind !== first.kind);
+    s.cards = [first, second].map((c, i) => ({ ...c, owner: null, open: i === 0, shown: false }));
     return;
   }
-  // Une nouvelle annoncée à tous, un secret par joueur, et une surprise si l'on est deux.
-  const open = s.deck.splice(s.deck.findIndex((c) => SHOPS.includes(c.kind) && Math.abs(c.value) <= R.announced), 1);
-  const owners = s.players.map((_, i) => i).concat(n < 3 ? [null] : []);
-  s.cards = [...open.map((c) => ({ ...c, owner: null, open: true, shown: false })),
-    ...s.deck.splice(0, owners.length).map((c, i) => ({ ...c, owner: owners[i], open: false, shown: false }))];
+  // Deux joueurs reçoivent chacun un secret, à tour de rôle. Tout le monde sait qui.
+  const n = s.players.length;
+  const turn = s.turn + 2 * (s.year - R.secretFrom);
+  s.cards = [0, 1].map((k) => ({ ...draw(() => true), owner: (turn + k) % n, open: false, shown: false }));
   if (s.foxYears.includes(s.year)) {
-    Object.assign(s.cards[1 + Math.floor(random(s) * (s.cards.length - 1))], { kind: 'renard', value: -R.foxDrop, title: 'Le renard !', text: 'Tous les prix plongent.' });
+    Object.assign(s.cards[Math.floor(random(s) * 2)], { kind: 'renard', value: -R.foxDrop, title: 'Le renard !', text: 'Tous les prix plongent.' });
   }
 }
 
@@ -163,6 +164,7 @@ function startYear(s) {
   for (const p of everyone(s)) {
     p.cash += income;
     p.net = income;
+    p.book = { start: wealth(s, p), fees: p.fees, gifts: 0, growth: 0 };
     p.vote = null;
     p.order = null;
   }
@@ -174,7 +176,7 @@ function startYear(s) {
 function startMarket(s) {
   setPhase(s, 'market');
   if (s.year === R.secretFrom) teach(s, 'secret');
-  if (s.year === R.basketFrom) teach(s, 'panier');
+  if (s.year === R.basketFrom) teach(s, 'panier', 'mamie');
 }
 
 // Calcule un ordre sans l'appliquer. orders : { moulin: +2, glacier: -1, ... }
@@ -230,19 +232,25 @@ function closeMarket(s) {
   m.shares.panier += n;
   if (s.year >= R.basketFrom) s.log.push({ who: 'mamie', buys: { panier: n }, sells: {} });
   setPhase(s, 'reveal');
+  s.reading = true;
   // Le renard est toujours révélé en dernier.
   s.cards.sort((a, b) => (a.kind === 'renard') - (b.kind === 'renard'));
 }
 
 const nextCard = (s) => s.cards.findIndex((c) => !c.shown);
 
+// Une nouvelle reste affichée tant que tout le monde n'a pas fini de la lire.
 function reveal(s, pid) {
   need(s.phase === 'reveal' && !s.lessons.length, 'Rien à révéler.');
+  need(!s.reading, 'Attends un instant.');
   const i = nextCard(s);
   need(i >= 0, 'Tout est déjà révélé.');
   const c = s.cards[i];
   need(pid === null || c.owner === null || c.owner === pid, 'Ce n’est pas ta carte.');
   c.shown = true;
+  c.from = allPrices(s);
+  s.reading = true;
+  s.players.forEach((p) => { p.ready = false; });
   if (SHOPS.includes(c.kind)) move(s, c.kind, c.value);
   else if (c.kind === 'soleil') moveAll(s, c.value);
   else if (c.kind === 'renard') {
@@ -251,7 +259,9 @@ function reveal(s, pid) {
     setPhase(s, 'foxvote');
     teach(s, 'renard');
   }
+  c.to = allPrices(s);
   note(s);
+  c.at = s.priceLog.length;
   rank(s);
 }
 
@@ -291,7 +301,21 @@ function startWinter(s) {
     p.net = ASSETS.reduce((t, a) => t + p.shares[a] * R.eggs[a], 0);
     p.cash += p.net;
   }
+  // Le Glacier ne pond pas : ce qu'il gagne reste dedans, et son prix monte.
+  Object.entries(R.growth).forEach(([a, n]) => {
+    move(s, a, n);
+    everyone(s).forEach((p) => { p.book.growth = p.shares[a] * n; });
+  });
+  note(s);
   rank(s);
+}
+
+// Le compte de l'année : d'où vient chaque Couac entre le salaire et l'hiver.
+function account(s, p) {
+  const { start, gifts, growth } = p.book;
+  const end = wealth(s, p);
+  const fees = p.book.fees - p.fees;
+  return { start, prices: end - start - p.net - growth - fees - gifts, growth, eggs: p.net, fees, gifts, end };
 }
 
 function endYear(s) {
@@ -309,12 +333,14 @@ function give(s, pid, to, amount) {
   need(s.players[pid].cash >= amount, 'Pas assez d’argent.');
   s.players[pid].cash -= amount;
   s.players[to].cash += amount;
+  s.players[pid].book.gifts -= amount;
+  s.players[to].book.gifts += amount;
 }
 
 // « Prêt » : la partie avance quand tout le monde a suivi.
 function canReady(s) {
-  if (s.lessons.length || s.phase === 'spring' || s.phase === 'winter') return true;
-  if (s.phase === 'reveal') return nextCard(s) < 0;
+  if (s.lessons.length || ['spring', 'bilan', 'winter'].includes(s.phase)) return true;
+  if (s.phase === 'reveal') return s.reading;
   if (s.phase === 'foxroll') return s.foxRoll !== null;
   return false;
 }
@@ -328,7 +354,14 @@ function advance(s) {
     s.lessons.shift();
     s.players.forEach((p) => { p.ready = false; });
   } else if (s.phase === 'spring') startMarket(s);
-  else if (s.phase === 'reveal' || s.phase === 'foxroll') startWinter(s);
+  else if (s.phase === 'reveal') {
+    s.reading = false;
+    s.players.forEach((p) => { p.ready = false; });
+    const i = nextCard(s);
+    if (i < 0) setPhase(s, 'bilan');
+    else if (s.cards[i].owner === null) reveal(s, null);
+  } else if (s.phase === 'foxroll') setPhase(s, 'bilan');
+  else if (s.phase === 'bilan') startWinter(s);
   else if (s.phase === 'winter') endYear(s);
 }
 
@@ -354,6 +387,9 @@ function ranking(s) {
 }
 
 // Ce qu'un écran a le droit de voir. pids : joueurs tenus par l'appareil ([] pour la TV).
+// Mamie joue depuis le début, mais n'entre au classement qu'après s'être présentée.
+const metMamie = (s) => s.phase === 'end' || (s.seen.includes('mamie') && !s.lessons.includes('mamie'));
+
 function view(s, pids) {
   const mine = new Set(pids);
   const over = s.phase === 'end';
@@ -368,25 +404,26 @@ function view(s, pids) {
     };
     if (own || over) v.cash = p.cash;
     if (own) v.order = p.order;
+    if (s.phase === 'winter') v.account = account(s, p);
     if (over) Object.assign(v, { history: p.history, fees: p.fees, flights: p.flights });
     return v;
   };
-  const next = s.phase === 'reveal' ? nextCard(s) : -1;
+  const next = s.phase === 'reveal' && !s.reading ? nextCard(s) : -1;
   return {
     phase: s.phase, year: s.year, years: R.years, prices: allPrices(s), onSale: onSale(s), priceLog: s.priceLog,
     guide: s.guide, lesson: s.lessons[0] || null, opening: OPENING.indexOf(s.lessons[0]) + 1, openings: OPENING.length, seen: s.seen,
     fox: s.fox, foxRoll: s.foxRoll, foxGone: s.foxRoll !== null && s.foxRoll <= R.foxDie, flights: s.flights, log: s.log,
     canReady: canReady(s),
+    holders: s.cards.map((c) => c.owner).filter((o) => o !== null),
     nextCard: next < 0 ? null : { owner: s.cards[next].owner },
     players: s.players.map(pub),
-    // Mamie joue depuis le début, mais ne se montre qu'avec le Grand Panier.
-    mamie: s.mamie && (over || s.year >= R.basketFrom) ? pub(s.mamie, 'mamie') : null,
+    mamie: s.mamie && metMamie(s) ? pub(s.mamie, 'mamie') : null,
     cards: s.cards.map((c) => (c.shown || c.open || (c.owner !== null && mine.has(c.owner))
       ? { ...c } : { owner: c.owner, shown: false })),
     board: s.year ? everyone(s).map((p, i) => ({ who: i < s.players.length ? i : 'mamie', color: p.color, total: s.board[i], trend: s.board[i] - p.history[p.history.length - 1] }))
-      .filter((x) => x.who !== 'mamie' || over || s.year >= R.basketFrom).sort((x, y) => y.total - x.total) : [],
+      .filter((x) => x.who !== 'mamie' || metMamie(s)).sort((x, y) => y.total - x.total) : [],
     ranking: over ? ranking(s) : null,
-    rules: { start: R.start, salary: R.salary, egg: R.egg, sellFee: R.sellFee, eggs: R.eggs, foxDrop: R.foxDrop, foxDie: R.foxDie, rebound: R.rebound, foxBite: R.foxBite },
+    rules: { start: R.start, salary: R.salary, egg: R.egg, sellFee: R.sellFee, eggs: R.eggs, growth: R.growth, foxDrop: R.foxDrop, foxDie: R.foxDie, rebound: R.rebound, foxBite: R.foxBite },
   };
 }
 
