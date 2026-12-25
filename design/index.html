@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La Mare en boîte · Couac Street</title>
+<link rel="stylesheet" href="maquettes.css">
+<header><strong>Couac Street</strong><span>La Mare en boîte</span><nav>
+<button data-page="tv" aria-pressed="true">Télévision</button>
+<button data-page="mobile">Téléphones</button>
+<button data-page="atlas">Atelier</button></nav></header>
+<main>
+<section id="tv">
+<div class="toolbar"><nav id="scenes"></nav><select id="story" aria-label="Choisir une nouvelle" hidden></select><button id="zoom">Plein écran</button></div>
+<div id="frame"><div id="stage" aria-live="polite"></div></div>
+<footer>Maquettes de présentation · Données fictives <span>← → &nbsp; Changer de scène</span></footer>
+</section>
+<section id="mobile" hidden><div class="handsets">
+<article class="phone" id="secret">
+<div class="user"></div><h1>Ta nouvelle</h1>
+<div class="card" id="back"><div class="seal"><i></i></div><h2>Bec cousu !</h2><p>Garde ton écran près de toi.</p></div>
+<div class="card" id="front" hidden></div>
+<button id="hold" class="primary">Maintiens pour voir</button>
+<small>Relâche pour cacher.</small>
+</article>
+<article class="phone" id="trade">
+<div class="user"></div><h1>Ton marché</h1>
+<div class="toggle"><button aria-pressed="true">Acheter</button><button aria-pressed="false">Vendre</button></div>
+<div id="list"></div>
+<p id="cash"></p><button id="ok" class="primary">Confirmer</button>
+<small aria-live="polite" id="tradeMsg"></small>
+</article>
+<article class="phone" id="vote">
+<div class="user"></div><h1>Le renard !</h1>
+<img class="beast" src="personnages/renard-malin.svg" alt="">
+<p>Que fais-tu de tes parts ?</p>
+<div id="choices"><button>Rester<small>Je garde mes parts.</small></button>
+<button>S’envoler<small>Je vends tout. Pas d’achat l’été prochain.</small></button></div>
+<button id="voteOk" class="primary" disabled>Valider mon vote</button>
+<small id="voteMsg" aria-live="polite">Ton choix reste secret.</small>
+</article>
+</div><footer>Simulation locale · Aucun vote, ordre ou paiement envoyé.</footer></section>
+<section id="atlas" hidden></section>
+</main><script src="maquettes.js"></script></html>
