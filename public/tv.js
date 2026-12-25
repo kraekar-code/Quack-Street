@@ -585,7 +585,7 @@ function menu(html) {
   if (html) { m.innerHTML = `<div class="planche">${html}<button class="btn" data-m="close">${T.close}</button></div>`; m.querySelector('button').focus(); }
 }
 function mainMenu() {
-  menu(`<h2>${T.menu}</h2>${S.phase === 'lobby' ? '' : S.players.map((p, i) => `<button class="btn doux" data-m="phone" data-i="${i}">${T.changePhone(esc(p.name))}</button>`).join('')}<div class="deux"><button class="btn doux" data-m="musique">${T.musicLevel(Son.reglages.musique)}</button><button class="btn doux" data-m="bruits">${T.noiseLevel(Son.reglages.bruits)}</button></div><button class="btn doux" data-m="screen">${T.full}</button><button class="btn doux" data-m="lang">${T.other}</button><button class="btn doux" data-m="new">${T.quit}</button>`);
+  menu(`<h2>${T.menu}</h2>${S.phase === 'lobby' ? '' : S.players.map((p, i) => `<button class="btn doux" data-m="phone" data-i="${i}">${T.changePhone(esc(p.name))}</button>`).join('')}<div class="deux"><button class="btn doux" data-m="musique">${T.musicLevel(Son.reglages.musique)}</button><button class="btn doux" data-m="bruits">${T.noiseLevel(Son.reglages.bruits)}</button></div><button class="btn doux" data-m="voix">${T.voiceLevel(Son.reglages.voix)}</button><button class="btn doux" data-m="screen">${T.full}</button><button class="btn doux" data-m="lang">${T.other}</button><button class="btn doux" data-m="new">${T.quit}</button>`);
 }
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button');
@@ -597,7 +597,7 @@ document.addEventListener('click', async (e) => {
   else if (b.id === 'menuBtn') mainMenu();
   const m = b.dataset.m;
   if (m === 'close') menu('');
-  if (m === 'musique' || m === 'bruits') { Son.regle(m, (Son.reglages[m] + 2) % 3); mainMenu(); if (m === 'bruits') Son.joue('toc'); }
+  if (m === 'musique' || m === 'bruits' || m === 'voix') { Son.regle(m, (Son.reglages[m] + 2) % 3); mainMenu(); if (m === 'bruits') Son.joue('toc'); }
   if (m === 'screen') { menu(''); document.documentElement.requestFullscreen?.().catch(() => {}); }
   if (m === 'lang') {
     const next = LANG === 'en' ? 'fr' : 'en';
@@ -614,7 +614,7 @@ document.addEventListener('click', async (e) => {
 });
 addEventListener('keydown', (e) => {
   if (e.code === 'Escape') menu('');
-  if (e.key === 'm' && !e.repeat) { const on = Son.muet() ? 2 : 0; Son.regle('musique', on); Son.regle('bruits', on); if (!$('menu').hidden) menu(''); }
+  if (e.key === 'm' && !e.repeat) { const on = Son.muet() ? 2 : 0; Son.regle('musique', on); Son.regle('bruits', on); Son.regle('voix', on); if (!$('menu').hidden) menu(''); }
   if (e.code === 'Space' && !e.repeat && e.target === document.body) { e.preventDefault(); force(); }
 });
 

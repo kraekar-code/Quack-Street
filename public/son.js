@@ -6,11 +6,11 @@ const Son = (() => {
   // un peu plus long : sa résonance recouvre la reprise, qui ne s'entend donc pas.
   const BOUCLES = { accueil: 65.0847, printemps: 29.0909, ete: 38.4, marche: 71.1111, automne: 41.7391, renard: 32, hiver: 51.4286, victoire: 45.7143, mamie: 38.4 };
   const FORCE = [0, 0.4, 1]; // coupé, doux, fort
-  const reglages = { musique: 2, bruits: 2 };
+  const reglages = { musique: 2, bruits: 2, voix: 2 };
   try { Object.assign(reglages, JSON.parse(localStorage.getItem('couac:son'))); } catch { /* stockage indisponible */ }
 
   let ctx = null;
-  let bus; // { musique, creux, bruits }
+  let bus; // { musique, parole, creux, bruits, voix }
   let onChange = () => {};
   const sons = new Map(); // nom -> promesse de son décodé
   const pret = new Map(); // nom -> son décodé, pour partir sans attendre
@@ -31,14 +31,16 @@ const Son = (() => {
     limite.connect(ctx.destination);
     const noeud = (vers) => { const g = ctx.createGain(); g.connect(vers); return g; };
     const musique = noeud(limite);
-    bus = { musique, creux: noeud(musique), bruits: noeud(limite) };
+    const parole = noeud(musique); // baisse tant que le guide parle
+    bus = { musique, parole, creux: noeud(parole), bruits: noeud(limite), voix: noeud(limite) };
     bus.musique.gain.value = 0.8 * FORCE[reglages.musique];
     bus.bruits.gain.value = FORCE[reglages.bruits];
+    bus.voix.gain.value = FORCE[reglages.voix];
     ctx.addEventListener('statechange', () => { if (actif()) rejoins(); onChange(); });
     return true;
   }
   const actif = () => Boolean(ctx) && ctx.state === 'running';
-  const muet = () => !reglages.musique && !reglages.bruits;
+  const muet = () => !reglages.musique && !reglages.bruits && !reglages.voix;
   function reveille() {
     if (ouvre() && !actif()) ctx.resume().catch(() => {});
   }
@@ -80,6 +82,39 @@ const Son = (() => {
     g.cancelScheduledValues(ctx.currentTime);
     g.setTargetAtTime(0.25, t, 0.08);
     g.setTargetAtTime(1, t + duree, 0.5);
+  }
+
+  // --- La voix du guide : une phrase à la fois, la musique baisse dessous.
+  let phrase = null; // celle qu'on entend, ou qu'on attend
+  function dit(nom, { dans = 0 } = {}) {
+    tais();
+    if (!actif() || !reglages.voix) return;
+    const p = { debut: ctx.currentTime + dans };
+    phrase = p;
+    charge(nom).then((son) => {
+      sons.delete(nom); pret.delete(nom); // on ne garde pas des minutes de parole en mémoire
+      if (phrase !== p) return;
+      if (!son || !actif()) { phrase = null; onChange(); return; }
+      const t = Math.max(p.debut, ctx.currentTime);
+      p.source = ctx.createBufferSource();
+      p.gain = ctx.createGain();
+      p.source.buffer = son;
+      p.source.connect(p.gain).connect(bus.voix);
+      p.source.onended = () => { if (phrase === p) tais(); };
+      p.source.start(t);
+      bus.parole.gain.setTargetAtTime(0.22, Math.max(ctx.currentTime, t - 0.25), 0.1);
+      onChange();
+    });
+  }
+  function tais() {
+    const p = phrase;
+    phrase = null;
+    if (!p || !p.source) return;
+    p.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+    try { p.source.stop(ctx.currentTime + 0.2); } catch { /* déjà finie */ }
+    bus.parole.gain.cancelScheduledValues(ctx.currentTime);
+    bus.parole.gain.setTargetAtTime(1, ctx.currentTime, 0.4);
+    onChange();
   }
 
   // --- Musique : une seule à la fois, en fondu.
@@ -134,6 +169,7 @@ const Son = (() => {
         if (!valeur && enCours) { eteins(enCours, 0.3); enCours = null; } else if (actif()) rejoins();
       }
     }
+    if (quoi === 'voix' && !valeur) tais();
     onChange();
   }
 
@@ -142,11 +178,11 @@ const Son = (() => {
   document.addEventListener('visibilitychange', () => { if (ctx && !document.hidden && !actif()) reveille(); });
 
   return {
-    joue, musique, regle, reglages, actif, muet, reveille,
+    joue, dit, tais, musique, regle, reglages, actif, muet, reveille,
     // Prépare des bruitages d'avance. Tente aussi de démarrer sans geste, si le navigateur le permet.
     prepare(noms) { if (ouvre()) noms.forEach(charge); },
     surChangement(f) { onChange = f; },
     // Pour les tests : ce qui sort vraiment.
-    get etat() { return { musique: enCours && enCours.voulue.nom, ctx, sortie: bus }; },
+    get etat() { return { musique: enCours && enCours.voulue.nom, parle: Boolean(phrase), ctx, sortie: bus }; },
   };
 })();
