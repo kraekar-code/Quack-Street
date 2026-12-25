@@ -465,9 +465,11 @@ function cue() {
 let said = null;
 let foxYear = 0; // l'année où la leçon a déjà annoncé le renard
 function speak(wait) {
+  if (hasFilm() && !film) return Son.tais(); // le renard entre en scène, sa vidéo suit
   let ids = [];
   const c = S.phase === 'reveal' && lastCard();
-  if (S.lesson) ids = [...GUIDE.lessons[S.lesson][1].map((_, i) => `lecon-${S.lesson}-${i + 1}`), ...(GUIDE.real[S.lesson] ? [`lecon-${S.lesson}-vrai`] : [])];
+  if (toldByFilm()) ids = []; // Mamie parle déjà dans la vidéo
+  else if (S.lesson) ids = [...GUIDE.lessons[S.lesson][1].map((_, i) => `lecon-${S.lesson}-${i + 1}`), ...(GUIDE.real[S.lesson] ? [`lecon-${S.lesson}-vrai`] : [])];
   else if (S.phase === 'end') ids = [winner().grand ? 'fin-couac' : 'fin-mamie'];
   else {
     if (S.phase === 'foxvote' && foxYear !== S.year) ids.push('nouvelle-renard');
@@ -477,7 +479,7 @@ function speak(wait) {
     if (S.phase === 'winter') ids.push(S.stand.growth ? 'glacier-grandit' : 'glacier-attend');
   }
   if (S.lesson === 'renard') foxYear = S.year;
-  const key = `${S.year}/${S.phase}/${ids}/${c ? shownCount(S) : ''}`;
+  const key = `${S.year}/${S.phase}/${S.lesson}/${ids}/${c ? shownCount(S) : ''}`;
   if (key === said) return;
   const fresh = said === null;
   said = key;
@@ -493,15 +495,57 @@ function drawBand() {
   const crowd = listed ? `<div class="attente">${S.players.map((p) => `<span class="${waitsFor(p) ? '' : 'fait'}" style="--p:var(--${p.color})">${pawn(p.color)}</span>`).join('')}</div>` : '';
   set($('bandeau'), `<div class="mamie">${pawn('mamie', S.phase === 'foxvote' ? 'malin' : 'content')}</div><div class="parole planche">${c.die ? die(c.die) : ''}<div class="txt"><h2>${c.t}</h2><p>${c.p}</p></div>${crowd}${c.skip ? `<button class="btn doux tout" data-m="skip">${T.skipAll}</button>` : ''}<button class="btn doux" id="force">${T.force}<small>${T.space}</small></button></div>`);
 }
+// --- Les vidéos : une par notion, jouée en grand quand la leçon s'ouvre. Ensuite, la leçon écrite reste affichée.
+const FILMS = ['bienvenue', 'secret', 'glacier', 'panier', 'mamie', 'renard', 'patron', 'becs', 'metiers', 'durs', 'emprunt'];
+let film = null; // { lesson, on, failed }
+const hasFilm = () => Boolean(S.lesson) && LANG === 'fr' && FILMS.includes(S.lesson);
+const filmOn = () => Boolean(film && film.on);
+const toldByFilm = () => Boolean(film && film.lesson === S.lesson && !film.failed);
+function playFilm() {
+  const f = { lesson: S.lesson, on: true, failed: false };
+  film = f;
+  const v = $('film').querySelector('video');
+  const lost = (e) => { if (film !== f || !f.on || (e && e.name === 'AbortError')) return; f.failed = true; closeFilm(); };
+  v.onended = () => { if (film === f) closeFilm(); };
+  v.onerror = () => lost();
+  document.activeElement?.blur(); // la barre d'espace doit passer la vidéo, pas la relancer
+  Son.tais();
+  Son.musique(null);
+  set($('film').querySelector('button'), `${T.filmStop}<small>${T.space}</small>`);
+  v.volume = [0, 0.4, 1][Son.reglages.voix];
+  v.muted = !Son.reglages.voix;
+  v.src = `video/${LANG}/${S.lesson}.mp4`;
+  $('film').hidden = false;
+  // Sans geste préalable, le navigateur refuse le son : la leçon écrite prend le relais.
+  const p = v.play();
+  if (p) p.catch(lost);
+}
+function closeFilm() {
+  if (!filmOn()) return;
+  film.on = false;
+  const v = $('film').querySelector('video');
+  v.pause();
+  v.removeAttribute('src');
+  v.load();
+  $('film').hidden = true;
+  if (S) { music(); drawLesson(); speak(0); }
+}
+function drawFilm(lessonOpen) {
+  if (film && film.lesson !== S.lesson) { closeFilm(); film = null; }
+  if (!lessonOpen || film || !hasFilm()) return;
+  if (calm.matches) film = { lesson: S.lesson, on: false, failed: true }; // animations réduites : à la demande
+  else playFilm();
+}
 function drawLesson() {
   const el = $('lecon');
   // Le renard fait d'abord son entrée ; l'explication vient après.
   const on = S.lesson && !(S.lesson === 'renard' && Date.now() < panicUntil);
   el.hidden = !on;
   stage.classList.toggle('explique', Boolean(on));
+  drawFilm(on);
   if (!on) { delete el.dataset.html; return; }
   const [title, lines] = GUIDE.lessons[S.lesson];
-  set(el, `${S.opening ? `<span class="page">${T.opening(S.opening, S.openings)}</span>` : ''}<h1>${title}</h1><div class="schema ${S.lesson}">${sketch(S.lesson, S.rules)}</div><ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul>${GUIDE.real[S.lesson] ? `<p class="vrai">${GUIDE.real[S.lesson]}</p>` : ''}`);
+  set(el, `${S.opening ? `<span class="page">${T.opening(S.opening, S.openings)}</span>` : ''}${hasFilm() ? `<button class="btn doux revoir" data-m="film"><i>▶</i>${toldByFilm() ? T.filmAgain : T.filmSee}</button>` : ''}<h1>${title}</h1><div class="schema ${S.lesson}">${sketch(S.lesson, S.rules)}</div><ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul>${GUIDE.real[S.lesson] ? `<p class="vrai">${GUIDE.real[S.lesson]}</p>` : ''}`);
 }
 
 // --- Les nouvelles : une seule à la fois, en grand.
@@ -856,6 +900,7 @@ function winner() {
 }
 // Une musique par moment clé. `dans` laisse finir le petit signal qui ouvre la phase.
 function music() {
+  if (filmOn()) return Son.musique(null); // la vidéo a sa propre musique
   const last = S.year === S.years ? 1.05 : 1; // la dernière année presse un peu le pas
   const fresh = prev && prev.phase !== S.phase;
   const play = (name, dans, volume = 1, vitesse = last) => Son.musique(name, { dans: fresh ? dans : 0, volume, vitesse });
@@ -875,7 +920,7 @@ function music() {
 }
 function noises() {
   music();
-  if (!prev) return;
+  if (!prev || filmOn()) return;
   if (S.phase !== prev.phase || S.year !== prev.year) return opening();
   switch (S.phase) {
     case 'lobby':
@@ -960,6 +1005,7 @@ async function post(url, body) {
 const act = (body) => post(`/api/act?code=${room.code}`, { host: room.host, ...body });
 let busy = false;
 async function force() {
+  if (filmOn()) return closeFilm(); // la vidéo d'abord, la leçon ensuite
   if (busy || held || !S || ['lobby', 'end'].includes(S.phase)) return;
   if (finale && finale.act === 1 && !finale.over && !lastYear()) { endHarvestShow(); ranksNow(); return; }
   busy = true;
@@ -1052,6 +1098,8 @@ document.addEventListener('click', async (e) => {
     setTimeout(extrasMenu, 80);
   }
   if (m === 'skip') act({ type: 'skip' });
+  if (m === 'film' && hasFilm()) playFilm();
+  if (m === 'filmStop') closeFilm();
   if (m === 'guide') { await act({ type: 'guide', on: !S.guide }); if (!$('menu').hidden) setTimeout(mainMenu, 80); }
   if (m === 'lang') {
     const next = LANG === 'en' ? 'fr' : 'en';

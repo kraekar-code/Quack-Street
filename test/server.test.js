@@ -48,3 +48,24 @@ test('une TV et deux téléphones jouent ensemble', async (t) => {
   assert.equal((await fetch(`${base}/%2e%2e/engine.js`)).status, 404);
   assert.equal((await fetch(`${base}/api/events?code=ZZZZ`)).status, 404);
 });
+
+test('une vidéo se lit par morceaux, comme Safari le demande', async (t) => {
+  const server = createServer();
+  await new Promise((r) => server.listen(0, r));
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const url = `http://localhost:${server.address().port}/video/fr/secret.mp4`;
+  const file = require('node:fs').readFileSync(require('node:path').join(__dirname, '../public/video/fr/secret.mp4'));
+  const get = async (range) => { const r = await fetch(url, range ? { headers: { Range: range } } : {}); return { r, data: Buffer.from(await r.arrayBuffer()) }; };
+  const all = await get();
+  assert.equal(all.r.status, 200);
+  assert.equal(all.r.headers.get('content-type'), 'video/mp4');
+  assert.ok(all.data.equals(file));
+  const two = await get('bytes=0-1');
+  assert.equal(two.r.status, 206);
+  assert.equal(two.r.headers.get('content-range'), `bytes 0-1/${file.length}`);
+  assert.ok(two.data.equals(file.subarray(0, 2)));
+  assert.ok((await get('bytes=100-')).data.equals(file.subarray(100)));
+  assert.ok((await get('bytes=-50')).data.equals(file.subarray(-50)));
+  assert.equal((await get(`bytes=${file.length}-`)).r.status, 416);
+  assert.equal((await fetch(url.replace('secret', 'absente'))).status, 404);
+});

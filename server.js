@@ -11,7 +11,7 @@ const G = require('./engine');
 const PUBLIC = path.join(__dirname, 'public');
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.txt': 'text/plain; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.txt': 'text/plain; charset=utf-8', '.mp4': 'video/mp4',
 };
 // Les quatre canards à choisir.
 const PAWNS = ['bivouac', 'rafale', 'cire', 'volt'];
@@ -179,7 +179,7 @@ function createServer({ saveFile = null } = {}) {
         json(res, 200, out);
         return broadcast(room);
       }
-      return serveFile(url.pathname, res);
+      return serveFile(url.pathname, res, req.headers.range);
     } catch (e) {
       if (e instanceof G.RuleError) return json(res, 400, { error: e.message });
       console.error(e);
@@ -187,15 +187,36 @@ function createServer({ saveFile = null } = {}) {
     }
   });
 
-  function serveFile(name, res) {
+  function serveFile(name, res, range) {
     if (name === '/') name = '/tv.html';
     if (name === '/j') name = '/phone.html';
     const file = path.join(PUBLIC, path.normalize(name));
     if (!file.startsWith(PUBLIC + path.sep) || !TYPES[path.extname(file)]) return json(res, 404, { error: 'Introuvable.' });
+    if (path.extname(file) === '.mp4') return serveVideo(file, res, range);
     fs.readFile(file, (err, data) => {
       if (err) return json(res, 404, { error: 'Introuvable.' });
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': /^\/(art|son)\//.test(name) ? 'max-age=3600' : 'no-cache' });
       res.end(data);
+    });
+  }
+  // Safari ne lit une vidéo que si le serveur sait en donner un morceau.
+  function serveVideo(file, res, range) {
+    fs.stat(file, (err, info) => {
+      if (err || !info.isFile()) return json(res, 404, { error: 'Introuvable.' });
+      const size = info.size;
+      const head = { 'Content-Type': TYPES['.mp4'], 'Accept-Ranges': 'bytes', 'Cache-Control': 'max-age=3600' };
+      const m = /^bytes=(\d*)-(\d*)$/.exec(range || '');
+      let start = 0;
+      let end = size - 1;
+      if (m && (m[1] || m[2])) {
+        if (m[1]) { start = Number(m[1]); if (m[2]) end = Math.min(end, Number(m[2])); } else start = Math.max(0, size - Number(m[2]));
+        if (start > end) { res.writeHead(416, { 'Content-Range': `bytes */${size}` }); return res.end(); }
+        res.writeHead(206, { ...head, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
+      } else res.writeHead(200, { ...head, 'Content-Length': size });
+      const flow = fs.createReadStream(file, { start, end });
+      flow.on('error', () => res.destroy());
+      res.on('close', () => flow.destroy());
+      flow.pipe(res);
     });
   }
   return server;
