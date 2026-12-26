@@ -81,7 +81,7 @@ details .secret{margin:16px auto 14px}
 .rangee h3{font-size:20px;line-height:1.05}
 .rangee small{font-size:15px;line-height:1.1;color:var(--soft);display:block}
 .ardoisine{position:relative;background:linear-gradient(160deg,#2c3a38,#1a2523);color:#f7f0dc;border:4px solid #b98647;border-radius:10px;text-align:center;padding:3px 4px 4px;line-height:1;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center}
-.ardoisine span{font-size:13px;color:#c9c4ac}.ardoisine b{font-size:28px;font-weight:900}
+.ardoisine span{font-size:13px;color:#c9c4ac}.ardoisine b{font-size:26px;font-weight:900;white-space:nowrap}
 .ardoisine svg{width:78px;height:26px;margin-top:2px}
 .oeufine{position:relative;height:84px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center}
 .oeufine .objet{position:absolute;top:0;height:60px;width:auto}
@@ -186,7 +186,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 @media (max-width:359px){
   .rangee{grid-template-columns:36px minmax(0,1fr) 74px 54px;gap:5px;padding:9px 9px 11px}.rangee h3{font-size:17px}.rangee .art{width:38px}
   .gazette article{grid-template-columns:50px 1fr auto;gap:8px}.gazette article>img{width:50px;height:50px}.gazette h2{font-size:20px}.gazette p{font-size:14px}.gazette .effet .var{font-size:21px}
-  .meteo-ligne{grid-template-columns:1fr;gap:6px}
+  .meteo-ligne{grid-template-columns:1fr;gap:6px}.prevision p span{font-size:19px;gap:4px}
   .secret .dos{grid-template-columns:84px 1fr;gap:1px 10px;padding:4px 8px}.secret .dos .lettre{width:84px;height:60px}.secret .dos b{font-size:19px}.secret .dos span:not(.lettre){font-size:15px}
   .choix{grid-template-columns:62px 1fr auto}.choix .pion{width:62px;height:auto}
   .somme strong{font-size:19px}.somme small{font-size:13px}.somme{gap:3px}.somme>span{padding:5px 1px 6px}.somme em{font-size:10px}
@@ -242,3 +242,53 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 .lots{grid-column:1/-1;display:flex;gap:10px}.lots span{flex:1 1 0;min-width:0;display:flex;gap:5px}.lots span:empty{visibility:hidden}
 .lots button{flex:1 1 auto;min-width:0;min-height:44px;padding:4px 3px 6px;border-radius:12px;font-size:15px;font-weight:900;color:var(--ink);background:#fff6df;box-shadow:inset 0 0 0 2px #c9a469;white-space:nowrap}
 .centre{text-align:center}
+
+/* La barre du haut : ce que la partie attend de moi, toujours sous les yeux */
+.haut{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:6;display:grid;gap:10px;padding-bottom:6px}
+#tabs:not(:empty)+main .haut{top:8px}
+.haut .bourse{position:static}
+.haut .btn{min-height:66px;font-size:24px}
+.haut .btn:not(.doux):not(:disabled){animation:appel 1.3s ease-in-out infinite}
+.haut .btn:not(.doux):not(:disabled)::before{content:"";flex:none;width:.62em;height:.7em;margin-right:.45em;display:inline-block;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+.haut .btn.doux{font-size:20px;min-height:58px}
+@keyframes appel{0%,100%{box-shadow:inset 0 2px 0 #fff3cd,0 5px 0 #a8691b,0 9px 12px #0004,0 0 0 0 #ffca54}50%{filter:brightness(1.12);box-shadow:inset 0 2px 0 #fff3cd,0 5px 0 #a8691b,0 9px 12px #0004,0 0 0 9px #ffca5488}}
+.haut.calme{background:#0c2925;border-radius:18px;padding:12px 14px;box-shadow:inset 0 0 0 2px #2a5248,0 8px 14px #0005}
+.haut.calme p{color:#ecdcb4;font-size:18px;text-align:center}
+/* Ce que mes parts ont coûté, et ce que j'y gagne */
+.gagne{font-size:22px;font-weight:900;text-align:right;line-height:1;white-space:nowrap}.gagne small{display:block;font-size:14px;margin-top:3px;color:inherit}
+.parts .gagne small{color:inherit;font-size:14px}.parts div>span small{display:block}
+.parts div{padding:6px 0}.parts div+div{border-top:2px solid #d9b57a}
+.parts .somme-parts{grid-template-columns:1fr auto}.somme-parts .gagne{font-size:27px}
+.bilan-parts{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;border-radius:12px;background:#fffaf0;box-shadow:inset 0 0 0 2px #dcb67a;font-size:16px;line-height:1.2}
+.liste li small{display:block;font-size:15px}
+/* Les brevets du patron */
+.brevet{grid-column:1/-1;display:grid;grid-template-columns:54px 1fr;gap:6px 10px;align-items:center;padding:10px;border-radius:14px;background:#e9e3f5;box-shadow:inset 0 0 0 2px #8f7fb8}
+.brevet.on{background:#fff6de;box-shadow:inset 0 0 0 4px var(--honey)}
+.brevet .outil{width:54px;height:54px}.brevet div b{font:20px/1.1 var(--titre);display:block}.brevet small{font-size:15px;line-height:1.2;color:var(--ink)}.brevet em{font-style:normal;font-size:15px;color:var(--up);display:block}
+.brevet button{grid-column:1/-1;display:flex;justify-content:center;gap:10px;min-height:48px;align-items:center;border-radius:12px;font-weight:900;font-size:17px;background:linear-gradient(#fffdf5,#dcd0f2);box-shadow:inset 0 2px 0 #fff,0 4px 0 #8f7fb8}
+.brevet button:disabled{background:#d8d2e2;box-shadow:inset 0 0 0 2px #aaa0bd;color:#5d5270}
+.chefferie .outil{width:34px;height:34px;filter:none!important}
+.bec em{font-style:normal;font-size:15px;line-height:1.2;color:#7a3d12;display:block;margin-top:3px}
+.nid.or small{font-size:15px;color:var(--ink)}
+.brevetmini .outil{width:2.4em;height:2.4em}
+/* Le Grand Panier : de l'osier et une nappe à carreaux, pas une boutique */
+.rangee.panier{background:linear-gradient(#fff8e6f2,#fff8e6f2),repeating-conic-gradient(#d8432f 0 25%,#fff 0 50%) 0 0/28px 28px;border:4px solid #b57a3a;outline:3px dashed #7a4a21;outline-offset:-9px;padding:16px 16px 18px}
+.rangee.panier.bouge{background:linear-gradient(#ffe9adf2,#ffdb83f2),repeating-conic-gradient(#d8432f 0 25%,#fff 0 50%) 0 0/28px 28px}
+.trio{display:flex;gap:4px;align-items:center;font-size:14px;color:var(--soft);line-height:1.1}.trio .art,.trio .art.moulin,.trio .art.glacier{width:24px;margin:0}
+/* L'entrée en bourse */
+.firme .outil{display:block;margin:auto;width:96px;height:96px}
+.carte.jour{display:grid;justify-items:center;align-content:start;gap:8px;text-align:center}.carte.jour .outil{width:150px;height:150px}.carte.jour h3{font-size:27px}
+.mises{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mises button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:96px;padding:8px 4px;border:5px solid transparent;border-radius:18px}
+.mises b{font:400 34px/1 var(--titre)}.mises small{font-size:16px;font-weight:900;color:var(--soft)}
+.mises .on{border-color:var(--honey);background:linear-gradient(#ffe9ad,#ffdb83)}.mises button:disabled{opacity:.45}
+.cotation{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.cotation .journees{font-size:16px}.cotation .journees .var{font-size:22px}.cotation .journees .lettre{zoom:.36}
+/* Le prêt à la ville : un parchemin officiel, à côté du Grand Panier à carreaux */
+.rangee.ville{background:linear-gradient(#f6ecd0,#ead9ac);border:4px double #6d5a9c;outline:0}
+.rangee.ville.bouge{background:linear-gradient(#fff2c4,#ffe08a)}
+.rangee.ville>.outil{width:48px;height:48px}
+.rangee.ville .ardoisine small{color:#e8dfc4;font-size:12px}
+.contrat{grid-column:1/-1;font-size:16px;line-height:1.25;color:var(--ink)}
+.parts .pret .outil,.ville-paie .outil{width:40px;height:40px}.vente>.outil{width:44px;height:44px}
+.moi .metier{grid-column:1/-1;justify-self:start;font-size:18px;margin-top:4px}.moi .metier b{font-size:18px;line-height:1.25;overflow:visible}.moi .metier em{font-size:15px;color:var(--up)}
+@media (max-width:374px){.rangee.ville>.outil{width:36px;height:36px}.cotation .journees .var{font-size:17px}.mises small{font-size:14px}}

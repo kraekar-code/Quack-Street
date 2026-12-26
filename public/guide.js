@@ -75,6 +75,26 @@ const GUIDE = (LANG === 'en' ? {
       'Pinch some money, read a secret, buy a share off someone... Choose in secret, then everything happens at once.',
       'A duck can only be targeted once a year, and never the last one in the ranking.',
     ]],
+    brevet: ['Patents', [
+      'Bosses can now file a patent: an invention for their shop. The first one costs 150 Quacks, the next ones cost more.',
+      'Every winter, the patent earns you 10 Quacks for each share you own in that shop, up to five shares. Nobody else gets that money.',
+      'You are no longer the boss? The patent stays yours. But if you sell all your shares there, it earns nothing.',
+    ]],
+    folie: ['The craze!', [
+      'Everybody rushes to the same shop: its price has just jumped by 60 Quacks!',
+      'You can sell now, or keep your shares and hope for more.',
+      'Then we roll the die. Two times out of three, the bubble bursts, and the price tumbles.',
+    ]],
+    bourse: ['Going public', [
+      'A brand new company is selling its first shares. Three at most for each player.',
+      'Its price will move for three days, hidden in three envelopes. You read one of them in secret: then stake, or bluff.',
+      'Next, the three days are opened one by one. The price can take off, or fall to zero and go bankrupt. At the end, everyone sells.',
+    ]],
+    pret: ['The town loan', [
+      'The town wants to repair the jetty. You can lend it money, 100 Quacks at a time.',
+      'Every winter, it pays you 10 Quacks for each loan. In the third winter, it also gives you back your 100 Quacks.',
+      'The fox and bad news cannot touch it. But your money is locked away, and a loan never goes up in price, unlike the Big Basket.',
+    ]],
     renard: ['The fox!', [
       'Everybody is scared: every price has just lost 30 Quacks.',
       'You can stay and keep your shares, or fly away and sell everything right now, losing 10 Quacks per share.',
@@ -92,6 +112,10 @@ const GUIDE = (LANG === 'en' ? {
     emprunt: 'In real life, this is called leverage. It has ruined people who were very sure of themselves.',
     patron: 'In real life, whoever owns the most shares has the most say in decisions.',
     becs: 'In real life, spreading a false rumour to move a price is forbidden.',
+    brevet: 'In real life too, a patent protects an invention: whoever wants to use it has to pay.',
+    folie: 'In real life, this is called a speculative bubble. Nobody knows when it will burst.',
+    bourse: 'In real life, this is called an IPO. A new company sells shares to everyone, and nobody knows if it will become huge or disappear.',
+    pret: 'In real life, this is called a bond. It is calmer than shares, and it often earns less.',
     renard: 'In real life, this big scare is called a stock market crash.',
   },
   steps: {
@@ -112,6 +136,15 @@ const GUIDE = (LANG === 'en' ? {
     classement: ['And now, the ranking!', 'Who climbs? Who drops? Let us start from the bottom.'],
     vote: ['Stay or fly away?', 'Vote in secret on your screen.'],
     de: ['Will the fox leave?', 'Roll the die on a screen. From 1 to 4, it goes.'],
+    'folie-choix': ['Sell or keep?', 'Choose in secret on your screen.'],
+    'folie-de': ['Will the bubble burst?', 'Roll the die on a screen. From 1 to 4, it bursts.'],
+    'folie-eclate': ['Pop, the bubble has burst!', 'Those who sold in time are smiling. The others lose 90 Quacks per share.'],
+    'folie-monte': ['Incredible, it keeps climbing!', 'Those who kept their shares gain another 40 Quacks each. They were lucky.'],
+    'bourse-choix': ['Who wants to stake?', 'Read your envelope in secret, then choose how many shares to take.'],
+    'bourse-jours': ['The price is about to move!', 'Open the three days one by one, on a screen.'],
+    'bourse-envol': ['It ends higher!', 'Everyone sells. Those who staked pocket the gain.'],
+    'bourse-baisse': ['It ends lower!', 'Everyone sells. Those who staked get back less than they put in.'],
+    'bourse-faillite': ['Bankrupt!', 'The company closes its doors. All the money staked is lost.'],
     'renard-part': ['It is leaving!', 'Prices go back up by 40 Quacks. Those who kept their shares benefit.'],
     'renard-reste': ['Ouch, it bites again!', 'Prices lose another 40 Quacks. Patience does not win every time.'],
     oeufs: ['The eggs are here!', 'Each share has laid one, except at the Ice cream stand. Collect them on your screen!'],
@@ -204,6 +237,26 @@ const GUIDE = (LANG === 'en' ? {
       'Chiper de l’argent, lire un secret, racheter une part... Choisissez en secret, puis tout se joue d’un coup.',
       'Un canard n’est visé qu’une fois par an, et jamais le dernier du classement.',
     ]],
+    brevet: ['Les brevets', [
+      'Les patrons peuvent maintenant déposer un brevet : une invention pour leur commerce. Le premier coûte 150 Couacs, les suivants coûtent plus cher.',
+      'Chaque hiver, le brevet vous rapporte 10 Couacs pour chaque part que vous avez dans ce commerce, jusqu’à cinq parts. Et cet argent est pour vous seul.',
+      'Vous n’êtes plus patron ? Le brevet reste à vous. Mais si vous vendez toutes vos parts de ce commerce, il ne rapporte plus rien.',
+    ]],
+    folie: ['La folie !', [
+      'Tout le monde se rue sur le même commerce : son prix vient de bondir de 60 Couacs !',
+      'Vous pouvez vendre maintenant, ou garder vos parts et espérer encore mieux.',
+      'Ensuite, on lance le dé. Deux fois sur trois, la bulle éclate, et le prix dégringole.',
+    ]],
+    bourse: ['L’entrée en bourse', [
+      'Une toute nouvelle entreprise vend ses premières parts. Trois au maximum par joueur.',
+      'Son prix va bouger pendant trois jours, cachés dans trois enveloppes. Vous en lisez une, en secret : à vous de miser, ou de bluffer.',
+      'Ensuite, on ouvre les trois jours, un par un. Le prix peut s’envoler, ou tomber à zéro : c’est la faillite. À la fin, tout le monde revend.',
+    ]],
+    pret: ['Le prêt à la ville', [
+      'La ville veut réparer le ponton. Vous pouvez lui prêter de l’argent, 100 Couacs à la fois.',
+      'Chaque hiver, elle vous verse 10 Couacs par prêt. Au troisième hiver, elle vous rend aussi vos 100 Couacs.',
+      'Le renard et les mauvaises nouvelles n’y peuvent rien. Mais votre argent est bloqué, et un prêt ne prend jamais de valeur, contrairement au Grand Panier.',
+    ]],
     renard: ['Le renard !', [
       'Tout le monde a peur : tous les prix viennent de perdre 30 Couacs.',
       'Vous pouvez rester et garder vos parts, ou vous envoler : tout vendre maintenant, en perdant 10 Couacs par part.',
@@ -222,6 +275,10 @@ const GUIDE = (LANG === 'en' ? {
     emprunt: 'Dans la vraie vie, on appelle ça l’effet de levier. Il a ruiné des gens très sûrs d’eux.',
     patron: 'Dans la vraie vie, celui qui a le plus d’actions pèse le plus dans les décisions.',
     becs: 'Dans la vraie vie, lancer une fausse rumeur pour faire bouger un prix est interdit.',
+    brevet: 'Dans la vraie vie aussi, un brevet protège une invention : pour s’en servir, il faut payer.',
+    folie: 'Dans la vraie vie, cela s’appelle une bulle spéculative. Personne ne sait quand elle va éclater.',
+    bourse: 'Dans la vraie vie aussi, une jeune entreprise vend ses parts à tout le monde. Personne ne sait si elle deviendra géante, ou si elle disparaîtra.',
+    pret: 'Dans la vraie vie, cela s’appelle une obligation. C’est plus calme qu’une action, et souvent, cela rapporte moins.',
     renard: 'Dans la vraie vie, cette grande frayeur s’appelle un krach.',
   },
   steps: {
@@ -242,6 +299,15 @@ const GUIDE = (LANG === 'en' ? {
     classement: ['Et maintenant, le classement !', 'Qui monte ? Qui descend ? On commence par le dernier.'],
     vote: ['Rester ou s’envoler ?', 'Votez en secret sur votre écran.'],
     de: ['Le renard va-t-il partir ?', 'Lancez le dé sur un écran. De 1 à 4, il s’en va.'],
+    'folie-choix': ['Vendre ou garder ?', 'Choisissez en secret sur votre écran.'],
+    'folie-de': ['La bulle va-t-elle éclater ?', 'Lancez le dé sur un écran. De 1 à 4, elle éclate.'],
+    'folie-eclate': ['Et pof, la bulle éclate !', 'Ceux qui ont vendu à temps sourient. Les autres perdent 90 Couacs par part.'],
+    'folie-monte': ['Incroyable, ça monte encore !', 'Ceux qui ont gardé gagnent encore 40 Couacs par part. Ils ont eu de la chance.'],
+    'bourse-choix': ['Qui veut miser ?', 'Lisez votre enveloppe en secret, puis choisissez combien de parts prendre.'],
+    'bourse-jours': ['Le prix va bouger !', 'Ouvrez les trois jours, un par un, sur un écran.'],
+    'bourse-envol': ['Ça finit plus haut !', 'Tout le monde revend. Ceux qui ont misé empochent le gain.'],
+    'bourse-baisse': ['Ça finit plus bas !', 'Tout le monde revend. Ceux qui ont misé récupèrent moins que leur mise.'],
+    'bourse-faillite': ['Faillite !', 'L’entreprise ferme ses portes. Tout l’argent misé est perdu.'],
     'renard-part': ['Il s’en va !', 'Les prix remontent de 40 Couacs. Ceux qui ont gardé leurs parts en profitent.'],
     'renard-reste': ['Aïe, il mord encore !', 'Les prix perdent encore 40 Couacs. La patience ne gagne pas à tous les coups.'],
     oeufs: ['Les œufs sont là !', 'Chaque part en a pondu un, sauf au Glacier. Ramassez-les sur votre écran !'],
@@ -287,13 +353,17 @@ function sketch(key, rules) {
     }
     case 'annee': return box(thing('billets'), `<small>${Object.values(T.season)[0]}</small>${T.steps[0]}`) + sign('→') + box(shopArt('boulangerie'), `<small>${Object.values(T.season)[1]}</small>${T.steps[1]}`) + sign('→') + box(img('nouvelles/baguette-or'), `<small>${Object.values(T.season)[2]}</small>${T.steps[2]}`) + sign('→') + box(thing('oeuf'), `<small>${Object.values(T.season)[3]}</small>${T.steps[3]}`);
     case 'secret': return box(LETTER, T.kAlone) + sign('→') + box(pawn('volt', 'malin') + pawn('bivouac', 'inquiet'), T.kBluff) + sign('→') + box(shopArt('glacier'), T.kChoose);
-    case 'metiers': return Object.keys(T.trade).map((k) => box(tradeArt(k), `${T.trade[k][0]}<small>${T.trade[k][1]}</small>`)).join('');
+    case 'metiers': return Object.keys(T.trade).map((k) => box(tradeArt(k), `${T.trade[k][0]}<small>${fill(T.trade[k][1])}</small>`)).join('');
     case 'durs': return box(BILL + slate('', -80), T.bill.toit) + sign('→') + box(thing('billets'), T.kPay, 'bien') + sign(T.kOr) + box(shopArt('moulin') + slate('', -rules.sellFee - rules.rush), T.kRush, 'mal');
     case 'emprunt': return box(thing('billets') + slate('', rules.loan), T.kNow) + sign('→') + box(shopArt('boulangerie'), T.kBuy) + sign('→') + box(BILL + slate('', -rules.owed), T.kLater(rules.loanYears), 'mal');
     case 'patron': return box(`${shopArt('boulangerie')}${pawn('rafale', 'content')}`, T.kMost) + sign('→') + box(`<span class="oeufmini">${thing('oeuf', 'dor')}+${rules.goldenEgg}</span>`, T.kEgg, 'bien');
     case 'becs': return ['vol', 'longuevue', 'rachat', 'parapluie'].map((k) => box(becArt(k), T.becs[k][0])).join('');
     case 'panier': return box(shopArt('moulin'), T.shop.moulin) + sign('+') + box(shopArt('boulangerie'), T.shop.boulangerie) + sign('+') + box(shopArt('glacier'), T.shop.glacier) + sign('=') + box(shopArt('panier'), T.shop.panier, 'bien');
     case 'mamie': return box(pawn('mamie') + thing('billets'), T.kSame) + sign('→') + box(shopArt('panier'), T.kNever) + sign('→') + box(thing('couronne'), T.kBeat, 'bien');
+    case 'brevet': return box(`${pawn('rafale', 'content')}${slate('', -rules.brevetCost)}`, T.kFile) + sign('→') + box(`${shopArt('moulin')}<span class="brevetmini">${INVENTIONS.moulin[0]}</span>`, T.brevet.moulin[0]) + sign('→') + box(`<span class="oeufmini">${thing('oeuf', 'dor')}+${rules.brevetGain}</span>`, T.kForever, 'bien');
+    case 'folie': return box(bubble(shopArt('boulangerie')) + slate('', rules.surge), T.kCraze) + sign('→') + box(thing('billets'), T.crazeSell, 'bien') + sign(T.kOr) + box(pawn('volt', 'malin'), T.crazeKeep) + sign('→') + box(die(4), T.kPop, 'mal');
+    case 'bourse': return box(`${FIRMS[0]}${slate(rules.stake)}`, T.ipoShort) + sign('→') + box(LETTER, T.kAlone) + sign('→') + box(`${slate('', rules.stake * 1.5)}`, T.ipoUp, 'bien') + sign(T.kOr) + box(`<span class="prixmini">0${COIN}</span>`, T.ipoBust, 'mal');
+    case 'pret': return box(TOWN + slate('', -rules.bond), T.kLend) + sign('→') + box(`<span class="prixmini">${delta(rules.coupon)}</span><span class="prixmini">${delta(rules.coupon)}</span><span class="prixmini">${delta(rules.coupon)}</span>`, T.kThree, 'bien') + sign('+') + box(thing('billets') + slate('', rules.bond), T.kBack, 'bien');
     case 'renard': return box(pawn('renard') + slate('', -rules.foxDrop), T.kAll) + sign('→') + box(pawn('cire', 'malin'), T.kStay) + sign(T.kOr) + box(pawn('rafale', 'panique'), T.kFlee) + sign('→') + box(die(4), T.kDie);
     default: return '';
   }
