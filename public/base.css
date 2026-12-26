@@ -103,3 +103,7 @@ couac-or{display:inline-block;width:.72em;height:.72em;margin-left:.16em;vertica
 @keyframes metier{50%{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){.metier.agit{animation:none}}
 .brevetmini{display:inline-block}.objet.outil{display:block}
+/* Le choix du mode, en haut de chaque accueil */
+.modes{display:inline-flex;align-self:center;gap:4px;padding:5px;border-radius:18px;background:#0c292599;box-shadow:inset 0 2px 5px #0006;font-weight:900;white-space:nowrap}
+.modes>*{padding:9px 20px;border-radius:14px;color:var(--butter);text-decoration:none;font-size:20px;line-height:1.2}
+.modes b{color:var(--ink);background:linear-gradient(#ffe08d,#ffca54 45%,#f1b03a);box-shadow:inset 0 2px 0 #fff3cd}
