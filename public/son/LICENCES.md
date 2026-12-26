@@ -8,7 +8,7 @@ Tout est original, sauf les couacs : ce sont de vrais canards. Aucune musique ex
 | --- | --- |
 | `m-*.mp3` | Musiques écrites note par note dans `outils/son/musiques.py`, jouées par FluidSynth avec la banque d'instruments MuseScore_General |
 | `couac-*.mp3`, et les couacs entendus dans `envol`, `tuile`, `fanfare-couac`, `fanfare-gagne`, `n-file-attente`, `n-coin-coin` | Extraits de [« Ducks »](https://bigsoundbank.com/ducks-s0276.html), enregistré par Denis Chardonnet, BigSoundBank (Joseph Sardin), licence CC0. Découpés, filtrés, hauteur légèrement ajustée |
-| `voix/fr/*.mp3` | Voix de synthèse de Mamie Colvert, enregistrée par `outils/son/voix.py` avec [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Alibaba, licence Apache 2.0). Le timbre a été inventé à partir d'une description écrite : il n'imite personne |
+| `voix/fr/*.mp3`, `voix/en/*.mp3` | Voix de synthèse de Mamie Colvert, et de Granny Mallard en anglais, enregistrées par `outils/son/voix.py` avec [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Alibaba, licence Apache 2.0). Les deux timbres ont été inventés à partir de descriptions écrites : ils n'imitent personne |
 | les autres | Bruitages calculés par `outils/son/bruitages.py` (sinus et bruit filtrés), certains accompagnés de quelques notes de la même banque |
 
 ## La banque d'instruments
@@ -27,6 +27,6 @@ python3 outils/son/musiques.py renard      # une musique
 python3 outils/son/bruitages.py couac-volt # un bruitage
 ```
 
-La voix se refait avec `python3 outils/son/voix.py fr paie` ; ses textes sont dans `outils/son/voix/fr.json`.
+La voix se refait avec `python3 outils/son/voix.py fr paie` ; ses textes sont dans `outils/son/voix/fr.json`, et `en.json` pour l'anglais.
 Sans nom, tout est refait. Si la longueur d'une musique change, recopier la durée affichée dans `BOUCLES`, en haut de `public/son.js`.
 Une autre banque s'utilise avec la variable `BANQUE_SON`.
