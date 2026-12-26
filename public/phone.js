@@ -373,6 +373,16 @@ function harvest(p) {
   const count = all ? `<div class="bourse planche"><span>${T.picked}</span><strong class="up">${n ? change(gain(p)) : '0'}</strong><small>${T.pickedOf(n, all)}</small></div>` : '';
   return `<h1>${!all ? T.noEggs : n < all ? T.harvestT : T.harvestDone}</h1>${n < all ? `<p class="mot">${T.harvestP}</p>` : ''}${rows}${n < all ? todo(count, btn(T.pickAll, 'rafle', 'doux')) : p.ready ? wait(count) : todo(count, btn(T.next, 'ready'))}${paid}${cart}`;
 }
+// Le premier œuf part tout de suite, les suivants ensemble : ramasser vite n'envoie pas un message par œuf.
+const eggsDue = new Map(); // jeton -> le dernier total ramassé, pas encore envoyé
+let eggTimer = null;
+function sendEggs() {
+  eggTimer = eggsDue.size ? setTimeout(sendEggs, 250) : null;
+  for (const [token, picked] of eggsDue) {
+    fetch(`/api/act?code=${code}`, { method: 'POST', body: JSON.stringify({ token, type: 'pick', picked }) }).catch(() => toast(T.noTv));
+  }
+  eggsDue.clear();
+}
 function gather(el) {
   const { egg: a, i } = el.dataset;
   if (S.phase !== 'winter' || nest(a).has(Number(i))) return;
@@ -381,8 +391,8 @@ function gather(el) {
   Son.joue('oeuf', { vitesse: 1 + Math.min(12, document.querySelectorAll('.oeuf.pris').length) * 0.04 });
   try { if (Son.reglages.bruits) navigator.vibrate?.(14); } catch { /* sans vibreur */ }
   // Le total ramassé, et non un œuf de plus : un message perdu ou en double ne change rien.
-  const picked = Object.fromEntries(laying(me()).map((k) => [k, nest(k).size]));
-  fetch(`/api/act?code=${code}`, { method: 'POST', body: JSON.stringify({ token: tokens[tab], type: 'pick', picked }) }).catch(() => toast(T.noTv));
+  eggsDue.set(tokens[tab], Object.fromEntries(laying(me()).map((k) => [k, nest(k).size])));
+  if (!eggTimer) sendEggs();
   setTimeout(render, 380);
 }
 const eggAt = (e) => document.elementFromPoint(e.clientX, e.clientY)?.closest('.oeuf');

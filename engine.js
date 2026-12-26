@@ -178,7 +178,7 @@ const onSale = (s) => (s.year >= R.basketFrom ? ASSETS : SHOPS);
 function addPlayer(s, name, color) {
   need(s.phase === 'lobby', 'La partie a déjà commencé.');
   need(s.players.length < 4, 'La mare est pleine : 4 joueurs maximum.');
-  name = String(name || '').trim().slice(0, 12);
+  name = (typeof name === 'string' ? name : '').trim().slice(0, 12);
   need(name, 'Il faut un prénom.');
   need(!s.players.some((p) => p.name.toLowerCase() === name.toLowerCase()), 'Ce prénom est déjà pris.');
   need(!s.players.some((p) => p.color === color), 'Cette couleur est déjà prise.');

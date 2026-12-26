@@ -1,6 +1,9 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
 const { createServer } = require('../server');
 
 test('une TV et deux téléphones jouent ensemble', async (t) => {
@@ -17,6 +20,7 @@ test('une TV et deux téléphones jouent ensemble', async (t) => {
   const a = await act({ type: 'join', name: 'Ana', color: 'cire' });
   const b = await act({ type: 'join', name: 'Bob', color: 'rafale' });
   assert.equal((await act({ type: 'join', name: 'Eve', color: 'rafale' })).status, 400);
+  assert.equal((await act({ type: 'join', name: { toString: 1 }, color: 'volt' })).status, 400);
 
   const listen = async (tokens) => {
     const ctl = new AbortController();
@@ -40,6 +44,7 @@ test('une TV et deux téléphones jouent ensemble', async (t) => {
   assert.equal((await act({ type: 'force', host })).status, 200);
   assert.equal((await act({ type: 'skip' })).status, 400, 'seule la TV peut passer le didacticiel');
   assert.equal((await act({ type: 'skip', host })).status, 200);
+  assert.equal((await act({ type: 'handover', host, pid: 'length' })).status, 400);
   const nb = await act({ type: 'handover', host, pid: 1 });
   assert.equal((await act({ type: 'ready', token: b.token })).status, 400, 'l’ancien téléphone est débranché');
   assert.equal((await act({ type: 'ready', token: nb.token })).status, 200);
@@ -47,6 +52,26 @@ test('une TV et deux téléphones jouent ensemble', async (t) => {
   assert.equal((await fetch(`${base}/..%2fserver.js`)).status, 404);
   assert.equal((await fetch(`${base}/%2e%2e/engine.js`)).status, 404);
   assert.equal((await fetch(`${base}/api/events?code=ZZZZ`)).status, 404);
+});
+
+test('une adresse mal formée n’arrête pas le serveur, et chaque page est protégée', async (t) => {
+  const server = createServer();
+  await new Promise((r) => server.listen(0, r));
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const { port } = server.address();
+  const status = (path) => new Promise((ok, ko) => http.get({ port, path }, (r) => { r.resume(); ok(r.statusCode); }).on('error', ko));
+  assert.equal(await status('//'), 400);
+  assert.equal(await status('/'), 200, 'le serveur répond toujours');
+  // Les mêmes protections à la maison et sur Internet.
+  const file = fs.readFileSync(path.join(__dirname, '../public/_headers'), 'utf8');
+  const rules = [...file.split(/^\/art/m)[0].matchAll(/^ {2}([\w-]+): (.+)$/gm)];
+  assert.equal(rules.length, 3);
+  const { headers } = await fetch(`http://localhost:${port}/`);
+  for (const [, name, value] of rules) assert.equal(headers.get(name), value);
+  // Elles interdisent les scripts écrits dans une page : aucun ne doit y rester.
+  for (const f of fs.readdirSync(path.join(__dirname, '../public')).filter((x) => x.endsWith('.html'))) {
+    assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '../public', f), 'utf8'), /<script>|\son\w+=/, f);
+  }
 });
 
 test('une vidéo se lit par morceaux, comme Safari le demande', async (t) => {
