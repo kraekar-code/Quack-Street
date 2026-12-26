@@ -686,7 +686,8 @@ function layHarvest() {
   const row = (key, label, icon, art) => (['stand', 'gold', 'town', 'works', 'costs', 'between'].includes(key) && !all.some((p) => get[key](p.account)) ? ''
     : `<tr data-art="${art}"><th scope="row">${icon}${label}</th>${all.map((p) => { const n = get[key](p.account); return `<td data-n="${n}" class="${n > 0 ? 'up' : n < 0 ? 'down' : ''}"><b>${n ? change(n) : '0'}</b></td>`; }).join('')}</tr>`);
   $('compte').innerHTML = `<table><thead><tr><th><h1>${T.harvestYear(S.year)}</h1></th>${all.map((p) => `<th scope="col" style="--p:var(--${p.color})">${pawn(p.color, 'content')}<span>${esc(p.color === 'mamie' ? T.pawn.mamie.split(' ')[0] : p.name)}</span></th>`).join('')}</tr></thead><tbody>${row('salary', S.year === 1 ? T.stake : T.salary, thing('billets'), 'billets')}${row('eggs', T.accEggsAll, thing('oeuf'), 'oeuf')}${row('gold', T.accGoldAll, thing('oeuf', 'dor'), 'dor')}${row('works', T.accWorks, FIRMS[0], '')}${row('town', T.accTown, TOWN, '')}${row('stand', T.accStand, shopArt('glacier'), '')}${row('prices', T.accPricesAll, shopArt('moulin'), '')}${row('between', T.accBetween, becArt('rumeur'), '')}${row('costs', T.accCosts, BILL, '')}<tr class="total"><th scope="row">${T.accYear}</th>${all.map(() => '<td data-now="0">0</td>').join('')}</tr></tbody></table>${lastYear() ? '' : `<button class="btn doux acte" data-m="acte">${T.seeRanks}</button>`}`;
-  $('compte').style.setProperty('--ligne', `${Math.min(78, Math.floor(560 / (lines().length + 1)))}px`); // tout tient au-dessus de Mamie
+  $('compte').classList.toggle('dense', lines().length > 7);
+  $('compte').style.setProperty('--ligne', `${Math.min(78, Math.floor((lines().length > 7 ? 515 : 560) / (lines().length + 1)))}px`); // tout tient au-dessus de Mamie
 }
 // Un nombre qui défile, toujours dans le même temps, qu'il soit petit ou grand.
 function roll(el, to, html, ms = 500) {

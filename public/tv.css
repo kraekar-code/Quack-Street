@@ -533,3 +533,6 @@ button:focus-visible{outline:6px solid #fff;outline-offset:4px}
 .bulle .atout span{display:block;text-align:left}.atout em,.atout b{display:block;white-space:nowrap}
 .atout{display:flex;align-items:center;gap:8px;margin-top:4px;padding:3px 12px 4px 8px;border-radius:14px;background:#ffe08a;font-size:25px;line-height:1.1}.atout b{font:400 26px/1 var(--titre)}.atout em{font-style:normal;color:var(--up);font-weight:900}.bulle .atout .objet{height:34px!important;width:34px;object-fit:contain}
 .schema .outil{width:104px;height:104px}
+#compte tbody th svg.objet{display:inline-block;height:44px;vertical-align:middle;margin-right:14px}
+#compte.dense thead img{height:84px}#compte.dense tbody th img,#compte.dense tbody th .art,#compte.dense tbody th svg.objet{height:calc(var(--ligne) - 16px)}#compte.dense tbody th,#compte.dense tbody td{line-height:1;padding-top:0;padding-bottom:0}
+#compte.dense td b{font-size:36px}#compte.dense tbody th{font-size:33px}#compte.dense .total td b{font-size:38px}
