@@ -45,12 +45,12 @@ for (const lang of ['fr', 'en']) test(`chaque phrase du guide a sa voix (${lang}
   for (const id of ids) assert.ok(fs.existsSync(path.join(__dirname, `../public/son/voix/${lang}/${id}.mp3`)), id);
 });
 
-test('chaque vidéo annoncée existe, et explique une vraie leçon', () => {
+test('chaque vidéo annoncée existe dans les deux langues, et explique une vraie leçon', () => {
   const tv = fs.readFileSync(path.join(__dirname, '../public/tv.js'), 'utf8');
   const films = [...tv.match(/const FILMS = \[(.*?)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
   assert.ok(films.length > 0);
   for (const k of films) {
     assert.ok(guide('fr').lessons[k], k);
-    assert.ok(fs.existsSync(path.join(__dirname, `../public/video/fr/${k}.mp4`)), k);
+    for (const lang of ['fr', 'en']) assert.ok(fs.existsSync(path.join(__dirname, `../public/video/${lang}/${k}.mp4`)), `${lang} ${k}`);
   }
 });
