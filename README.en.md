@@ -47,7 +47,7 @@ Buy shares, read a secret letter, collect your eggs and, when playing alone, lis
 
 <img src="docs/images/telephones-en.webp" alt="Four phone screens: shopping, a secret letter, the egg harvest, solo mode" width="100%">
 
-### And sometimes, all hell breaks loose
+### And sometimes, the whole pond goes wild
 
 | The fox | Going public |
 | --- | --- |
