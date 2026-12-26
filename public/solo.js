@@ -41,8 +41,8 @@ const Solo = (() => {
   const load = (k, or) => { try { return JSON.parse(localStorage.getItem(`couac:solo-${k}`)) || or; } catch { return or; } };
   const keep = (k, v) => { try { localStorage.setItem(`couac:solo-${k}`, JSON.stringify(v)); } catch { /* stockage indisponible */ } };
 
-  // Sans TV, quelques phrases changent. Leur voix d'origine ne convient plus : elles restent muettes.
-  const SILENT = ['lecon-secret-2', 'lecon-secret-3'];
+  // Sans TV, quelques phrases changent. Leur voix d'origine ne convient plus : elles ont la leur.
+  const OWN = { 'lecon-secret-2': 'solo-secret-1', 'lecon-secret-3': 'solo-secret-2' };
   GUIDE.lessons.secret[1].splice(1, 2, ...X.secret);
   Object.assign(T, { noTv: X.offline, readBtn: T.next, kBluff: LANG === 'en' ? 'true, or a bluff?' : 'vrai, ou bluff ?' });
 
@@ -189,7 +189,7 @@ const Solo = (() => {
     const ids = S.lesson
       ? [...GUIDE.lessons[S.lesson][1].map((_, i) => `lecon-${S.lesson}-${i + 1}`), ...(GUIDE.real[S.lesson] ? [`lecon-${S.lesson}-vrai`] : [])]
       : last ? [`nouvelle-${newsId(last)}`] : [step()].filter(Boolean);
-    Son.dit(ids.filter((id) => !SILENT.includes(id)).map((id) => `voix/${LANG}/${id}`), { dans: S.lesson ? 0.4 : 1.2 });
+    Son.dit(ids.map((id) => `voix/${LANG}/${OWN[id] || id}`), { dans: S.lesson ? 0.4 : 1.2 });
   }
 
   // --- Les vidéos, à la demande.
