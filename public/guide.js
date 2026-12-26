@@ -9,7 +9,7 @@ const GUIDE = (LANG === 'en' ? {
   lessons: {
     bienvenue: ['Welcome to the pond!', [
       'I am Granny Mallard. I will explain everything, one step at a time.',
-      'You each get 300 Quacks, the money of the pond. They are yours to spend.',
+      'You each get 300 Couacs, the money of the pond. They are yours to spend.',
       'At the end of the game, the richest duck wins.',
     ]],
     part: ['Buying a share', [
@@ -22,13 +22,13 @@ const GUIDE = (LANG === 'en' ? {
       'There are two every autumn, right after you buy. The first is announced in advance, the second is a surprise.',
     ]],
     oeufs: ['The winter eggs', [
-      'Every winter, a share in the Windmill or the Bakery lays an egg: that is 10 Quacks for you, and you keep the share.',
-      'The Ice cream stand lays none: it reinvests what it earns. After a good year, it buys one more cart, and its price goes up by 20 Quacks.',
+      'Every winter, a share in the Windmill or the Bakery lays an egg: that is 10 Couacs for you, and you keep the share.',
+      'The Ice cream stand lays none: it reinvests what it earns. After a good year, it buys one more cart, and its price goes up by 20 Couacs.',
       'With it, you get nothing right away. You earn on the day you sell your share for more.',
     ]],
     glacier: ['Three characters', [
       'The Windmill is careful, the Bakery is balanced. The Ice cream stand is ambitious: it can win big, or lose big.',
-      'It all depends on summer. If it is hot, its price gains 50 Quacks. If it rains, it loses 50.',
+      'It all depends on summer. If it is hot, its price gains 50 Couacs. If it rains, it loses 50.',
       'Every spring, the forecast gives the odds. Buy before the heat, sell before the rain. But nothing is ever certain!',
     ]],
     annee: ['One year, four seasons', [
@@ -51,8 +51,8 @@ const GUIDE = (LANG === 'en' ? {
       'From now on, you will see me in the ranking. Try to beat me!',
     ]],
     metiers: ['Learn a trade', [
-      'Here is something new to buy: a trade. It costs 100 Quacks, once, and you can only learn one.',
-      'After that, your salary goes up by 20 Quacks every year, and your trade gives you a little power.',
+      'Here is something new to buy: a trade. It costs 100 Couacs, once, and you can only learn one.',
+      'After that, your salary goes up by 20 Couacs every year, and your trade gives you a little power.',
       'There are four trades, and each one can only be taken once. First come, first served!',
     ]],
     durs: ['Hard knocks', [
@@ -61,13 +61,13 @@ const GUIDE = (LANG === 'en' ? {
       'Everyone will get two every ten years, me included. Keep a little money aside!',
     ]],
     emprunt: ['The loan', [
-      'You can borrow 200 Quacks, right away, to buy more shares.',
+      'You can borrow 200 Couacs, right away, to buy more shares.',
       'Three years later, you pay back 260. If you do not have them, you must sell.',
       'If your shares climb, you earn more. If they fall, you lose more.',
     ]],
     patron: ['Become the boss', [
       'Whoever owns the most shares of a shop becomes its boss. You need at least two.',
-      'Every winter, the boss collects a golden egg: 30 Quacks.',
+      'Every winter, the boss collects a golden egg: 30 Couacs.',
       'Someone buys more than the boss? They take over. If it is a tie, the boss stays.',
     ]],
     becs: ['Pecks', [
@@ -76,12 +76,12 @@ const GUIDE = (LANG === 'en' ? {
       'A duck can only be targeted once a year, and never the last one in the ranking.',
     ]],
     brevet: ['Patents', [
-      'Bosses can now file a patent: an invention for their shop. The first one costs 150 Quacks, the next ones cost more.',
-      'Every winter, the patent earns you 10 Quacks for each share you own in that shop, up to five shares. Nobody else gets that money.',
+      'Bosses can now file a patent: an invention for their shop. The first one costs 150 Couacs, the next ones cost more.',
+      'Every winter, the patent earns you 10 Couacs for each share you own in that shop, up to five shares. Nobody else gets that money.',
       'You are no longer the boss? The patent stays yours. But if you sell all your shares there, it earns nothing.',
     ]],
     folie: ['The craze!', [
-      'Everybody rushes to the same shop: its price has just jumped by 60 Quacks!',
+      'Everybody rushes to the same shop: its price has just jumped by 60 Couacs!',
       'You can sell now, or keep your shares and hope for more.',
       'Then we roll the die. Two times out of three, the bubble bursts, and the price tumbles.',
     ]],
@@ -91,13 +91,13 @@ const GUIDE = (LANG === 'en' ? {
       'Next, the three days are opened one by one. The price can take off, or fall to zero and go bankrupt. At the end, everyone sells.',
     ]],
     pret: ['The town loan', [
-      'The town wants to repair the jetty. You can lend it money, 100 Quacks at a time.',
-      'Every winter, it pays you 10 Quacks for each loan. In the third winter, it also gives you back your 100 Quacks.',
+      'The town wants to repair the jetty. You can lend it money, 100 Couacs at a time.',
+      'Every winter, it pays you 10 Couacs for each loan. In the third winter, it also gives you back your 100 Couacs.',
       'The fox and bad news cannot touch it. But your money is locked away, and a loan never goes up in price, unlike the Big Basket.',
     ]],
     renard: ['The fox!', [
-      'Everybody is scared: every price has just lost 30 Quacks.',
-      'You can stay and keep your shares, or fly away and sell everything right now, losing 10 Quacks per share.',
+      'Everybody is scared: every price has just lost 30 Couacs.',
+      'You can stay and keep your shares, or fly away and sell everything right now, losing 10 Couacs per share.',
       'Then we roll the die. Two times out of three, the fox leaves and prices go back up.',
     ]],
   },
@@ -119,7 +119,7 @@ const GUIDE = (LANG === 'en' ? {
     renard: 'In real life, this big scare is called a stock market crash.',
   },
   steps: {
-    'paie-depart': ['Here are 300 Quacks each', 'This is your money. You will use it to buy shares.'],
+    'paie-depart': ['Here are 300 Couacs each', 'This is your money. You will use it to buy shares.'],
     paie: ['It is payday!', 'Here is your salary. And here is the summer forecast.'],
     'paie-derniere': ['Last year!', 'Here is your last salary. This is your last chance to invest.'],
     'achats-debut': ['What would you like to buy?', 'Choose your shares on your screen. You can also keep your money.'],
@@ -138,24 +138,24 @@ const GUIDE = (LANG === 'en' ? {
     de: ['Will the fox leave?', 'Roll the die on a screen. From 1 to 4, it goes.'],
     'folie-choix': ['Sell or keep?', 'Choose in secret on your screen.'],
     'folie-de': ['Will the bubble burst?', 'Roll the die on a screen. From 1 to 4, it bursts.'],
-    'folie-eclate': ['Pop, the bubble has burst!', 'Those who sold in time are smiling. The others lose 90 Quacks per share.'],
-    'folie-monte': ['Incredible, it keeps climbing!', 'Those who kept their shares gain another 40 Quacks each. They were lucky.'],
+    'folie-eclate': ['Pop, the bubble has burst!', 'Those who sold in time are smiling. The others lose 90 Couacs per share.'],
+    'folie-monte': ['Incredible, it keeps climbing!', 'Those who kept their shares gain another 40 Couacs each. They were lucky.'],
     'bourse-choix': ['Who wants to stake?', 'Read your envelope in secret, then choose how many shares to take.'],
     'bourse-jours': ['The price is about to move!', 'Open the three days one by one, on a screen.'],
     'bourse-envol': ['It ends higher!', 'Everyone sells. Those who staked pocket the gain.'],
     'bourse-baisse': ['It ends lower!', 'Everyone sells. Those who staked get back less than they put in.'],
     'bourse-faillite': ['Bankrupt!', 'The company closes its doors. All the money staked is lost.'],
-    'renard-part': ['It is leaving!', 'Prices go back up by 40 Quacks. Those who kept their shares benefit.'],
-    'renard-reste': ['Ouch, it bites again!', 'Prices lose another 40 Quacks. Patience does not win every time.'],
+    'renard-part': ['It is leaving!', 'Prices go back up by 40 Couacs. Those who kept their shares benefit.'],
+    'renard-reste': ['Ouch, it bites again!', 'Prices lose another 40 Couacs. Patience does not win every time.'],
     oeufs: ['The eggs are here!', 'Each share has laid one, except at the Ice cream stand. Collect them on your screen!'],
-    'glacier-grandit': ['A good year at the Ice cream stand', 'It reinvests what it earned: one more cart, and its price goes up by 20 Quacks.'],
+    'glacier-grandit': ['A good year at the Ice cream stand', 'It reinvests what it earned: one more cart, and its price goes up by 20 Couacs.'],
     'glacier-attend': ['A tough year at the Ice cream stand', 'It earned nothing to reinvest: no new cart this winter, and its price stays put.'],
     'oeufs-2': ['The eggs are here!', 'With the egg money, you can buy more shares, which will lay eggs too.'],
-    'oeufs-4': ['The eggs are here!', 'Selling costs 10 Quacks per share. Changing your mind all the time gets expensive.'],
+    'oeufs-4': ['The eggs are here!', 'Selling costs 10 Couacs per share. Changing your mind all the time gets expensive.'],
     'oeufs-6': ['The eggs are here!', 'Look at the Big Basket: it climbs more slowly, but it falls less far.'],
     'oeufs-8': ['The eggs are here!', 'A falling price is only a loss if you sell.'],
     'oeufs-9': ['The eggs are here!', 'The earlier you start, the more eggs pile up.'],
-    'fin-couac': ['The Grand Quack!', 'You did better than the whole market. Well done, truly!'],
+    'fin-couac': ['The Grand Couac!', 'You did better than the whole market. Well done, truly!'],
     'fin-mamie': ['The game is over', 'I guessed nothing: I bought a little of everything, every year, and never sold.'],
   },
   news: {

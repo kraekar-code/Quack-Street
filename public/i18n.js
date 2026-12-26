@@ -12,7 +12,7 @@ const NB = '\u00a0';
 const money = (n) => String(Math.abs(n)).replace(/\B(?=(\d{3})+$)/g, NB);
 const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + money(n);
 // La monnaie de la mare : la pièce à côté d'un chiffre, le mot dans une phrase.
-const UNIT = LANG === 'en' ? 'Quacks' : 'Couacs';
+const UNIT = 'Couacs';
 const COIN = `<couac-or role="img" aria-label="${UNIT}"></couac-or>`;
 const amount = (n) => `<nobr>${money(n)}${COIN}</nobr>`; // la pièce ne passe jamais seule à la ligne
 const change = (n) => `<nobr>${signed(n)}${COIN}</nobr>`;
@@ -167,13 +167,13 @@ const FR = {
 };
 
 const EN = {
-  game: 'Quack Street', tagline: 'Who will beat Granny Mallard?',
+  game: 'Couac Street', tagline: 'Who will beat Granny Mallard?',
   alone: 'Play alone', family: 'Together', modesT: 'Game mode', aloneMenu: 'Play alone<small>Your group game is kept</small>', pitch: 'Ducks, shops and one sly fox.',
   shop: { moulin: 'Windmill', boulangerie: 'Bakery', glacier: 'Ice cream stand', panier: 'Big Basket', pret: 'Town loan' },
   becs: {
-    vol: ['Pickpocket', 'Take {steal} Quacks from a player.'], longuevue: ['Spyglass', 'Read a player’s secret news.'],
+    vol: ['Pickpocket', 'Take {steal} Couacs from a player.'], longuevue: ['Spyglass', 'Read a player’s secret news.'],
     rachat: ['Forced offer', 'Buy a share off a player, at today’s price.'], rumeur: ['False rumour', 'Make a shop drop by 20.'],
-    cadeau: ['Lucky break', 'Get {gift} Quacks.'], parapluie: ['Umbrella', 'Blocks the next peck against you, all by itself.'],
+    cadeau: ['Lucky break', 'Get {gift} Couacs.'], parapluie: ['Umbrella', 'Blocks the next peck against you, all by itself.'],
   },
   becDid: {
     vol: (a, b, n) => `${a} pinches ${n} from ${b}`, longuevue: (a, b) => `${a} reads ${b}’s secret`, rachat: (a, b, n, x) => `${a} buys a share off ${b} (${x}) for ${n}`,
@@ -239,7 +239,7 @@ const EN = {
   guideOn: (on) => `Explanations: ${on ? 'on' : 'off'}`,
   k300: (n) => `${couacs(n)} each`, kInvest: 'you invest', kRichest: 'the richest wins', kBuy: 'you buy 1 share', kWorthMore: 'worth more', kWorthLess: 'worth less', kOr: 'or',
   kSame: 'same salary as you', kNever: 'she never sells', kBeat: 'try to beat her', kGood: 'good news', kBad: 'bad news', kEgg: 'every winter', kGrows: 'after a good year', kAlone: 'only you know it', kBluff: 'keep it, or bluff', kChoose: 'buy or sell', kAll: 'every price', kStay: 'stay', kFlee: 'sell everything', kDie: '1 to 4, it leaves',
-  grand: 'The Grand Quack!', and: ' and ', wins: (n, many) => (many ? `${n} win together` : `${n} wins the game`), beatsMamie: (n, d, many) => `${n} ${many ? 'beat' : 'beats'} Granny Mallard by ${d}.`,
+  grand: 'The Grand Couac!', and: ' and ', wins: (n, many) => (many ? `${n} win together` : `${n} wins the game`), beatsMamie: (n, d, many) => `${n} ${many ? 'beat' : 'beats'} Granny Mallard by ${d}.`,
   mamieWins: (n, d) => (d ? `But Granny Mallard is still the richest on the pond, by ${d}.` : 'But Granny Mallard ends with exactly the same fortune.'),
   mamieHow: 'the Big Basket, and patience', splitInfo: (c, p) => `${c} in cash + ${p} in shares`,
   again: 'New game', chart: 'Your fortune, year after year', chartAlt: 'Fortune of each player over time', yearAxis: 'year',
@@ -253,7 +253,7 @@ const EN = {
   waitDuck: 'Waiting for another duck', ducks: (n) => `${n} ducks on the pond`, lobbyP: 'Watch the TV: Granny Mallard explains everything as you go.', add: 'Add a player on this device', diving: 'Ready to dive in',
   cash: 'My money', inShares: 'My shares', inPlaced: 'Invested', total: 'Total', cashS: 'to spend', sharesS: 'today’s value', myShares: 'My shares', noShareYet: 'You have no shares right now.', each: 'each',
   understood: 'Got it', waiting: 'Waiting for the others...', lookTv: 'Look at the TV', harvestT: 'Collect your eggs!', harvestP: 'Tap them, or slide your finger over them.', harvestDone: 'All collected!', noEggs: 'No eggs this winter', picked: 'Your eggs', pickedOf: (n, all) => `${n} of ${all}`, pickAll: 'Collect them all at once', eggAria: (a) => `Collect an egg: ${a}`, next: 'Continue', help: 'What was that again?',
-  payP: 'Quacks, the money of the pond. Use them to buy shares.',
+  payP: 'Couacs, the money of the pond. Use them to buy shares.',
   secret: 'Your secret news', known: 'Everybody knows', secretP: 'It will land in autumn. Keep it to yourself, or bluff if you like.', hold: 'Keep your finger down to open it', holdS: 'For this autumn, right after shopping.', secretAria: 'My secret news: hold to see',
   invest: 'What would you like to buy?', investSell: 'Your move', price: 'Price', eggEach: 'every winter', growEach: 'if a good year', own: (n) => (n ? `You own ${n} share${n === 1 ? '' : 's'}` : 'You own none yet'), buy: 'Buy', sell: 'Sell', buying: (n) => `Buying ${n} share${n === 1 ? '' : 's'}`, selling: (n) => `Selling ${n} share${n === 1 ? '' : 's'}`, undoOne: 'Cancel', tooMuch: 'You are short of money', missing: (n) => `${n} short`, undoFirst: 'Cancel first', soldAll: 'Selling all', before0: (n) => `out of ${n}`, allLeft: 'nothing spent yet', less: 'Less', more: 'More',
   left: 'You have left', feeNote: (n) => `Selling costs ${couacs(n)} per share.`, okTrade: 'That is my choice', okNothing: 'I keep everything as it is', noted: 'Got it!', notedP: 'Once everyone has chosen, we will see who bought what.', change: 'Change my mind',
@@ -263,11 +263,11 @@ const EN = {
   foxT: 'The fox is here!', foxP: 'Nobody will see your choice until the vote is over.', stay: 'I stay', stayS: 'I keep my shares and wait.', flee: 'I fly away', fleeS: (v) => `I sell everything now for ${v}.`, pick: 'Choose first', vote: 'Confirm my vote',
   votedT: 'Vote cast!', votedP: 'Keep your choice to yourself...', foxRollT: 'Will it leave?', foxRollP: 'From 1 to 4, it goes and prices climb back.', roll: 'Roll the die', left1: 'It has gone!', stay1: 'It bites again...',
   eggsP: (n) => (n ? `${n} egg${s(n)} worth ${couacs(10)}` : 'None of your shares laid an egg this winter.'),
-  endWin: 'The Grand Quack is yours!', endFirst: 'First among the players!', endTie: 'Tied for first!', endRank: (r, n) => `You finish ${r} out of ${n}`, withMamie: 'Granny Mallard included', myWealth: 'Your fortune', vsMamie: (d) => (d > 0 ? `${couacs(d)} more than Granny Mallard` : d < 0 ? `${couacs(d)} less than Granny Mallard` : 'the same as Granny Mallard'), endFees: 'Lost in selling fees', endAsk: 'What was your best move? And which one was just luck?',
+  endWin: 'The Grand Couac is yours!', endFirst: 'First among the players!', endTie: 'Tied for first!', endRank: (r, n) => `You finish ${r} out of ${n}`, withMamie: 'Granny Mallard included', myWealth: 'Your fortune', vsMamie: (d) => (d > 0 ? `${couacs(d)} more than Granny Mallard` : d < 0 ? `${couacs(d)} less than Granny Mallard` : 'the same as Granny Mallard'), endFees: 'Lost in selling fees', endAsk: 'What was your best move? And which one was just luck?',
   die: (n) => `Die: ${n}`,
   glossary: {
     part: ['A share', 'A small piece of a shop. If its price goes up, it is worth more.'],
-    oeufs: ['An egg', 'What a share gives you every winter: 10 Quacks. The Ice cream stand lays none: after a good year it reinvests, and its price goes up by 20.'],
+    oeufs: ['An egg', 'What a share gives you every winter: 10 Couacs. The Ice cream stand lays none: after a good year it reinvests, and its price goes up by 20.'],
     glacier: ['The forecast', 'Six boxes: each sun is one chance in six of a hot summer. Hot, the Ice cream stand gains 50; rainy, it loses 50.'],
     secret: ['Secret news', 'What will happen this autumn. Two players get one each year, taking turns.'],
     panier: ['The Big Basket', 'A small piece of all three shops. Its price is their average.'],
