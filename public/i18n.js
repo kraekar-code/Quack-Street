@@ -25,7 +25,7 @@ const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 
 const FR = {
   game: 'Couac Street', tagline: 'Qui battra Mamie Colvert ?',
-  alone: 'Jouer seul', family: 'En famille', modesT: 'Mode de jeu', aloneMenu: 'Jouer seul<small>Votre partie en famille est gardée</small>', pitch: 'Des canards, des commerces et un renard.',
+  alone: 'Jouer seul', family: 'À plusieurs', modesT: 'Mode de jeu', aloneMenu: 'Jouer seul<small>Votre partie à plusieurs est gardée</small>', pitch: 'Des canards, des commerces et un renard.',
   shop: { moulin: 'Moulin', boulangerie: 'Boulangerie', glacier: 'Glacier', panier: 'Grand Panier', pret: 'Prêt à la ville' },
   becs: {
     vol: ['Pickpocket', 'Prends {steal} Couacs à un joueur.'], longuevue: ['Longue-vue', 'Lis la nouvelle secrète d’un joueur.'],
@@ -168,7 +168,7 @@ const FR = {
 
 const EN = {
   game: 'Quack Street', tagline: 'Who will beat Granny Mallard?',
-  alone: 'Play alone', family: 'As a family', modesT: 'Game mode', aloneMenu: 'Play alone<small>Your family game is kept</small>', pitch: 'Ducks, shops and one sly fox.',
+  alone: 'Play alone', family: 'Together', modesT: 'Game mode', aloneMenu: 'Play alone<small>Your group game is kept</small>', pitch: 'Ducks, shops and one sly fox.',
   shop: { moulin: 'Windmill', boulangerie: 'Bakery', glacier: 'Ice cream stand', panier: 'Big Basket', pret: 'Town loan' },
   becs: {
     vol: ['Pickpocket', 'Take {steal} Quacks from a player.'], longuevue: ['Spyglass', 'Read a player’s secret news.'],
@@ -305,7 +305,7 @@ const EN = {
   },
 };
 const T = LANG === 'en' ? EN : FR;
-// Le choix du mode, le même en haut de chaque accueil. Sur un téléphone, « En famille » mène à la page des joueurs, pas à la TV.
+// Le choix du mode, le même en haut de chaque accueil. Sur un téléphone, « À plusieurs » mène à la page des joueurs, pas à la TV.
 const modeUrl = (mode) => `${mode === 'solo' ? '/solo' : matchMedia('(max-width:700px)').matches ? '/j' : '/'}${LANG === 'en' ? '?lang=en' : ''}`;
 const modes = (now) => `<nav class="modes" aria-label="${T.modesT}">${[['famille', T.family], ['solo', T.alone]].map(([k, label]) => (k === now ? `<b aria-current="page">${label}</b>` : `<a href="${modeUrl(k)}">${label}</a>`)).join('')}</nav>`;
 const errorText = (m) => (LANG === 'en' ? EN.errors[m] || 'That did not work, try again.' : m);
