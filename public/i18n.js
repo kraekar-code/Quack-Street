@@ -25,7 +25,7 @@ const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 
 const FR = {
   game: 'Couac Street', tagline: 'Qui battra Mamie Colvert ?',
-  alone: 'Jouer seul', pitch: 'Des canards, des commerces et un renard.',
+  alone: 'Jouer seul', family: 'En famille', modesT: 'Mode de jeu', aloneMenu: 'Jouer seul<small>Votre partie en famille est gardée</small>', pitch: 'Des canards, des commerces et un renard.',
   shop: { moulin: 'Moulin', boulangerie: 'Boulangerie', glacier: 'Glacier', panier: 'Grand Panier', pret: 'Prêt à la ville' },
   becs: {
     vol: ['Pickpocket', 'Prends {steal} Couacs à un joueur.'], longuevue: ['Longue-vue', 'Lis la nouvelle secrète d’un joueur.'],
@@ -116,7 +116,7 @@ const FR = {
   quitAsk: 'Abandonner la partie en cours ?', quitYes: 'Oui, nouvelle partie', resume: (n) => `${n} reprend avec ce téléphone`,
   // Téléphones
   connecting: 'Connexion à la mare...', gone: 'Partie introuvable', goneP: 'Scanne de nouveau le QR code affiché sur la TV.',
-  noTv: 'La TV ne répond pas. Vérifie le Wi-Fi.', noCode: 'Scanne le QR code affiché sur la TV pour rejoindre la partie.',
+  noTv: 'La TV ne répond pas. Vérifie le Wi-Fi.', noCode: 'Ouvre le jeu sur l’ordinateur relié à la TV, puis scanne le QR code affiché à l’écran.',
   started: 'La partie a commencé', startedP: 'Pour reprendre un canard, ouvre le menu sur la TV et choisis « Changer le téléphone ».',
   choose: 'Choisis ton canard', name: 'Ton prénom', join: 'Plouf, j’entre dans la mare', cancel: 'Annuler', pondFull: 'La mare est pleine', pondFullP: 'Quatre joueurs sont déjà installés.', taken: 'déjà pris',
   waitDuck: 'On attend un autre canard', ducks: (n) => `${n} canards dans la mare`, lobbyP: 'Regardez la TV : Mamie Colvert vous explique tout au fur et à mesure.', add: 'Ajouter un joueur sur cet appareil', diving: 'Prêt à plonger',
@@ -168,7 +168,7 @@ const FR = {
 
 const EN = {
   game: 'Quack Street', tagline: 'Who will beat Granny Mallard?',
-  alone: 'Play alone', pitch: 'Ducks, shops and one sly fox.',
+  alone: 'Play alone', family: 'As a family', modesT: 'Game mode', aloneMenu: 'Play alone<small>Your family game is kept</small>', pitch: 'Ducks, shops and one sly fox.',
   shop: { moulin: 'Windmill', boulangerie: 'Bakery', glacier: 'Ice cream stand', panier: 'Big Basket', pret: 'Town loan' },
   becs: {
     vol: ['Pickpocket', 'Take {steal} Quacks from a player.'], longuevue: ['Spyglass', 'Read a player’s secret news.'],
@@ -247,7 +247,7 @@ const EN = {
   musicLevel: (n) => `Music: ${['off', 'soft', 'loud'][n]}`, noiseLevel: (n) => `Sound effects: ${['off', 'soft', 'loud'][n]}`, voiceLevel: (n) => `Guide voice: ${['off', 'soft', 'loud'][n]}`, soundOn: `${SPEAKER}Turn on sound`, phoneSound: (on) => `Sound on this phone: ${on ? 'on' : 'off'}`, full: 'Full screen', fullKey: 'F key', other: 'Version française', quit: 'Quit and start again',
   quitAsk: 'Quit the current game?', quitYes: 'Yes, new game', resume: (n) => `${n} carries on with this phone`,
   connecting: 'Connecting to the pond...', gone: 'Game not found', goneP: 'Scan the QR code on the TV again.',
-  noTv: 'The TV is not responding. Check the Wi-Fi.', noCode: 'Scan the QR code on the TV to join the game.',
+  noTv: 'The TV is not responding. Check the Wi-Fi.', noCode: 'Open the game on the computer connected to the TV, then scan the QR code on the screen.',
   started: 'The game has started', startedP: 'To take over a duck, open the menu on the TV and choose “Change phone”.',
   choose: 'Choose your duck', name: 'Your first name', join: 'Splash, I’m in', cancel: 'Cancel', pondFull: 'The pond is full', pondFullP: 'Four players are already in.', taken: 'taken',
   waitDuck: 'Waiting for another duck', ducks: (n) => `${n} ducks on the pond`, lobbyP: 'Watch the TV: Granny Mallard explains everything as you go.', add: 'Add a player on this device', diving: 'Ready to dive in',
@@ -305,4 +305,7 @@ const EN = {
   },
 };
 const T = LANG === 'en' ? EN : FR;
+// Le choix du mode, le même en haut de chaque accueil. Sur un téléphone, « En famille » mène à la page des joueurs, pas à la TV.
+const modeUrl = (mode) => `${mode === 'solo' ? '/solo' : matchMedia('(max-width:700px)').matches ? '/j' : '/'}${LANG === 'en' ? '?lang=en' : ''}`;
+const modes = (now) => `<nav class="modes" aria-label="${T.modesT}">${[['famille', T.family], ['solo', T.alone]].map(([k, label]) => (k === now ? `<b aria-current="page">${label}</b>` : `<a href="${modeUrl(k)}">${label}</a>`)).join('')}</nav>`;
 const errorText = (m) => (LANG === 'en' ? EN.errors[m] || 'That did not work, try again.' : m);

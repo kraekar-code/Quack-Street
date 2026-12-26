@@ -626,5 +626,5 @@ document.addEventListener('click', async (e) => {
 });
 
 if (solo && !code) solo.home();
-else show(message(code ? T.connecting : T.game, code ? '' : T.noCode) + (code ? '' : `<a class="btn doux" href="/solo">${T.alone}</a>`));
+else show(code ? message(T.connecting, '') : message(T.family, T.noCode).replace('<h1>', `${modes('famille')}<h1>`));
 if (code) connect();

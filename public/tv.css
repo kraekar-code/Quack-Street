@@ -279,7 +279,7 @@ body{background:var(--deep);overflow:hidden;position:fixed;inset:0;overscroll-be
 #accueil .devise{position:absolute;left:60px;bottom:34px;width:1310px;color:var(--butter);display:flex;align-items:baseline;justify-content:space-between}
 #accueil .devise h1{font-size:46px;white-space:nowrap}
 #accueil .devise p{font-size:32px;color:#e6d3a4}
-#accueil .entree{position:absolute;right:54px;top:54px;width:464px;height:960px;padding:26px 34px;text-align:center;display:flex;flex-direction:column}
+#accueil .entree{position:absolute;right:54px;top:98px;width:464px;height:948px;padding:26px 34px;text-align:center;display:flex;flex-direction:column}
 #accueil .entree h2{font-size:46px;white-space:nowrap}
 #accueil .entree>p{font-size:30px;line-height:1.15;color:var(--soft);margin-top:6px}
 .qr{background:#fff;border-radius:22px;padding:8px;box-shadow:inset 0 0 0 4px #c99a5b,0 5px 0 #b98647}
@@ -536,3 +536,6 @@ button:focus-visible{outline:6px solid #fff;outline-offset:4px}
 #compte tbody th svg.objet{display:inline-block;height:44px;vertical-align:middle;margin-right:14px}
 #compte.dense thead img{height:84px}#compte.dense tbody th img,#compte.dense tbody th .art,#compte.dense tbody th svg.objet{height:calc(var(--ligne) - 16px)}#compte.dense tbody th,#compte.dense tbody td{line-height:1;padding-top:0;padding-bottom:0}
 #compte.dense td b{font-size:36px}#compte.dense tbody th{font-size:33px}#compte.dense .total td b{font-size:38px}
+/* Seul ou en famille : le choix sur l'accueil, et depuis le menu */
+#accueil .modes{position:absolute;right:54px;top:18px;width:464px}#accueil .modes>*{flex:1;text-align:center;font-size:30px;padding:9px 4px}
+#menu a.btn{display:block;color:var(--ink);text-align:center;text-decoration:none}#menu a.btn small{display:block;font-size:21px;line-height:1.1}

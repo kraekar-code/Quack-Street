@@ -19,7 +19,7 @@ Une partie en cours est gardée même si l'ordinateur ou un téléphone redémar
 
 ### Jouer seul
 
-Ouvrez `http://localhost:4242/solo`, ou la même adresse Wi-Fi depuis un téléphone. Pas besoin de TV : tout tient sur un seul écran. Vous jouez contre deux canards fictifs et Mamie Colvert, avec les mêmes règles qu'en famille.
+Sur l'écran d'accueil, choisissez « Jouer seul » ; « En famille » ramène à la partie sur la TV. Quitter un mode ne perd pas la partie en cours. L'adresse directe est `http://localhost:4242/solo`, ou la même adresse Wi-Fi depuis un téléphone. Pas besoin de TV : tout tient sur un seul écran. Vous jouez contre deux canards fictifs et Mamie Colvert, avec les mêmes règles qu'en famille.
 
 Chaque canard a son caractère. Il ne voit que ce qu'un vrai joueur verrait à sa place, et il attend toujours que vous ayez choisi. Quand il reçoit une nouvelle secrète, il en parle : vrai, ou bluff ? Trois niveaux de rivaux : Tranquilles, Malins, Coriaces. Une partie quittée se reprend depuis l'accueil.
 
