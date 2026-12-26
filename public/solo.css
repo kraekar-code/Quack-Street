@@ -1,7 +1,7 @@
 /* Le mode solo : ce que la TV montre d'habitude, à la taille d'une main. */
-.option{display:grid;gap:2px;align-content:center;text-align:center;padding:10px 8px 13px;border-radius:18px;border:4px solid transparent;min-height:72px}
-.option b{font:21px/1.1 var(--titre)}.option small{font-size:15px;line-height:1.2;color:var(--soft)}
-.option.on{border-color:var(--honey);background:linear-gradient(#ffe9ad,#ffdb83)}
+.option{display:grid;gap:2px;align-content:center;text-align:center;padding:14px 10px 16px;border-radius:var(--coupe);min-height:72px}
+.option b{font:23px/1.1 var(--titre)}.option small{font-size:15px;line-height:1.2;color:var(--soft)}
+.option.on{background:var(--orange)}.option.on small{color:var(--ink)}
 .options{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-bottom:12px}.options.deux{grid-template-columns:1fr 1fr}.options.un{grid-template-columns:1fr;padding:4px 14px 24px}
 .rubrique{font-size:24px;color:var(--butter);margin-bottom:-6px}
 .mot.petit{font-size:16px;display:block}
@@ -13,14 +13,14 @@ a.son{text-decoration:underline;justify-content:center}
 
 /* Le classement, en une ligne */
 .rangs{list-style:none;padding:0;display:flex;gap:7px}
-.rangs li{position:relative;flex:1;min-width:0;display:grid;justify-items:center;background:#0c2925;color:#ecdcb4;border-radius:14px;padding:4px 2px 5px;border-bottom:5px solid var(--p);font-size:17px}
+.rangs li{position:relative;flex:1;min-width:0;display:grid;justify-items:center;background:var(--nuit);color:#ecdcb4;border-radius:var(--coupe-s);padding:4px 2px 5px;border-bottom:5px solid var(--p);font-size:17px}
 .rangs .pion{height:36px;width:100%;object-fit:contain}.rangs i{position:absolute;left:7px;top:3px;font:17px var(--titre);color:var(--honey)}
-.rangs .moi-meme{background:#fff0cd;color:var(--ink)}.rangs .moi-meme i{color:var(--clay)}
+.rangs .moi-meme{background:var(--creme);color:var(--ink)}.rangs .moi-meme i{color:var(--clay)}
 
 /* Les leçons */
 .schema{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
-.schema .case{flex:1 1 96px;max-width:170px;min-height:112px;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:4px;padding:8px 6px;border-radius:16px;background:#fff8e4;box-shadow:inset 0 0 0 3px #dcb274}
-.schema .case.bien{background:#eef6e2;box-shadow:inset 0 0 0 4px #4f9a72}.schema .case.mal{background:#fbe9dc;box-shadow:inset 0 0 0 4px #cf6a55}
+.schema .case{flex:1 1 96px;max-width:170px;min-height:112px;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:4px;padding:8px 6px;border-radius:var(--coupe-s);background:var(--blanc)}
+.schema .case.bien{background:#d5e8c4}.schema .case.mal{background:#f6cdbd}
 .schema .case>b{width:100%;text-align:center;font-size:16px;line-height:1.1}.schema .case>b small{display:block;font-size:14px;color:var(--soft)}
 .schema .art{width:52px}.schema .art.moulin,.schema .art.glacier{width:40px}.schema .objet,.schema .pion{height:44px;width:auto}
 .schema img:not(.pion):not(.objet):not(.art img){height:58px;width:auto}
@@ -30,14 +30,14 @@ a.son{text-decoration:underline;justify-content:center}
 .prixmini,.oeufmini,.schema .paire{display:inline-flex;align-items:center;gap:4px;font-size:18px;font-weight:900;white-space:nowrap}
 .schema.l-metiers .case,.schema.l-becs .case{flex-basis:44%}
 .schema .die{font-size:44px}
-.rappel .vrai{border-top:2px solid #d9b57a;padding-top:10px;font-size:17px;color:var(--soft)}
+.rappel .vrai{border-top:2px solid var(--trait);padding-top:10px;font-size:17px;color:var(--soft)}
 .film{display:flex;align-items:center;justify-content:center;gap:10px}.film i{font-style:normal;color:var(--clay)}
 #film{position:fixed;inset:0;z-index:20;background:#06201af2;display:grid;place-content:center;gap:18px;padding:16px}
-#film video{width:100%;max-width:900px;border-radius:16px}
+#film video{width:100%;max-width:900px;border-radius:var(--coupe-s)}
 
 /* Les rivaux */
 .rival,.achat,.avoir{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;padding:8px 0}
-.rival+.rival,.achat+.achat,.avoir+.avoir{border-top:2px solid #d9b57a}
+.rival+.rival,.achat+.achat,.avoir+.avoir{border-top:2px solid var(--trait)}
 .rival .pion,.achat .pion,.avoir .pion{height:56px;width:58px;object-fit:contain}
 .rival p{font-size:16px;line-height:1.25;color:var(--soft)}.rival b{display:block;font:21px/1.1 var(--titre);color:var(--ink)}
 .achat b{font-size:18px;line-height:1.2}.achat span{display:inline-flex;flex-wrap:wrap;gap:4px 10px;vertical-align:middle}.achat>div>span{display:flex;margin-top:2px}
@@ -46,7 +46,7 @@ a.son{text-decoration:underline;justify-content:center}
 .lotine{display:inline-flex;align-items:center;gap:4px;font-size:18px}.lotine .art{width:32px}.lotine .art.moulin,.lotine .art.glacier{width:25px}.lotine .objet{height:22px;width:auto}
 .lotine .lettre{width:34px;height:24px;border-width:3px}.lotine .lettre i{font-size:12px}
 .sacre{display:flex;align-items:center;gap:10px;font-size:19px;padding:4px 0}.sacre .objet{height:28px;width:auto}.sacre .pion{height:46px;width:auto}.sacre .art{width:44px;margin-left:auto}.sacre .art.moulin,.sacre .art.glacier{width:34px}
-details.table{background:#fff0cd url(art/matieres/erable.webp);color:var(--ink);padding:0;box-shadow:var(--planche),0 3px 0 #dcb274,0 6px 0 #8f5f2d}
+details.table{background:var(--creme);color:var(--ink);padding:0;box-shadow:var(--chant)}
 .table .avoir{grid-template-columns:46px 92px 1fr;padding:7px 14px;gap:8px}.table .avoir .pion{height:42px;width:46px}.avoir b{font-size:17px;line-height:1.1}.avoir small{display:block;font-size:14px;color:var(--soft)}.avoir>span{display:flex;flex-wrap:wrap;gap:2px 9px}
 .table .avoir:last-child{padding-bottom:16px}.table summary::after{border-color:var(--bark)}
 
@@ -54,14 +54,14 @@ details.table{background:#fff0cd url(art/matieres/erable.webp);color:var(--ink);
 .dires{display:grid;gap:10px}
 .dire{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:14px}
 .dire .pion{height:62px;width:62px;object-fit:contain}
-.dire p{position:relative;background:#fffaf0;color:var(--ink);border-radius:18px;padding:9px 14px 11px;font-size:19px;line-height:1.25;border:3px solid var(--p)}
+.dire p{position:relative;background:var(--blanc);color:var(--ink);border-radius:var(--coupe);padding:9px 14px 11px;font-size:19px;line-height:1.25;border:3px solid var(--p)}
 .dire p::before{content:"";position:absolute;left:-13px;top:50%;margin-top:-9px;border:9px solid transparent;border-right-color:var(--p);border-left:0}
 .dire small{display:block;font-size:15px;color:var(--soft)}
 .verdict p{border-color:var(--up)}.verdict p::before{border-right-color:var(--up)}.verdict small{font-size:18px;font-weight:900;color:var(--up)}
 .faux p{border-color:var(--down)}.faux p::before{border-right-color:var(--down)}.faux small{color:var(--down)}
 
 /* Une nouvelle, en grand */
-main>.carte{border-radius:22px;overflow:hidden;box-shadow:var(--tranche),0 22px 26px #0006;margin-bottom:10px;padding-bottom:14px}
+main>.carte{border-radius:var(--coupe);overflow:hidden;box-shadow:var(--chant),0 22px 26px #0006;margin-bottom:10px;padding-bottom:14px}
 main>.carte .illu{max-height:210px}main>.carte .var.grand{padding-bottom:4px}
 
 /* La météo de l'été */
@@ -70,12 +70,12 @@ main>.carte .illu{max-height:210px}main>.carte .var.grand{padding-bottom:4px}
 
 /* Le classement de fin d'année */
 .echelle{list-style:none;padding:0;display:grid;gap:10px}
-.marche{display:grid;grid-template-columns:26px 58px 1fr auto;gap:8px;align-items:center;background:#0c2925;color:#ecdcb4;border-radius:16px;padding:6px 14px 6px 12px;border-left:8px solid var(--p);animation:arrive .45s both}
+.marche{display:grid;grid-template-columns:26px 58px 1fr auto;gap:8px;align-items:center;background:var(--nuit);color:#ecdcb4;border-radius:var(--coupe-s);padding:6px 14px 6px 12px;border-left:8px solid var(--p);animation:arrive .45s both}
 .marche.pose{animation:none}
 .marche i{font:24px var(--titre);color:var(--honey)}.marche .pion{height:52px;width:58px;object-fit:contain}
 .marche b{font-size:20px;line-height:1.1}.marche small{display:block;font-size:15px}.marche span{text-align:right}.marche strong{font-size:23px;font-weight:900;white-space:nowrap}
 .marche .up{color:#8fd694}.marche .down{color:#f2a08f}
-.marche.moi-meme{background:#fff0cd url(art/matieres/erable.webp);color:var(--ink)}.moi-meme .up{color:var(--up)}.moi-meme .down{color:var(--down)}.marche.moi-meme i{color:var(--clay)}
+.marche.moi-meme{background:var(--creme);color:var(--ink)}.moi-meme .up{color:var(--up)}.moi-meme .down{color:var(--down)}.marche.moi-meme i{color:var(--clay)}
 @keyframes arrive{from{opacity:0;transform:translateY(18px)}}
 .course{width:100%;height:auto;display:block;margin-top:8px}
 .neuve{color:var(--honey)}

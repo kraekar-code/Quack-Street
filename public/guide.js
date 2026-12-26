@@ -332,9 +332,9 @@ const GUIDE = (LANG === 'en' ? {
   },
 });
 
-// En français, un signe double ne commence jamais une ligne.
+// En français, un signe double ne commence jamais une ligne, et « a-t-il » ne se coupe pas.
 if (LANG === 'fr') for (const group of [GUIDE.lessons, GUIDE.steps]) for (const lines of Object.values(group)) lines.forEach((l, i) => { lines[i] = Array.isArray(l) ? l.map(glue) : glue(l); });
-function glue(t) { return t.replace(/ ([:;!?])/g, '\u00a0$1'); }
+function glue(t) { return t.replace(/ ([:;!?])/g, '\u00a0$1').replace(/-(t-)?(il|elle|tu|vous)\b/g, (m) => m.replace(/-/g, '\u2060-\u2060')); }
 
 // Un petit schéma par leçon : on doit comprendre sans lire.
 function sketch(key, rules) {
