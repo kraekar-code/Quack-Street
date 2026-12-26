@@ -75,16 +75,16 @@ couac-or{display:inline-block;width:.72em;height:.72em;margin-left:.16em;vertica
 .coupe b{display:block;font-weight:900;font-size:1.25em;white-space:nowrap}.coupe small{color:var(--soft);font-weight:800}
 
 /* La folie : un commerce dans une bulle de savon */
-.bulle-savon{position:relative;display:inline-grid;place-items:center;width:5.2em;height:5.2em;border-radius:50%;background:radial-gradient(circle at 32% 26%,#ffffffd9 0 7%,#ffffff40 9% 20%,#bfe8ff26 46%,#ffc9ec59 72%,#a5f0ff8c 88%,#ffffffb3 97%);box-shadow:0 0 0 2px #ffffff8c,0 .4em .8em #0004;animation:flotte 2.6s ease-in-out infinite}
+.bulle-savon{position:relative;display:inline-grid;place-items:center;width:5.2em;height:5.2em;border-radius:50%;background:radial-gradient(circle at 32% 26%,#ffffffd9 0 7%,#ffffff66 9% 20%,#bfe8ff59 46%,#ffb3e399 72%,#6fd3efcc 88%,#fff 97%);box-shadow:0 0 0 2px #ffffff8c,0 .4em .8em #0004;animation:flotte 2.6s ease-in-out infinite}
 .bulle-savon .art{width:3em}.bulle-savon .art.moulin,.bulle-savon .art.glacier{width:2.3em}
 .bulle-savon.pop{background:none;box-shadow:none;animation:none}
 .bulle-savon.pop i{position:absolute;inset:0;border-radius:50%;border:.35em dashed #fff;opacity:.7}
 @keyframes flotte{50%{transform:translateY(-.25em) scale(1.04)}}
 /* Le grand pont : une planche par canard, un trou pour chaque absent */
-.pont{display:inline-grid;grid-template-columns:repeat(var(--n),1fr);width:calc(var(--n)*2.6em);padding:2.2em .2em .55em;border-radius:.3em;background:linear-gradient(#0000 0 58%,#3684b6 58% 100%)}
-.pont span{position:relative;height:.75em;display:flex;align-items:flex-end;justify-content:center}
-.pont .pose{background:linear-gradient(#e2b26d,#a9682f);border:2px solid #5b3413;border-radius:3px;box-shadow:0 .3em 0 #7a4a21}
-.pont .trou{border:3px dashed #5b341399;border-radius:3px}
-.pont .pion{position:absolute;bottom:90%;height:2.6em;width:auto;max-width:none}
-.pont .trou .pion{filter:grayscale(.7);opacity:.75}
+.passerelle{display:inline-grid;grid-template-columns:repeat(var(--n),1fr);width:calc(var(--n)*2.6em);padding:2.2em .2em .55em;border-radius:.3em;background:linear-gradient(#0000 0 58%,#3684b6 58% 100%)}
+.passerelle span{position:relative;height:.75em;display:flex;align-items:flex-end;justify-content:center}
+.passerelle .pose{background:linear-gradient(#e2b26d,#a9682f);border:2px solid #5b3413;border-radius:3px;box-shadow:0 .3em 0 #7a4a21}
+.passerelle .trou{border:3px dashed #5b341399;border-radius:3px}
+.passerelle .pion{position:absolute;bottom:90%;height:2.6em;width:auto;max-width:none}
+.passerelle .trou .pion{filter:grayscale(.7);opacity:.75}
 .brevetmini{display:inline-block}.objet.outil{display:block}

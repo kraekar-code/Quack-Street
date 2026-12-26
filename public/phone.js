@@ -400,7 +400,7 @@ function grand(p) {
   const list = kind === 'folie'
     ? choice('yes', 'malin', T.crazeSell, T.crazeSellS(n, amount(n * price - own))) + choice('no', 'content', T.crazeKeep, T.crazeKeepS(amount(price + S.rules.climb), amount(Math.max(10, price + S.rules.burst))))
     : choice('yes', 'content', T.bridgeYes, T.bridgeYesS(amount(S.rules.bridge))) + choice('no', 'malin', T.bridgeNo, T.bridgeNoS(amount(S.rules.bridgeGain)));
-  return `${title}${intro}${list}${todo(btn(ballot ? T.vote : T.pick, 'choose', '', !ballot))}`;
+  return `${title}${intro}${list}${todo(btn(ballot ? T.okTrade : T.pick, 'choose', '', !ballot))}`;
 }
 function grandEnd(p) {
   const { kind, shop, ok, roll } = S.grand;

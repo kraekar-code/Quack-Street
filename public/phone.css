@@ -186,7 +186,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 @media (max-width:359px){
   .rangee{grid-template-columns:36px minmax(0,1fr) 74px 54px;gap:5px;padding:9px 9px 11px}.rangee h3{font-size:17px}.rangee .art{width:38px}
   .gazette article{grid-template-columns:50px 1fr auto;gap:8px}.gazette article>img{width:50px;height:50px}.gazette h2{font-size:20px}.gazette p{font-size:14px}.gazette .effet .var{font-size:21px}
-  .meteo-ligne{grid-template-columns:1fr;gap:6px}
+  .meteo-ligne{grid-template-columns:1fr;gap:6px}.prevision p span{font-size:19px;gap:4px}
   .secret .dos{grid-template-columns:84px 1fr;gap:1px 10px;padding:4px 8px}.secret .dos .lettre{width:84px;height:60px}.secret .dos b{font-size:19px}.secret .dos span:not(.lettre){font-size:15px}
   .choix{grid-template-columns:62px 1fr auto}.choix .pion{width:62px;height:auto}
   .somme strong{font-size:19px}.somme small{font-size:13px}.somme{gap:3px}.somme>span{padding:5px 1px 6px}.somme em{font-size:10px}

@@ -73,7 +73,7 @@ const INVENTIONS = {
 };
 // La folie : le commerce flotte dans une bulle de savon. Le pont : une travée par canard, un trou pour chaque absent.
 const bubble = (art, cls = '') => `<span class="bulle-savon ${cls}">${art}<i></i></span>`;
-const bridge = (planks, over = []) => `<span class="pont" style="--n:${planks.length}">${planks.map((on, i) => `<span class="${on ? 'pose' : 'trou'}" style="--i:${i}">${over[i] || ''}</span>`).join('')}</span>`;
+const bridge = (planks, over = []) => `<span class="passerelle" style="--n:${planks.length}">${planks.map((on, i) => `<span class="${on ? 'pose' : 'trou'}" style="--i:${i}">${over[i] || ''}</span>`).join('')}</span>`;
 
 // Les coups de bec, en images.
 const UMBRELLA = '<svg class="objet" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 26v24q0 6 6 6t6-6" fill="none" stroke="#7a4a21" stroke-width="4" stroke-linecap="round"/><path d="M4 30Q6 6 30 5q24 1 26 25-4-5-9 0-4-5-9 0-4-5-8 0-4-5-8 0-5-5-9 0-5-5-9 0z" fill="#d8432f"/><path d="M22 30Q22 12 30 5q8 7 8 25-4-5-8 0-4-5-8 0z" fill="#f06a4e"/></svg>';

@@ -383,15 +383,21 @@ function cause() {
   if (S.phase === 'spring') return S.year > 1 ? T.salary : '';
   if (S.phase === 'winter') return T.season.hiver;
   if (S.phase === 'foxroll') return S.foxRoll === null ? T.accFees : T.fox;
-  if (S.grand) return S.grand.kind === 'folie' ? T.shop[S.grand.shop] : T.grandT.pont();
+  if (S.grand) return S.grand.kind === 'folie' ? T.shop[S.grand.shop] : T.bridgeShort;
   if (S.phase === 'becs' || (S.phase === 'market' && prev.phase === 'becs')) return T.becsT;
   if (S.phase === 'bills') return T.billsT;
-  if (S.phase === 'bought') return S.log.some((l) => l.loan) ? T.loanT : S.log.some((l) => l.school) ? T.school : T.accFees;
+  if (S.phase === 'bought') return T.accFees; // précisé joueur par joueur
   if (S.phase === 'weather') return T.weather;
   if (S.phase !== 'reveal') return '';
   const c = lastCard();
   if (!c) return ''; // la TV a sauté une étape : aucune nouvelle n'est encore montrée
   return T.shop[c.kind] || T.news[newsId(c)][0];
+}
+// Après les achats, chacun a sa propre raison d'avoir gagné ou perdu un peu.
+function causeOf(b, d, why) {
+  if (S.phase !== 'bought') return why;
+  const l = S.log.find((x) => x.who === b.who) || {};
+  return l.brevet ? T.brevetShort : l.school ? T.school : l.loan ? T.loanT : d > 0 ? T.trade.negociant[0] : T.accFees;
 }
 let atWinter = null; // les fortunes en entrant dans l'hiver : la récolte s'y ajoute sous les yeux de tous
 // De l'automne au bilan, les totaux sont cachés : on voit ce qui tombe, pas encore qui passe devant.
@@ -412,7 +418,7 @@ function drawBoard() {
     for (const b of S.board) {
       const d = b.total - (old.get(b.color) ?? b.total);
       const row = el.querySelector(`[data-c="${b.color}"]`);
-      if (row) set(row.querySelector('span'), !d ? '' : `<em class="${d > 0 ? 'up' : 'down'}"><small>${why}</small>${change(d)}</em>`);
+      if (row) set(row.querySelector('span'), !d ? '' : `<em class="${d > 0 ? 'up' : 'down'}"><small>${causeOf(b, d, why)}</small>${change(d)}</em>`);
     }
     settle = setTimeout(() => { settle = null; rankRows(true); }, calm.matches ? 0 : 1500);
   } else if (settle === null) rankRows();

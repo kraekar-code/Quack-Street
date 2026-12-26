@@ -391,8 +391,8 @@ button:focus-visible{outline:6px solid #fff;outline-offset:4px}
 /* Le caractère de chaque commerce, sur son ardoise */
 .ardoise .trait-de{display:block;font:400 25px/1.1 var(--titre);color:#ffd56a}
 /* Les chariots que le Glacier s'offre avec ses œufs */
-#chariots{left:1132px;top:92px;width:120px;display:flex;flex-wrap:wrap-reverse;align-content:flex-start;justify-content:flex-end;gap:4px;height:150px}
-#chariots span{position:relative;width:36px}#chariots .objet{position:absolute;left:-14px;top:-20px;width:64px;height:80px;object-fit:contain;opacity:0;animation:eclot 2.4s 3s both;z-index:2}
+#chariots{left:1148px;top:92px;width:116px;display:flex;flex-wrap:wrap-reverse;align-content:flex-start;justify-content:flex-end;gap:4px;height:150px}
+#chariots span{position:relative;width:34px}#chariots .objet{position:absolute;left:-14px;top:-20px;width:64px;height:80px;object-fit:contain;opacity:0;animation:eclot 2.4s 3s both;z-index:2}
 #chariots .neuf .art{animation:nait 2.4s 3s both}
 @keyframes eclot{0%{opacity:1;transform:scale(1.5)}55%{opacity:1;transform:scale(1.5) rotate(12deg)}75%,100%{opacity:0;transform:scale(.4)}}
 @keyframes nait{0%,60%{opacity:0;transform:scale(.3)}80%{opacity:1;transform:scale(2.1)}100%{opacity:1;transform:none}}
@@ -503,7 +503,7 @@ button:focus-visible{outline:6px solid #fff;outline-offset:4px}
 #p-panier .graphe{background:#26332f;margin:0 -2px;border:0}
 .trio{display:flex;align-items:flex-end;justify-content:center;gap:12px;height:52px}.trio .art{width:56px}.trio .art.moulin,.trio .art.glacier{width:40px}
 /* Les brevets, à la couleur de leur inventeur */
-.depots{position:absolute;right:-46px;top:22%;display:grid;gap:6px;z-index:3}
+.depots{position:absolute;right:-46px;top:22%;display:grid;gap:6px}
 .depots span{display:block;width:62px;height:62px;padding:6px;border-radius:14px;background:#fffaf0;border:5px solid var(--p);box-shadow:0 4px 6px #0006}.depots .outil{width:100%;height:100%}
 .bulle.avoirs .outil{width:54px;height:54px}
 .brevetmini .outil{width:96px;height:96px}
@@ -518,4 +518,7 @@ button:focus-visible{outline:6px solid #fff;outline-offset:4px}
 .camps .pion{height:88px;width:100px;object-fit:contain}.camps .none{opacity:.65}
 #grand.pont{grid-template-columns:620px 1fr}#grand.pont .vue{font-size:56px}#grand.pont .camps{gap:0;font-size:24px;margin-top:10px}#grand.pont .camps span{min-width:0;width:2.6em;font-size:56px;padding:4px;background:none;box-shadow:none}#grand.pont .camps b{font-size:24px;line-height:1.05}
 .schema.brevet .case b{white-space:normal;line-height:1.05}
-#c-glacier .depots{right:94%;top:-52px;display:flex}
+#c-glacier .depots{right:94%;top:-2px;display:flex}
+#c-boulangerie .depots{right:-22px}
+.schema.pont .case b,.schema.folie .case b{white-space:normal;line-height:1.05}
+.schema.folie .die{font-size:110px}
