@@ -85,10 +85,15 @@ const GUIDE = (LANG === 'en' ? {
       'You can sell now, or keep your shares and hope for more.',
       'Then we roll the die. Two times out of three, the bubble bursts, and the price tumbles.',
     ]],
-    pont: ['The great bridge', [
-      'Customers are waiting across the water. With a bridge, they would come, and every share of every shop would be worth 30 Quacks more.',
-      'A bridge takes several ducks to pay for. In secret, everyone puts in 100 Quacks, or nothing. If too few pay, there is no bridge, and the money given is lost.',
-      'The catch? Once built, the bridge helps everyone, even a duck who paid nothing. But if everyone counts on the others, there will be no bridge!',
+    bourse: ['Going public', [
+      'A brand new company is selling its first shares. Three at most for each player.',
+      'Its price will move for three days, hidden in three envelopes. You read one of them in secret: then stake, or bluff.',
+      'Next, the three days are opened one by one. The price can take off, or fall to zero and go bankrupt. At the end, everyone sells.',
+    ]],
+    pret: ['The town loan', [
+      'The town wants to repair the jetty. You can lend it money, 100 Quacks at a time.',
+      'Every winter, it pays you 10 Quacks for each loan. In the third winter, it also gives you back your 100 Quacks.',
+      'The fox and bad news cannot touch it. But your money is locked away, and a loan never goes up in price, unlike the Big Basket.',
     ]],
     renard: ['The fox!', [
       'Everybody is scared: every price has just lost 30 Quacks.',
@@ -109,7 +114,8 @@ const GUIDE = (LANG === 'en' ? {
     becs: 'In real life, spreading a false rumour to move a price is forbidden.',
     brevet: 'In real life too, a patent protects an invention: whoever wants to use it has to pay.',
     folie: 'In real life, this is called a speculative bubble. Nobody knows when it will burst.',
-    pont: 'In real life, roads and schools serve everyone. So taxes are not optional: otherwise, everyone would wait for the others to pay.',
+    bourse: 'In real life, this is called an IPO. A new company sells shares to everyone, and nobody knows if it will become huge or disappear.',
+    pret: 'In real life, this is called a bond. It is calmer than shares, and it often earns less.',
     renard: 'In real life, this big scare is called a stock market crash.',
   },
   steps: {
@@ -134,9 +140,11 @@ const GUIDE = (LANG === 'en' ? {
     'folie-de': ['Will the bubble burst?', 'Roll the die on a screen. From 1 to 4, it bursts.'],
     'folie-eclate': ['Pop, the bubble has burst!', 'Those who sold in time are smiling. The others lose 90 Quacks per share.'],
     'folie-monte': ['Incredible, it keeps climbing!', 'Those who kept their shares gain another 40 Quacks each. They were lucky.'],
-    'pont-choix': ['Who will pay for the bridge?', 'Talk it over if you like, then choose in secret on your screen.'],
-    'pont-reussi': ['The bridge is built!', 'More customers for everyone: every price goes up by 30 Quacks.'],
-    'pont-rate': ['No bridge this year!', 'Not enough ducks paid. The money given is lost.'],
+    'bourse-choix': ['Who wants to stake?', 'Read your envelope in secret, then choose how many shares to take.'],
+    'bourse-jours': ['The price is about to move!', 'Open the three days one by one, on a screen.'],
+    'bourse-envol': ['It ends higher!', 'Everyone sells. Those who staked pocket the gain.'],
+    'bourse-baisse': ['It ends lower!', 'Everyone sells. Those who staked get back less than they put in.'],
+    'bourse-faillite': ['Bankrupt!', 'The company closes its doors. All the money staked is lost.'],
     'renard-part': ['It is leaving!', 'Prices go back up by 40 Quacks. Those who kept their shares benefit.'],
     'renard-reste': ['Ouch, it bites again!', 'Prices lose another 40 Quacks. Patience does not win every time.'],
     oeufs: ['The eggs are here!', 'Each share has laid one, except at the Ice cream stand. Collect them on your screen!'],
@@ -239,10 +247,15 @@ const GUIDE = (LANG === 'en' ? {
       'Vous pouvez vendre maintenant, ou garder vos parts et espérer encore mieux.',
       'Ensuite, on lance le dé. Deux fois sur trois, la bulle éclate, et le prix dégringole.',
     ]],
-    pont: ['Le grand pont', [
-      'Des clients attendent de l’autre côté de l’eau. Avec un pont, ils viendraient, et chaque part de chaque commerce vaudrait 30 Couacs de plus.',
-      'Un pont, ça se paie à plusieurs. En secret, chacun met 100 Couacs, ou rien. S’il n’y a pas assez de payeurs, pas de pont, et l’argent donné est perdu.',
-      'Le piège ? Une fois construit, le pont profite à tous, même à celui qui n’a rien payé. Mais si chacun compte sur les autres, il n’y aura pas de pont !',
+    bourse: ['L’entrée en bourse', [
+      'Une toute nouvelle entreprise vend ses premières parts. Trois au maximum par joueur.',
+      'Son prix va bouger pendant trois jours, cachés dans trois enveloppes. Vous en lisez une, en secret : à vous de miser, ou de bluffer.',
+      'Ensuite, on ouvre les trois jours, un par un. Le prix peut s’envoler, ou tomber à zéro : c’est la faillite. À la fin, tout le monde revend.',
+    ]],
+    pret: ['Le prêt à la ville', [
+      'La ville veut réparer le ponton. Vous pouvez lui prêter de l’argent, 100 Couacs à la fois.',
+      'Chaque hiver, elle vous verse 10 Couacs par prêt. Au troisième hiver, elle vous rend aussi vos 100 Couacs.',
+      'Le renard et les mauvaises nouvelles n’y peuvent rien. Mais votre argent est bloqué, et un prêt ne prend jamais de valeur, contrairement au Grand Panier.',
     ]],
     renard: ['Le renard !', [
       'Tout le monde a peur : tous les prix viennent de perdre 30 Couacs.',
@@ -264,7 +277,8 @@ const GUIDE = (LANG === 'en' ? {
     becs: 'Dans la vraie vie, lancer une fausse rumeur pour faire bouger un prix est interdit.',
     brevet: 'Dans la vraie vie aussi, un brevet protège une invention : pour s’en servir, il faut payer.',
     folie: 'Dans la vraie vie, cela s’appelle une bulle spéculative. Personne ne sait quand elle va éclater.',
-    pont: 'Dans la vraie vie, les routes et les écoles servent à tous. Alors l’impôt est obligatoire : sinon, chacun attendrait que les autres paient.',
+    bourse: 'Dans la vraie vie aussi, une jeune entreprise vend ses parts à tout le monde. Personne ne sait si elle deviendra géante, ou si elle disparaîtra.',
+    pret: 'Dans la vraie vie, cela s’appelle une obligation. C’est plus calme qu’une action, et souvent, cela rapporte moins.',
     renard: 'Dans la vraie vie, cette grande frayeur s’appelle un krach.',
   },
   steps: {
@@ -289,9 +303,11 @@ const GUIDE = (LANG === 'en' ? {
     'folie-de': ['La bulle va-t-elle éclater ?', 'Lancez le dé sur un écran. De 1 à 4, elle éclate.'],
     'folie-eclate': ['Et pof, la bulle éclate !', 'Ceux qui ont vendu à temps sourient. Les autres perdent 90 Couacs par part.'],
     'folie-monte': ['Incroyable, ça monte encore !', 'Ceux qui ont gardé gagnent encore 40 Couacs par part. Ils ont eu de la chance.'],
-    'pont-choix': ['Qui va payer le pont ?', 'Discutez-en si vous voulez, puis choisissez en secret sur votre écran.'],
-    'pont-reussi': ['Le pont est construit !', 'Plus de clients pour tout le monde : tous les prix montent de 30 Couacs.'],
-    'pont-rate': ['Pas de pont cette année !', 'Trop peu de canards ont payé. L’argent donné est perdu.'],
+    'bourse-choix': ['Qui veut miser ?', 'Lisez votre enveloppe en secret, puis choisissez combien de parts prendre.'],
+    'bourse-jours': ['Le prix va bouger !', 'Ouvrez les trois jours, un par un, sur un écran.'],
+    'bourse-envol': ['Ça finit plus haut !', 'Tout le monde revend. Ceux qui ont misé empochent le gain.'],
+    'bourse-baisse': ['Ça finit plus bas !', 'Tout le monde revend. Ceux qui ont misé récupèrent moins que leur mise.'],
+    'bourse-faillite': ['Faillite !', 'L’entreprise ferme ses portes. Tout l’argent misé est perdu.'],
     'renard-part': ['Il s’en va !', 'Les prix remontent de 40 Couacs. Ceux qui ont gardé leurs parts en profitent.'],
     'renard-reste': ['Aïe, il mord encore !', 'Les prix perdent encore 40 Couacs. La patience ne gagne pas à tous les coups.'],
     oeufs: ['Les œufs sont là !', 'Chaque part en a pondu un, sauf au Glacier. Ramassez-les sur votre écran !'],
@@ -346,7 +362,8 @@ function sketch(key, rules) {
     case 'mamie': return box(pawn('mamie') + thing('billets'), T.kSame) + sign('→') + box(shopArt('panier'), T.kNever) + sign('→') + box(thing('couronne'), T.kBeat, 'bien');
     case 'brevet': return box(`${pawn('rafale', 'content')}${slate('', -rules.brevetCost)}`, T.kFile) + sign('→') + box(`${shopArt('moulin')}<span class="brevetmini">${INVENTIONS.moulin[0]}</span>`, T.brevet.moulin[0]) + sign('→') + box(`<span class="oeufmini">${thing('oeuf', 'dor')}+${rules.brevetGain}</span>`, T.kForever, 'bien');
     case 'folie': return box(bubble(shopArt('boulangerie')) + slate('', rules.surge), T.kCraze) + sign('→') + box(thing('billets'), T.crazeSell, 'bien') + sign(T.kOr) + box(pawn('volt', 'malin'), T.crazeKeep) + sign('→') + box(die(4), T.kPop, 'mal');
-    case 'pont': return box(thing('billets') + slate('', -rules.bridge), T.kEach) + sign('→') + box(bridge([1, 1, 1]), T.bridgeOk) + slate('', rules.bridgeGain) + sign(T.kOr) + box(bridge([1, 0, 1]), T.kLost, 'mal');
+    case 'bourse': return box(`${FIRMS[0]}${slate(rules.stake)}`, T.ipoShort) + sign('→') + box(LETTER, T.kAlone) + sign('→') + box(`${slate('', rules.stake * 1.5)}`, T.ipoUp, 'bien') + sign(T.kOr) + box(`<span class="prixmini">0${COIN}</span>`, T.ipoBust, 'mal');
+    case 'pret': return box(TOWN + slate('', -rules.bond), T.kLend) + sign('→') + box(`<span class="prixmini">${delta(rules.coupon)}</span><span class="prixmini">${delta(rules.coupon)}</span><span class="prixmini">${delta(rules.coupon)}</span>`, T.kThree, 'bien') + sign('+') + box(thing('billets') + slate('', rules.bond), T.kBack, 'bien');
     case 'renard': return box(pawn('renard') + slate('', -rules.foxDrop), T.kAll) + sign('→') + box(pawn('cire', 'malin'), T.kStay) + sign(T.kOr) + box(pawn('rafale', 'panique'), T.kFlee) + sign('→') + box(die(4), T.kDie);
     default: return '';
   }
