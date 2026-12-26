@@ -46,7 +46,7 @@ Pour l'essayer sur son ordinateur : `npx wrangler dev`.
 - `public/` : l'écran TV (`tv.*`), les téléphones (`phone.*`), ce que le mode solo y ajoute (`solo.*`), les images communes (`art.js`), tout ce que le guide explique (`guide.js`) et les autres textes (`i18n.js`), en français et en anglais.
 - `public/son/voix/fr/` et `en/` : la voix du guide, un fichier par phrase, nommé d'après son identifiant dans `guide.js`. Une phrase absente reste muette.
 - `public/art/` : les sculptures, les quatre saisons, les quinze nouvelles et les logos.
-- `public/video/fr/` : une courte vidéo par notion, nommée comme la leçon de `guide.js`. La TV la joue quand la leçon s'ouvre, on peut la passer ou la revoir. En anglais, ou si la vidéo ne part pas, la leçon écrite suffit. `outils/video/` les fabrique, à partir des images, des voix et des musiques du jeu.
+- `public/video/fr/` et `en/` : une courte vidéo par notion, nommée comme la leçon de `guide.js`. La TV la joue quand la leçon s'ouvre, on peut la passer ou la revoir. Si la vidéo ne part pas, la leçon écrite suffit. `outils/video/` les fabrique, à partir des images, des voix et des musiques du jeu.
 - `public/son.js` et `public/son/` : le lecteur, les 9 musiques et les 51 bruitages. `outils/son/` les fabrique, à partir de partitions et de calculs écrits en Python.
 - `public/ecoute.html` : tous les sons à essayer un par un, sur `http://localhost:4242/ecoute.html`.
 - `npm test` : les tests, dont 1000 parties complètes.

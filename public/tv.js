@@ -387,7 +387,7 @@ function drawTop() {
   const now = YEAR.indexOf(seasonOf(S));
   const ahead = S.phase === 'market' && !S.lesson && S.cards.find((c) => c.open);
   set($('annee'), `<strong>${T.year(S.year, S.years).replace(' ', NB)}</strong><ol>${T.steps.map((t, i) => `<li class="${YEAR[i]} ${i === now ? 'ici' : i < now ? 'passee' : ''}"><b>${T.season[YEAR[i]]}</b><small>${t}</small>${i === 2 && ahead ? img(`nouvelles/${newsId(ahead)}`) : i === 2 && S.phase === 'market' && !S.lesson && S.holders.length ? '<em>?</em>' : ''}</li>`).join('')}</ol>`);
-  set($('enseigne'), `<img src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.svg" alt="${T.game}">`);
+  set($('enseigne'), `<img src="art/logos/couac-street.svg" alt="${T.game}">`);
   drawBoard();
   set($('outils'), `<button class="btn doux" id="menuBtn">${T.menu}</button>`);
 }
@@ -562,7 +562,7 @@ function drawBand() {
 // --- Les vidéos : une par notion, jouée en grand quand la leçon s'ouvre. Ensuite, la leçon écrite reste affichée.
 const FILMS = ['bienvenue', 'secret', 'glacier', 'panier', 'mamie', 'renard', 'patron', 'becs', 'metiers', 'durs', 'emprunt'];
 let film = null; // { lesson, on, failed }
-const hasFilm = () => Boolean(S.lesson) && LANG === 'fr' && FILMS.includes(S.lesson);
+const hasFilm = () => Boolean(S.lesson) && FILMS.includes(S.lesson);
 const filmOn = () => Boolean(film && film.on);
 const toldByFilm = () => Boolean(film && film.lesson === S.lesson && !film.failed);
 function playFilm() {
@@ -840,7 +840,7 @@ const joinUrl = () => `${base}/j?code=${room.code}${LANG === 'en' ? '&lang=en' :
 function drawHome() {
   $('accueil').hidden = S.phase !== 'lobby';
   if (S.phase !== 'lobby') return;
-  set($('accueil'), `<img class="logo" src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.svg" alt="${T.game}"><div class="devise"><h1>${T.tagline}</h1></div>${modes('famille')}<div class="entree planche"><h2>${T.scan}</h2><p>${T.wifi}</p>${qr(joinUrl())}<div class="code">${S.code}</div><p class="url">${esc(joinUrl().replace(/^https?:\/\//, ''))}</p><div class="reglages"><button class="btn doux" data-m="guide">${T.guideOn(S.guide)}</button><button class="btn doux" data-m="lang">${T.other}</button><button class="btn doux large" data-m="extras">${T.extras} : ${EXTRAS.filter((k) => S.extras[k]).map((k) => T.extra[k][0]).join(', ') || '0'}</button></div><div class="duree" role="group" aria-label="${T.lengthT}">${[10, 20, 30].map((n) => `<button class="btn doux ${S.years === n ? 'mise' : ''}" data-m="years" data-n="${n}" aria-pressed="${S.years === n}"><b>${T.length(n)}</b><small>${T.lengthS[n]}</small></button>`).join('')}</div>${S.players.length >= 2 ? `<button class="btn" id="start">${T.start}</button>` : `<p class="attend">${T.players}</p>`}</div>`);
+  set($('accueil'), `<img class="logo" src="art/logos/couac-street.svg" alt="${T.game}"><div class="devise"><h1>${T.tagline}</h1></div>${modes('famille')}<div class="entree planche"><h2>${T.scan}</h2><p>${T.wifi}</p>${qr(joinUrl())}<div class="code">${S.code}</div><p class="url">${esc(joinUrl().replace(/^https?:\/\//, ''))}</p><div class="reglages"><button class="btn doux" data-m="guide">${T.guideOn(S.guide)}</button><button class="btn doux" data-m="lang">${T.other}</button><button class="btn doux large" data-m="extras">${T.extras} : ${EXTRAS.filter((k) => S.extras[k]).map((k) => T.extra[k][0]).join(', ') || '0'}</button></div><div class="duree" role="group" aria-label="${T.lengthT}">${[10, 20, 30].map((n) => `<button class="btn doux ${S.years === n ? 'mise' : ''}" data-m="years" data-n="${n}" aria-pressed="${S.years === n}"><b>${T.length(n)}</b><small>${T.lengthS[n]}</small></button>`).join('')}</div>${S.players.length >= 2 ? `<button class="btn" id="start">${T.start}</button>` : `<p class="attend">${T.players}</p>`}</div>`);
 }
 
 // --- Fin de partie

@@ -1,10 +1,14 @@
 'use strict';
-// Couac Street en une minute. Tout est fonction du temps : aller(t) dessine l'image à la seconde t.
+// Le socle commun à toutes les vidéos. Tout est fonction du temps : aller(t) dessine l'image à la seconde t.
 const $1=(s,r=document)=>r.querySelector(s);
 const monde=$1('#monde'),decor=$1('#decor'),scenes=$1('#scenes');
 const mk=(html,p=scenes)=>{const d=document.createElement('div');d.innerHTML=html.trim();const e=d.firstElementChild;p.appendChild(e);return e};
 const V=TEMPS.voix,E=TEMPS.env; // V.v1={t,d,mots}
-const mot=(v,m,n=0)=>{const l=V[v].mots.filter(x=>x[2].toLowerCase().includes(m));return V[v].t+(l[n]?l[n][0]:V[v].d*.6)};
+// Deux langues : LG('texte français','English text'), et mot('1','mot français|english word').
+const choix=(s)=>{const a=s.split('|');return LANG==='en'?a[1]??a[0]:a[0]};
+const LG=(fr,en)=>LANG==='en'?en:fr;
+// L'instant où Mamie dit ce mot. « mot#1 » prend la deuxième fois qu'elle le dit.
+const mot=(v,cle,n0=0)=>{const [m,n=n0]=choix(cle).split('#');const l=V[v].mots.filter(x=>x[2].toLowerCase().includes(m));if(!l[n])console.error('mot introuvable',v,m);return V[v].t+(l[n]?l[n][0]:V[v].d*.6)};
 const fin=(v)=>V[v].t+V[v].d;
 const tl=gsap.timeline({paused:true,defaults:{ease:'power2.out'}});
 const SONS=[];const son=(t,f,v=1)=>SONS.push([+t.toFixed(3),f,v]);
@@ -73,5 +77,5 @@ const COINBIG=(s=80)=>`<div class="piece" style="font-size:${s}px"><couac-or></c
 
 /* Une part : un morceau de puzzle en bois avec son commerce */
 const FORME='M20 20H85C99 20 78 2 100 -6 122 2 101 20 115 20H180V85C180 99 198 78 206 100 198 122 180 101 180 115V180H115C101 180 122 162 100 154 78 162 99 180 85 180H20V115C20 101 38 122 46 100 38 78 20 99 20 85Z';
-let np=0;const PART=(a='boulangerie',s=1)=>{const g='g'+(np++);return `<div class="part2"><div class="z" style="position:absolute;inset:0;transform:scale(${s})"><svg viewBox="-30 -30 260 260"><defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="${({moulin:'#eaf3cf',glacier:'#ffe9ef',panier:'#dff0f7'})[a]||'#fff6de'}"/><stop offset="1" stop-color="${({moulin:'#a3c767',glacier:'#f2a9bd',panier:'#8fc3dd'})[a]||'#ffdc8c'}"/></linearGradient></defs><path d="${FORME}" transform="translate(0 13)" fill="#8f5f2d"/><path d="${FORME}" transform="translate(0 7)" fill="#dcb274"/><path d="${FORME}" fill="url(#${g})" stroke="#fffdf5" stroke-width="3"/></svg><div class="i">${shopArt(a)}</div></div></div>`};
+const PART=(a='boulangerie',s=1)=>`<div class="part2"><div class="z" style="position:absolute;inset:0;transform:scale(${s})"><svg viewBox="-30 -30 260 260"><path d="${FORME}" transform="translate(0 13)" fill="#8a4f20"/><path d="${FORME}" transform="translate(0 7)" fill="var(--scie)"/><path d="${FORME}" fill="${({moulin:'#c4d78f',glacier:'#f6bccb',panier:'#a9d3e6'})[a]||'#ffd98a'}"/></svg><div class="i">${shopArt(a)}</div></div></div>`;
 
