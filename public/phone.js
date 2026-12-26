@@ -9,7 +9,7 @@ let tokens = [];
 try { tokens = JSON.parse(localStorage.getItem(KEY)) || []; } catch { /* stockage indisponible */ }
 if (params.get('t')) {
   tokens = [params.get('t')];
-  history.replaceState(null, '', `${solo ? '/solo' : '/j'}?code=${code}${LANG === 'en' ? '&lang=en' : ''}`);
+  history.replaceState(null, '', `${solo ? '/solo' : '/j'}?code=${code}&lang=${LANG}`);
 }
 const remember = () => { try { localStorage.setItem(KEY, JSON.stringify(tokens)); } catch { /* idem */ } };
 remember();
@@ -519,10 +519,10 @@ function joinForm() {
   const free = S.colors.filter((c) => !S.players.some((p) => p.color === c));
   if (!free.length) return message(T.pondFull, T.pondFullP);
   if (!free.includes(form.color)) form.color = null;
-  return `${adding ? '' : `<img class="logo" src="art/logos/couac-street.svg" alt="${T.game}">`}<h1>${T.choose}</h1><div class="pions">${S.colors.map((c) => { const off = !free.includes(c); return `<button data-a="color" data-k="${c}" class="planche ${form.color === c ? 'on' : ''}" style="--p:var(--${c})" aria-pressed="${form.color === c}" ${off ? 'disabled' : ''}>${pawn(c, form.color === c ? 'content' : 'malin')}<b>${T.pawn[c]}</b><span>${off ? T.taken : T.trait[c]}</span></button>`; }).join('')}</div><label class="champ">${T.name}<input id="name" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="go" value="${esc(form.name)}"></label>${foot(btn(T.join, 'join', '', !form.color), adding ? btn(T.cancel, 'cancel', 'doux') : '')}`;
+  return `${adding ? '' : `${langButton('coin')}<img class="logo" src="art/logos/couac-street.svg" alt="${T.game}">`}<h1>${T.choose}</h1><div class="pions">${S.colors.map((c) => { const off = !free.includes(c); return `<button data-a="color" data-k="${c}" class="planche ${form.color === c ? 'on' : ''}" style="--p:var(--${c})" aria-pressed="${form.color === c}" ${off ? 'disabled' : ''}>${pawn(c, form.color === c ? 'content' : 'malin')}<b>${T.pawn[c]}</b><span>${off ? T.taken : T.trait[c]}</span></button>`; }).join('')}</div><label class="champ">${T.name}<input id="name" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="go" value="${esc(form.name)}"></label>${foot(btn(T.join, 'join', '', !form.color), adding ? btn(T.cancel, 'cancel', 'doux') : '')}`;
 }
 
-const soundLine = () => `<button class="son" data-a="son" aria-pressed="${Son.reglages.bruits > 0}">${SPEAKER}${T.phoneSound(Son.reglages.bruits > 0)}</button>`;
+const soundLine = () => `<div class="enbas"><button class="son" data-a="son" aria-pressed="${Son.reglages.bruits > 0}">${SPEAKER}${T.phoneSound(Son.reglages.bruits > 0)}</button>${langButton()}</div>`;
 
 // Les autres joueurs font bouger l'écran à tout moment : tant qu'un doigt touche un bouton, on ne le remplace pas.
 let finger = false;
@@ -591,6 +591,7 @@ document.addEventListener('click', async (e) => {
   if (!b || b.disabled || !b.dataset.a) return;
   const { a, k, i } = b.dataset;
   if (solo && solo.click(a, k, i)) return;
+  if (a === 'lang') { changeLang(); return; }
   if (a === 'son') { Son.regle('bruits', Son.reglages.bruits ? 0 : 2); Son.joue('toc'); render(); return; }
   if (/more|less|lot/i.test(a)) Son.joue('tic'); else Son.joue(a === 'foxroll' ? 'des' : 'toc');
   if (a === 'color') { form.color = k; render(); }
@@ -626,5 +627,5 @@ document.addEventListener('click', async (e) => {
 });
 
 if (solo && !code) solo.home();
-else show(code ? message(T.connecting, '') : message(T.family, T.noCode).replace('<h1>', `${modes('famille')}<h1>`));
+else show(code ? message(T.connecting, '') : langButton('coin') + message(T.family, T.noCode).replace('<h1>', `${modes('famille')}<h1>`));
 if (code) connect();

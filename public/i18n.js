@@ -1,11 +1,29 @@
 'use strict';
-// Tous les textes affichés, en français (par défaut) et en anglais.
-// La langue vient de l'adresse (?lang=en) ou du dernier choix fait sur la TV.
+// Tous les textes affichés, en français et en anglais.
+// La langue vient de l'adresse (?lang=en, comme dans le QR code de la TV), sinon du dernier choix fait sur cet appareil,
+// sinon de la langue du navigateur : français s'il le parle avant l'anglais, anglais pour tous les autres.
 const LANG = (() => {
-  const asked = new URLSearchParams(location.search).get('lang');
-  if (asked === 'en' || asked === 'fr') return asked;
-  try { return localStorage.getItem('couac:lang') === 'en' ? 'en' : 'fr'; } catch { return 'fr'; }
+  const ok = (l) => (l === 'en' || l === 'fr' ? l : null);
+  const asked = ok(new URLSearchParams(location.search).get('lang'));
+  const spoken = () => (navigator.languages || [navigator.language]).map((l) => ok(String(l).slice(0, 2).toLowerCase())).find(Boolean) || 'en';
+  try {
+    const kept = ok(localStorage.getItem('couac:lang'));
+    if (kept) return asked || kept;
+    // Avant ce choix, le jeu était en français : un appareil qui y a déjà joué ne change pas de langue tout seul.
+    const known = Object.keys(localStorage).some((k) => k.startsWith('couac:'));
+    const lang = asked || (known ? 'fr' : spoken());
+    localStorage.setItem('couac:lang', lang);
+    return lang;
+  } catch { return asked || spoken(); }
 })();
+// Changer de langue recharge la page : la partie en cours reprend là où elle était.
+function changeLang() {
+  const next = LANG === 'en' ? 'fr' : 'en';
+  try { localStorage.setItem('couac:lang', next); } catch { /* stockage indisponible */ }
+  const q = new URLSearchParams(location.search);
+  q.set('lang', next);
+  location.search = q;
+}
 document.documentElement.lang = LANG;
 
 const NB = '\u00a0';
@@ -306,6 +324,8 @@ const EN = {
 };
 const T = LANG === 'en' ? EN : FR;
 // Le choix du mode, le même en haut de chaque accueil. Sur un téléphone, « À plusieurs » mène à la page des joueurs, pas à la TV.
-const modeUrl = (mode) => `${mode === 'solo' ? '/solo' : matchMedia('(max-width:700px)').matches ? '/j' : '/'}${LANG === 'en' ? '?lang=en' : ''}`;
+const modeUrl = (mode) => `${mode === 'solo' ? '/solo' : matchMedia('(max-width:700px)').matches ? '/j' : '/'}?lang=${LANG}`;
 const modes = (now) => `<nav class="modes" aria-label="${T.modesT}">${[['famille', T.family], ['solo', T.alone]].map(([k, label]) => (k === now ? `<b aria-current="page">${label}</b>` : `<a href="${modeUrl(k)}">${label}</a>`)).join('')}</nav>`;
+// Le bouton de langue des téléphones, écrit dans l'autre langue pour que chacun le reconnaisse.
+const langButton = (cls = '') => `<button class="langue ${cls}" data-a="lang" lang="${LANG === 'en' ? 'fr' : 'en'}">${LANG === 'en' ? 'Français' : 'English'}</button>`;
 const errorText = (m) => (LANG === 'en' ? EN.errors[m] || 'That did not work, try again.' : m);

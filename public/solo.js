@@ -67,8 +67,8 @@ const Solo = (() => {
     const line = (a, k, on, title, text) => `<button class="planche option ${on ? 'on' : ''}" data-a="${a}" data-k="${k}" aria-pressed="${on}"><b>${title}</b><small>${text}</small></button>`;
     form.color = choice.color;
     if (!form.name) form.name = choice.name;
-    show(`<img class="logo" src="art/logos/couac-street.svg" alt="${T.game}">${modes('solo')}<h1>${X.title}</h1><p class="mot">${X.intro}</p>`
-      + (game ? `<a class="btn reprise" href="/solo?code=${game.code}&t=${game.token}">${X.resume}</a><p class="mot petit">${X.resumeP(esc(choice.name))}</p>` : '')
+    show(`${langButton('coin')}<img class="logo" src="art/logos/couac-street.svg" alt="${T.game}">${modes('solo')}<h1>${X.title}</h1><p class="mot">${X.intro}</p>`
+      + (game ? `<a class="btn reprise" href="/solo?code=${game.code}&t=${game.token}&lang=${LANG}">${X.resume}</a><p class="mot petit">${X.resumeP(esc(choice.name))}</p>` : '')
       + `<div class="pions">${['bivouac', 'rafale', 'cire', 'volt'].map((c) => `<button data-a="color" data-k="${c}" class="planche ${choice.color === c ? 'on' : ''}" style="--p:var(--${c})" aria-pressed="${choice.color === c}">${pawn(c, choice.color === c ? 'content' : 'malin')}<b>${T.pawn[c]}</b><span>${T.trait[c]}</span></button>`).join('')}</div>`
       + `<label class="champ">${X.name}<input id="name" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${esc(form.name)}"></label>`
       + `<h2 class="rubrique">${X.level}</h2><div class="options niveaux">${Object.entries(X.levels).map(([k, [t, p]]) => line('level', k, choice.level === k, t, p)).join('')}</div>`
@@ -89,7 +89,7 @@ const Solo = (() => {
       const j = await r.json();
       if (!r.ok) { toast(errorText(j.error)); return; }
       keep('partie', j);
-      location.href = `/solo?code=${j.code}&t=${j.token}${LANG === 'en' ? '&lang=en' : ''}`;
+      location.href = `/solo?code=${j.code}&t=${j.token}&lang=${LANG}`;
     } catch { toast(X.offline); } finally { starting = false; }
   }
   // La connexion s'est fermée. Quitter la page suffit à la fermer : avant d'oublier la partie, on demande au serveur.
@@ -101,7 +101,7 @@ const Solo = (() => {
       if (r.status !== 404) { setTimeout(connect, 1500); return; }
     } catch { setTimeout(lost, 3000); return; }
     keep('partie', null);
-    show(`${message(X.gone, X.goneP)}${foot(`<a class="btn" href="/solo">${X.fresh}</a>`)}`);
+    show(`${message(X.gone, X.goneP)}${foot(`<a class="btn" href="${modeUrl('solo')}">${X.fresh}</a>`)}`);
   }
 
   // --- Chaque message du serveur : ce qui change, ce qu'on entend, puis l'écran.
@@ -363,7 +363,7 @@ const Solo = (() => {
       default: return null;
     }
   }
-  const tools = () => `<div class="sons">${['bruits', 'musique', 'voix'].map((k) => `<button class="son" data-a="regle" data-k="${k}" aria-pressed="${Son.reglages[k] > 0}">${SPEAKER}${X.sound[k]}</button>`).join('')}</div>${S.phase === 'end' ? '' : `<a class="son" href="/solo">${X.quit}</a>`}`;
+  const tools = () => `<div class="sons">${['bruits', 'musique', 'voix'].map((k) => `<button class="son" data-a="regle" data-k="${k}" aria-pressed="${Son.reglages[k] > 0}">${SPEAKER}${X.sound[k]}</button>`).join('')}</div>${S.phase === 'end' ? '' : `<a class="son" href="${modeUrl('solo')}">${X.quit}</a>`}<div class="enbas">${langButton()}</div>`;
 
   // Les boutons propres au solo. Répond vrai quand le geste est traité ici.
   function click(a, k) {
@@ -373,6 +373,7 @@ const Solo = (() => {
     if (a === 'skipAll') { act({ type: 'skip', host: game && game.host }); return true; }
     if (a === 'ready' && S && S.lesson && !known.includes(S.lesson)) { known.push(S.lesson); keep('appris', known); return false; }
     if (code) return false;
+    if (a === 'lang') { keep('choix', { ...choice, name: form.name }); return false; }
     Son.joue('toc');
     if (a === 'color') choice.color = k;
     else if (a === 'level') choice.level = k;

@@ -290,3 +290,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 .parts .pret .outil,.ville-paie .outil{width:40px;height:40px}.vente>.outil{width:44px;height:44px}
 .moi .metier{grid-column:1/-1;justify-self:start;font-size:18px;margin-top:4px}.moi .metier b{font-size:18px;line-height:1.25;overflow:visible}.moi .metier em{font-size:15px;color:var(--up)}
 @media (max-width:374px){.rangee.ville>.outil{width:36px;height:36px}.cotation .journees .var{font-size:17px}.mises small{font-size:14px}}
+
+/* Changer de langue : dans le coin des accueils, puis tout en bas pendant la partie */
+.langue{min-height:44px;padding:4px 14px;color:#ecdcb4;font:400 18px var(--titre);text-decoration:underline;text-underline-offset:4px}
+.langue.coin{align-self:flex-end;margin:-4px -8px -16px 0}
+.enbas{display:flex;justify-content:center;flex-wrap:wrap}
