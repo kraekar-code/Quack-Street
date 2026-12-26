@@ -96,5 +96,19 @@
   "paie-metier": "C’est jour de paie ! Un métier, ça rapporte. Et voici la météo de l’été.",
   "dixans": "Dix ans de plus ! La vie augmente : votre salaire double, et les dépenses aussi. L’argent qui dort vaut donc moins qu’avant.",
   "division": "Une part en devient deux ! Elle était devenue trop chère, alors on la coupe en deux. Votre fortune ne change pas.",
-  "classement": "Et maintenant, le classement ! Qui monte ? Qui descend ? On commence par le dernier."
+  "classement": "Et maintenant, le classement ! Qui monte ? Qui descend ? On commence par le dernier.",
+  "lecon-brevet-1": "Les patrons peuvent maintenant déposer un brevet : une invention pour leur commerce. Le premier coûte cent cinquante Couacs, les suivants coûtent plus cher.",
+  "lecon-brevet-2": "Chaque hiver, le brevet vous rapporte dix Couacs pour chaque part que vous avez dans ce commerce, jusqu’à cinq parts. Et cet argent est pour vous seul.",
+  "lecon-brevet-3": "Vous n’êtes plus patron ? Le brevet reste à vous. Mais si vous vendez toutes vos parts de ce commerce, il ne rapporte plus rien.",
+  "lecon-brevet-vrai": "Dans la vraie vie aussi, un brevet protège une invention : pour s’en servir, il faut payer.",
+  "lecon-folie-1": "Tout le monde se rue sur le même commerce : son prix vient de bondir de soixante Couacs !",
+  "lecon-folie-2": "Vous pouvez vendre maintenant, ou garder vos parts et espérer encore mieux.",
+  "lecon-folie-3": "Ensuite, on lance le dé. Deux fois sur trois, la bulle éclate, et le prix dégringole.",
+  "lecon-folie-vrai": "Dans la vraie vie, cela s’appelle une bulle spéculative. Personne ne sait quand elle va éclater.",
+  "folie-choix": "Vendre ou garder ? Choisissez en secret sur votre écran.",
+  "folie-de": "La bulle va-t-elle éclater ? Lancez le dé sur un écran. De un à quatre, elle éclate.",
+  "folie-eclate": "Et pof, la bulle éclate ! Ceux qui ont vendu à temps sourient. Les autres perdent quatre-vingt-dix Couacs par part.",
+  "folie-monte": "Incroyable, ça monte encore ! Ceux qui ont gardé gagnent encore quarante Couacs par part. Ils ont eu de la chance.",
+  "solo-secret-1": "Chaque année, deux canards en reçoivent une, à tour de rôle. Vous verrez qui, mais pas quoi.",
+  "solo-secret-2": "Celui qui a une lettre en parle toujours un peu. Il dit vrai, ou il bluffe : à vous de juger !"
 }
