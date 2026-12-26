@@ -1122,12 +1122,21 @@ function receive(next) {
     openEnvelope(shownNow);
   } else draw();
 }
+function lostSign(text) {
+  $('perdu')?.remove();
+  stage.insertAdjacentHTML('beforeend', `<div id="perdu" class="planche">${text}</div>`);
+}
 async function openRoom(fresh) {
   if (source) source.close();
   let r = null;
   try { r = fresh ? null : JSON.parse(localStorage.getItem('couac:tv')); } catch { /* stockage indisponible */ }
   if (!r) {
-    r = await post('/api/room');
+    try { r = await post('/api/room'); } catch { r = { ok: false }; }
+    if (!r.ok) { // trop de monde, ou plus de réseau : on réessaie tout seul
+      lostSign(T.busy);
+      setTimeout(() => openRoom(true), 30000);
+      return;
+    }
     room = r;
     await sendExtras(savedExtras().on);
     let years = 10;
@@ -1140,7 +1149,7 @@ async function openRoom(fresh) {
   said = opened = late = null;
   held = false;
   $('mare').innerHTML = '';
-  source = new EventSource(`/api/events?code=${room.code}`);
+  source = Lien.open(`code=${room.code}`);
   source.onmessage = (e) => {
     $('perdu')?.remove();
     const next = JSON.parse(e.data);
@@ -1150,7 +1159,7 @@ async function openRoom(fresh) {
   source.onerror = () => {
     // Fermé pour de bon : la partie n'existe plus sur le serveur.
     if (source.readyState === EventSource.CLOSED) { openRoom(true); return; }
-    if (!$('perdu')) stage.insertAdjacentHTML('beforeend', `<div id="perdu" class="planche">${T.lost}</div>`);
+    lostSign(T.lost);
   };
 }
 
@@ -1231,9 +1240,13 @@ addEventListener('keydown', (e) => {
 });
 
 (async () => {
-  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-    const w = await (await fetch('/api/where')).json();
-    if (w.lan) base = `http://${w.lan}:${w.port}`;
-  }
+  try {
+    const w = await Lien.where();
+    if (w.online) {
+      // Un lien ouvert sur un téléphone : il n'y a pas de TV, on propose de jouer seul.
+      if (matchMedia('(max-width:700px)').matches) { location.replace(modeUrl('solo')); return; }
+      T.wifi = T.anywhere;
+    } else if (w.lan && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) base = `http://${w.lan}:${w.port}`;
+  } catch { /* openRoom dira que le jeu ne répond pas */ }
   openRoom(false);
 })();

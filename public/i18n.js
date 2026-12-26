@@ -93,7 +93,7 @@ const FR = {
   menu: 'Menu', free: 'libre', noShare: 'aucune part', shares: (n) => `${n} part${s(n)}`, bought: (n, all) => (n === all ? `achetée${s(n)} cette année` : `dont ${n} cette année`), sold: (n) => `${n} vendue${s(n)} cette année`, perYear: 'par an', sharePrice: 'prix d’une part', force: 'Passer', space: 'espace',
   up: 'hausse', down: 'baisse',
   // Accueil
-  scan: 'Scannez pour jouer', wifi: 'Avec chaque téléphone, sur le même Wi-Fi', start: 'Commencer la partie', players: 'De 2 à 4 joueurs',
+  scan: 'Scannez pour jouer', wifi: 'Avec chaque téléphone, sur le même Wi-Fi', anywhere: 'Avec chaque téléphone', start: 'Commencer la partie', players: 'De 2 à 4 joueurs',
   // Écran TV
   steps: ['Paie et météo', 'Achats', 'Nouvelles', 'Œufs et bilan'],
   seasonDo: { printemps: 'La paie tombe, et la météo de l’été', ete: 'On achète, puis le soleil ou la pluie', automne: 'Les nouvelles font bouger les prix', hiver: 'On ramasse les œufs, et on compte' },
@@ -111,12 +111,12 @@ const FR = {
   mamieHow: 'du Grand Panier, et de la patience', splitInfo: (c, p) => `${c} en argent + ${p} en parts`,
   again: 'Nouvelle partie', chart: 'Votre fortune, année après année', chartAlt: 'Courbe de fortune de chaque joueur', yearAxis: 'année',
   // Menu
-  lost: 'Le serveur du jeu ne répond plus...', close: 'Fermer', changePhone: (n) => `Changer le téléphone de ${n}`,
+  lost: 'Le serveur du jeu ne répond plus...', busy: 'La mare est pleine à craquer. Nouvel essai dans un instant...', close: 'Fermer', changePhone: (n) => `Changer le téléphone de ${n}`,
   musicLevel: (n) => `Musique : ${['coupée', 'douce', 'forte'][n]}`, noiseLevel: (n) => `Bruitages : ${['coupés', 'doux', 'forts'][n]}`, voiceLevel: (n) => `Voix du guide : ${['coupée', 'douce', 'forte'][n]}`, soundOn: `${SPEAKER}Activer le son`, phoneSound: (on) => `Son de ce téléphone : ${on ? 'activé' : 'coupé'}`, full: 'Plein écran', fullKey: 'touche F', other: 'English version', quit: 'Abandonner et recommencer',
   quitAsk: 'Abandonner la partie en cours ?', quitYes: 'Oui, nouvelle partie', resume: (n) => `${n} reprend avec ce téléphone`,
   // Téléphones
   connecting: 'Connexion à la mare...', gone: 'Partie introuvable', goneP: 'Scanne de nouveau le QR code affiché sur la TV.',
-  noTv: 'La TV ne répond pas. Vérifie le Wi-Fi.', noCode: 'Ouvre le jeu sur l’ordinateur relié à la TV, puis scanne le QR code affiché à l’écran.',
+  noTv: 'La TV ne répond pas. Vérifie ta connexion.', noCode: 'Ouvre le jeu sur l’ordinateur relié à la TV, puis scanne le QR code affiché à l’écran.',
   started: 'La partie a commencé', startedP: 'Pour reprendre un canard, ouvre le menu sur la TV et choisis « Changer le téléphone ».',
   choose: 'Choisis ton canard', name: 'Ton prénom', join: 'Plouf, j’entre dans la mare', cancel: 'Annuler', pondFull: 'La mare est pleine', pondFullP: 'Quatre joueurs sont déjà installés.', taken: 'déjà pris',
   waitDuck: 'On attend un autre canard', ducks: (n) => `${n} canards dans la mare`, lobbyP: 'Regardez la TV : Mamie Colvert vous explique tout au fur et à mesure.', add: 'Ajouter un joueur sur cet appareil', diving: 'Prêt à plonger',
@@ -229,7 +229,7 @@ const EN = {
   year: (y, n) => `Year ${y} of ${n}`,
   menu: 'Menu', free: 'free', noShare: 'no shares', shares: (n) => `${n} share${n === 1 ? '' : 's'}`, bought: (n, all) => (n === all ? 'bought this year' : `${n} of them this year`), sold: (n) => `${n} sold this year`, perYear: 'a year', sharePrice: 'price of one share', force: 'Skip', space: 'space',
   up: 'up', down: 'down',
-  scan: 'Scan to play', wifi: 'With each phone, on the same Wi-Fi', start: 'Start the game', players: '2 to 4 players',
+  scan: 'Scan to play', wifi: 'With each phone, on the same Wi-Fi', anywhere: 'With each phone', start: 'Start the game', players: '2 to 4 players',
   steps: ['Pay and forecast', 'Shopping', 'News', 'Eggs and tally'],
   seasonDo: { printemps: 'Pay day, and the summer forecast', ete: 'You buy, then comes sun or rain', automne: 'The news moves the prices', hiver: 'You collect the eggs, and count' },
   forecastT: 'The summer forecast', outlook: { 1: 'Almost surely rainy', 2: 'Probably rainy', 4: 'Probably hot', 5: 'Probably very hot' }, odds: (n) => `${n} chance${s(n)} in 6 of a hot summer`, ifHot: 'if it is hot', ifRain: 'if it rains', whatWeather: 'What was the summer like?', hotT: 'It was hot!', rainT: 'It rained!', weather: 'Weather', announced: 'For this autumn, right after you buy', now: 'Happening now!', asSaid: 'As announced', surprise: 'Surprise!', newsWhen: 'This autumn, after shopping', newsCount: (i, n) => `News ${i} of ${n}`,
@@ -243,11 +243,11 @@ const EN = {
   mamieWins: (n, d) => (d ? `But Granny Mallard is still the richest on the pond, by ${d}.` : 'But Granny Mallard ends with exactly the same fortune.'),
   mamieHow: 'the Big Basket, and patience', splitInfo: (c, p) => `${c} in cash + ${p} in shares`,
   again: 'New game', chart: 'Your fortune, year after year', chartAlt: 'Fortune of each player over time', yearAxis: 'year',
-  lost: 'The game server is not responding...', close: 'Close', changePhone: (n) => `Change ${n}’s phone`,
+  lost: 'The game server is not responding...', busy: 'The pond is packed. Trying again in a moment...', close: 'Close', changePhone: (n) => `Change ${n}’s phone`,
   musicLevel: (n) => `Music: ${['off', 'soft', 'loud'][n]}`, noiseLevel: (n) => `Sound effects: ${['off', 'soft', 'loud'][n]}`, voiceLevel: (n) => `Guide voice: ${['off', 'soft', 'loud'][n]}`, soundOn: `${SPEAKER}Turn on sound`, phoneSound: (on) => `Sound on this phone: ${on ? 'on' : 'off'}`, full: 'Full screen', fullKey: 'F key', other: 'Version française', quit: 'Quit and start again',
   quitAsk: 'Quit the current game?', quitYes: 'Yes, new game', resume: (n) => `${n} carries on with this phone`,
   connecting: 'Connecting to the pond...', gone: 'Game not found', goneP: 'Scan the QR code on the TV again.',
-  noTv: 'The TV is not responding. Check the Wi-Fi.', noCode: 'Open the game on the computer connected to the TV, then scan the QR code on the screen.',
+  noTv: 'The TV is not responding. Check your connection.', noCode: 'Open the game on the computer connected to the TV, then scan the QR code on the screen.',
   started: 'The game has started', startedP: 'To take over a duck, open the menu on the TV and choose “Change phone”.',
   choose: 'Choose your duck', name: 'Your first name', join: 'Splash, I’m in', cancel: 'Cancel', pondFull: 'The pond is full', pondFullP: 'Four players are already in.', taken: 'taken',
   waitDuck: 'Waiting for another duck', ducks: (n) => `${n} ducks on the pond`, lobbyP: 'Watch the TV: Granny Mallard explains everything as you go.', add: 'Add a player on this device', diving: 'Ready to dive in',
@@ -301,7 +301,7 @@ const EN = {
     'Tu n’as pas autant de parts.': 'You do not have that many shares.', 'Le marché est fermé.': 'The market is closed.',
     'Ce n’est pas le moment.': 'Not now.', 'Tu n’as pas cette carte.': 'You do not have that card.', 'Choisis un commerce.': 'Choose a shop.', 'À qui ?': 'Who?', 'Pas de formation en ce moment.': 'No training right now.', 'Ce métier est déjà pris.': 'That trade is taken.', 'Pas d’emprunt en ce moment.': 'No loan right now.', 'Il faut vendre encore un peu.': 'You need to sell a little more.', 'Rien à payer.': 'Nothing to pay.',
     'Tu as déjà voté.': 'You have already voted.',
-    'Seul le patron peut déposer un brevet.': 'Only the boss can file a patent.', 'Le dé est déjà lancé.': 'The die has already been rolled.', 'Rejoins d’abord la partie.': 'Join the game first.', 'Partie introuvable.': 'Game not found.', 'Attends un instant.': 'Wait a moment.',
+    'Seul le patron peut déposer un brevet.': 'Only the boss can file a patent.', 'Le dé est déjà lancé.': 'The die has already been rolled.', 'Rejoins d’abord la partie.': 'Join the game first.', 'Partie introuvable.': 'Game not found.', 'Trop de parties en cours.': 'Too many games right now. Try again later.', 'Attends un instant.': 'Wait a moment.',
   },
 };
 const T = LANG === 'en' ? EN : FR;

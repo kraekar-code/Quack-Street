@@ -1,0 +1,6 @@
+/art/*
+  Cache-Control: public, max-age=3600
+/son/*
+  Cache-Control: public, max-age=3600
+/fonts/*
+  Cache-Control: public, max-age=86400
