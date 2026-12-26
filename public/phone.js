@@ -34,7 +34,7 @@ let bec = null; // le coup de bec en préparation : { k, card, to, shop }
 let trades = false; // la liste des métiers est dépliée
 let nests = {}; // les œufs que ce joueur a déjà ramassés, commerce par commerce
 
-const message = (title, text) => `<img class="logo" src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.webp" alt="${T.game}"><h1>${title}</h1><p class="mot">${text}</p>`;
+const message = (title, text) => `<img class="logo" src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.svg" alt="${T.game}"><h1>${title}</h1><p class="mot">${text}</p>`;
 function forget() { orders = {}; bec = null; nests = {}; ballot = null; hide(); }
 
 function connect() {
@@ -519,7 +519,7 @@ function joinForm() {
   const free = S.colors.filter((c) => !S.players.some((p) => p.color === c));
   if (!free.length) return message(T.pondFull, T.pondFullP);
   if (!free.includes(form.color)) form.color = null;
-  return `${adding ? '' : `<img class="logo" src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.webp" alt="${T.game}">`}<h1>${T.choose}</h1><div class="pions">${S.colors.map((c) => { const off = !free.includes(c); return `<button data-a="color" data-k="${c}" class="planche ${form.color === c ? 'on' : ''}" style="--p:var(--${c})" aria-pressed="${form.color === c}" ${off ? 'disabled' : ''}>${pawn(c, form.color === c ? 'content' : 'malin')}<b>${T.pawn[c]}</b><span>${off ? T.taken : T.trait[c]}</span></button>`; }).join('')}</div><label class="champ">${T.name}<input id="name" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="go" value="${esc(form.name)}"></label>${foot(btn(T.join, 'join', '', !form.color), adding ? btn(T.cancel, 'cancel', 'doux') : '')}`;
+  return `${adding ? '' : `<img class="logo" src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.svg" alt="${T.game}">`}<h1>${T.choose}</h1><div class="pions">${S.colors.map((c) => { const off = !free.includes(c); return `<button data-a="color" data-k="${c}" class="planche ${form.color === c ? 'on' : ''}" style="--p:var(--${c})" aria-pressed="${form.color === c}" ${off ? 'disabled' : ''}>${pawn(c, form.color === c ? 'content' : 'malin')}<b>${T.pawn[c]}</b><span>${off ? T.taken : T.trait[c]}</span></button>`; }).join('')}</div><label class="champ">${T.name}<input id="name" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="go" value="${esc(form.name)}"></label>${foot(btn(T.join, 'join', '', !form.color), adding ? btn(T.cancel, 'cancel', 'doux') : '')}`;
 }
 
 const soundLine = () => `<button class="son" data-a="son" aria-pressed="${Son.reglages.bruits > 0}">${SPEAKER}${T.phoneSound(Son.reglages.bruits > 0)}</button>`;

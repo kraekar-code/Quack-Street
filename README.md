@@ -112,4 +112,4 @@ Proposer une modification, c'est accepter qu'elle soit publiée sous ces licence
 
 ## Crédits
 
-Direction artistique « La Mare en boîte », projet kraekar-code/Quack-Street : origine et adaptations dans [`public/art/LICENCES.md`](public/art/LICENCES.md). Musiques et bruitages originaux, et vrais canards enregistrés par Denis Chardonnet (BigSoundBank, CC0) : fabrication et instruments dans [`public/son/LICENCES.md`](public/son/LICENCES.md). Polices Bree Serif et Nunito Sans (SIL Open Font License 1.1, textes dans `public/fonts/`). QR codes par qrcode-generator de Kazuhiko Arase ([licence MIT](public/vendor/qrcode-LICENCE.txt)).
+Direction artistique « La Mare en boîte », projet kraekar-code/Quack-Street : origine et adaptations dans [`public/art/LICENCES.md`](public/art/LICENCES.md). Musiques et bruitages originaux, et vrais canards enregistrés par Denis Chardonnet (BigSoundBank, CC0) : fabrication et instruments dans [`public/son/LICENCES.md`](public/son/LICENCES.md). Polices Londrina Solid et Overlock (SIL Open Font License 1.1, textes dans `public/fonts/`). QR codes par qrcode-generator de Kazuhiko Arase ([licence MIT](public/vendor/qrcode-LICENCE.txt)).
