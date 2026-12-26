@@ -67,7 +67,7 @@ const Solo = (() => {
     const line = (a, k, on, title, text) => `<button class="planche option ${on ? 'on' : ''}" data-a="${a}" data-k="${k}" aria-pressed="${on}"><b>${title}</b><small>${text}</small></button>`;
     form.color = choice.color;
     if (!form.name) form.name = choice.name;
-    show(`<img class="logo" src="art/logos/${LANG === 'en' ? 'quack' : 'couac'}-street.svg" alt="${T.game}">${modes('solo')}<h1>${X.title}</h1><p class="mot">${X.intro}</p>`
+    show(`<img class="logo" src="art/logos/couac-street.svg" alt="${T.game}">${modes('solo')}<h1>${X.title}</h1><p class="mot">${X.intro}</p>`
       + (game ? `<a class="btn reprise" href="/solo?code=${game.code}&t=${game.token}">${X.resume}</a><p class="mot petit">${X.resumeP(esc(choice.name))}</p>` : '')
       + `<div class="pions">${['bivouac', 'rafale', 'cire', 'volt'].map((c) => `<button data-a="color" data-k="${c}" class="planche ${choice.color === c ? 'on' : ''}" style="--p:var(--${c})" aria-pressed="${choice.color === c}">${pawn(c, choice.color === c ? 'content' : 'malin')}<b>${T.pawn[c]}</b><span>${T.trait[c]}</span></button>`).join('')}</div>`
       + `<label class="champ">${X.name}<input id="name" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${esc(form.name)}"></label>`
