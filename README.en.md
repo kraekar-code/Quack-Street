@@ -1,12 +1,12 @@
-<p align="center"><img src="docs/images/banniere-en.webp" alt="Quack Street: the pond and its shops on the TV, shopping on a phone" width="100%"></p>
+<p align="center"><img src="docs/images/banniere-en.webp" alt="Couac Street: the pond and its shops on the TV, shopping on a phone" width="100%"></p>
 
 <p align="center"><a href="README.md">Français</a> · <b>English</b></p>
 
-# Quack Street
+# Couac Street
 
 **Three shops, one pond, one fox. And a granny who gets rich by doing almost nothing.**
 
-Quack Street (Couac Street in French) is a board game for the living room. The pond is on the TV, everyone plays in secret on their phone, and the talking, boasting and bluffing happen out loud. You buy shares in the Windmill, the Bakery and the Ice cream stand. Prices climb, prices crash. In the end, the richest duck wins.
+Couac Street is a board game for the living room. The pond is on the TV, everyone plays in secret on their phone, and the talking, boasting and bluffing happen out loud. You buy shares in the Windmill, the Bakery and the Ice cream stand. Prices climb, prices crash. In the end, the richest duck wins.
 
 And without ever opening a textbook, you know what a share, a dividend, an index fund and a crash are.
 
@@ -21,11 +21,11 @@ And without ever opening a textbook, you know what a share, a dividend, an index
 
 Money is with us all our lives, yet investing is rarely taught at school, and even more rarely taught with a laugh. Most people hear about it late, in complicated words, often when they already have something to lose.
 
-Quack Street grew out of a simple wish: to discover the basics of investing around a real game, with luck, twists and a little bad faith. Here, mistakes cost nothing. You sell too early, you panic at the fox, you put everything into ice cream, and you play again.
+Couac Street grew out of a simple wish: to discover the basics of investing around a real game, with luck, twists and a little bad faith. Here, mistakes cost nothing. You sell too early, you panic at the fox, you put everything into ice cream, and you play again.
 
 ## A year at the pond
 
-Everyone starts with 300 Quacks, the currency of the pond. Every year has four seasons.
+Everyone starts with 300 Couacs, the currency of the pond (“couac” is a French duck’s “quack”). Every year has four seasons.
 
 **Spring.** Payday, and the summer forecast goes up.
 
@@ -60,9 +60,9 @@ Bosses, patents, pecks, trades, bills, loans, bubbles: these extras join one by 
 
 Granny plays against you in every game. She has no inside information, guesses nothing and never sells. She just buys a little piece of all three shops, every year. And she is formidable.
 
-<img src="docs/images/fin-en.webp" alt="End of the game: Léa beats Granny Mallard by 230 Quacks" width="100%">
+<img src="docs/images/fin-en.webp" alt="End of the game: Léa beats Granny Mallard by 190 Couacs" width="100%">
 
-Finish ahead of the other players and you win. Beat Granny too, and it is the **Grand Quack**.
+Finish ahead of the other players and you win. Beat Granny too, and it is the **Grand Couac**.
 
 ## What you learn
 
@@ -80,7 +80,7 @@ The game shows you first, then gives you the real word.
 | Borrowing | Leverage |
 | The secret letter | Inside information. Using it for real is called insider trading |
 
-Gains are much faster than in real life, on purpose. Quack Street is a game, not financial advice.
+Gains are much faster than in real life, on purpose. Couac Street is a game, not financial advice.
 
 ## Try the game
 
