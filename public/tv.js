@@ -562,7 +562,7 @@ function drawBand() {
 // --- Les vidéos : une par notion, jouée en grand quand la leçon s'ouvre. Ensuite, la leçon écrite reste affichée.
 const FILMS = ['bienvenue', 'secret', 'glacier', 'panier', 'mamie', 'renard', 'patron', 'becs', 'metiers', 'durs', 'emprunt'];
 let film = null; // { lesson, on, failed }
-const hasFilm = () => Boolean(S.lesson) && LANG === 'fr' && FILMS.includes(S.lesson);
+const hasFilm = () => Boolean(S.lesson) && FILMS.includes(S.lesson);
 const filmOn = () => Boolean(film && film.on);
 const toldByFilm = () => Boolean(film && film.lesson === S.lesson && !film.failed);
 function playFilm() {

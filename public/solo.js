@@ -242,7 +242,7 @@ const Solo = (() => {
   }
   function lesson() {
     const [title, lines] = GUIDE.lessons[S.lesson];
-    const film = LANG === 'fr' && FILMS.includes(S.lesson) ? `<button class="btn doux film" data-a="film"><i>▶</i>${T.filmSee}</button>` : '';
+    const film = FILMS.includes(S.lesson) ? `<button class="btn doux film" data-a="film"><i>▶</i>${T.filmSee}</button>` : '';
     return `${S.opening ? `<p class="mot petit">${T.opening(S.opening, S.openings)}</p>` : ''}<h1>${title}</h1><div class="schema l-${S.lesson}">${sketch(S.lesson, S.rules)}</div>${film}<div class="panneau planche rappel">${lines.map((l) => `<p>${l}</p>`).join('')}${GUIDE.real[S.lesson] ? `<p class="vrai">${GUIDE.real[S.lesson]}</p>` : ''}</div>${todo(btn(T.understood, 'ready'), S.opening ? btn(X.skipped, 'skipAll', 'doux') : '')}`;
   }
   function meet() {
