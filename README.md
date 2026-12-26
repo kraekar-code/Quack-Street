@@ -23,6 +23,20 @@ Sur l'écran d'accueil, choisissez « Jouer seul » ; « À plusieurs » ramène
 
 Chaque canard a son caractère. Il ne voit que ce qu'un vrai joueur verrait à sa place, et il attend toujours que vous ayez choisi. Quand il reçoit une nouvelle secrète, il en parle : vrai, ou bluff ? Trois niveaux de rivaux : Tranquilles, Malins, Coriaces. Une partie quittée se reprend depuis l'accueil.
 
+### Mettre en ligne
+
+Le jeu peut aussi tourner sur Internet, sur l'offre gratuite de [Cloudflare](https://workers.cloudflare.com) : chacun ouvre un lien, sans rien installer, et les téléphones n'ont plus besoin d'être sur le même Wi-Fi. Dans ce dossier, avec Node.js 22.19 ou plus :
+
+```
+npx wrangler deploy
+```
+
+La première fois, la commande ouvre le navigateur pour créer un compte ou s'y connecter, puis donne l'adresse du jeu. L'offre gratuite ne demande pas de carte bancaire. Relancer la commande met le jeu à jour.
+
+Une partie de 10 ans à quatre fait environ 550 requêtes au plus, et Cloudflare en offre 100 000 par jour : à peu près 180 parties de ce genre par jour, bien plus en solo. Au-delà, sur l'offre gratuite, rien n'est facturé : le jeu ne répond plus jusqu'à minuit, heure universelle. Les images et les sons ne comptent pas. Une partie s'efface un jour après le dernier geste.
+
+Pour l'essayer sur son ordinateur : `npx wrangler dev`.
+
 ## Les règles en bref
 
 Une partie dure 10, 20 ou 30 années de quatre saisons, au choix sur l'écran d'accueil. Chacune a son moment, et son décor reste à l'écran jusqu'à la suivante. Chacun démarre avec 300 Couacs, la monnaie de la mare.
@@ -68,7 +82,10 @@ Les gains sont volontairement bien plus rapides que dans la vraie vie, où perso
 
 - `engine.js` : les règles, sans réseau ni affichage. Tous les réglages sont en haut du fichier.
 - `bots.js` : les canards fictifs, leurs caractères et leurs trois niveaux. Ils décident uniquement d'après l'écran d'un joueur.
-- `server.js` : synchronise la TV et les téléphones, sans dépendance.
+- `salle.js` : une partie et ses joueurs, qui a le droit de faire quoi, ce que chaque écran voit.
+- `server.js` : la version maison. Synchronise la TV et les téléphones, sans dépendance.
+- `en-ligne.mjs` et `wrangler.jsonc` : la version Internet, chez Cloudflare. `public/_redirects` et `public/_headers` ne servent qu'à elle. Après un changement de vidéo : `node outils/video/tailles.js`.
+- `public/lien.js` : relie chaque écran au jeu, à la maison comme en ligne.
 - `public/` : l'écran TV (`tv.*`), les téléphones (`phone.*`), ce que le mode solo y ajoute (`solo.*`), les images communes (`art.js`), tout ce que le guide explique (`guide.js`) et les autres textes (`i18n.js`), en français et en anglais.
 - `public/son/voix/fr/` et `en/` : la voix du guide, un fichier par phrase, nommé d'après son identifiant dans `guide.js`. Une phrase absente reste muette.
 - `public/art/` : les sculptures, les quatre saisons, les quinze nouvelles et les logos.
