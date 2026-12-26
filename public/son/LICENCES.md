@@ -1,6 +1,9 @@
 # Crédits et licences des sons
 
-**Couac Street, projet [kraekar-code/Quack-Street](https://github.com/kraekar-code/Quack-Street), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr).**
+**Couac Street, projet [kraekar-code/Quack-Street](https://github.com/kraekar-code/Quack-Street), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr).**
+
+Copie, partage et adaptation libres, avec ce crédit, mais sans usage commercial. L'auteur du projet garde le droit de vendre le jeu.
+Jusqu'au 26 décembre 2026, ces fichiers étaient sous CC BY 4.0 : les copies obtenues avant cette date gardent cette licence. Les tiers cités plus bas gardent leur propre licence.
 
 Tout est original, sauf les couacs : ce sont de vrais canards. Aucune musique existante, aucun générateur de musique.
 
