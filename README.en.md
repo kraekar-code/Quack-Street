@@ -92,7 +92,7 @@ cd Quack-Street
 node server.js
 ```
 
-Then open `http://localhost:4242/?lang=en`, choose “Together” or “Play alone”, and scan the QR code with the phones. Playing alone takes a single screen.
+Then open `http://localhost:4242/?lang=en`, choose “Together” or “Play alone”, and scan the QR code with the phones. Playing alone takes a single screen. The language button is on every home screen and at the bottom of each phone.
 
 No `git`? Use the green **Code** button, then **Download ZIP**.
 

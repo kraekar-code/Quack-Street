@@ -836,11 +836,11 @@ function qr(text) {
   q.make();
   return `<div class="qr">${q.createSvgTag({ cellSize: 8, margin: 8, scalable: true })}</div>`;
 }
-const joinUrl = () => `${base}/j?code=${room.code}${LANG === 'en' ? '&lang=en' : ''}`;
+const joinUrl = () => `${base}/j?code=${room.code}&lang=${LANG}`;
 function drawHome() {
   $('accueil').hidden = S.phase !== 'lobby';
   if (S.phase !== 'lobby') return;
-  set($('accueil'), `<img class="logo" src="art/logos/couac-street.svg" alt="${T.game}"><div class="devise"><h1>${T.tagline}</h1></div>${modes('famille')}<div class="entree planche"><h2>${T.scan}</h2><p>${T.wifi}</p>${qr(joinUrl())}<div class="code">${S.code}</div><p class="url">${esc(joinUrl().replace(/^https?:\/\//, ''))}</p><div class="reglages"><button class="btn doux" data-m="guide">${T.guideOn(S.guide)}</button><button class="btn doux" data-m="lang">${T.other}</button><button class="btn doux large" data-m="extras">${T.extras} : ${EXTRAS.filter((k) => S.extras[k]).map((k) => T.extra[k][0]).join(', ') || '0'}</button></div><div class="duree" role="group" aria-label="${T.lengthT}">${[10, 20, 30].map((n) => `<button class="btn doux ${S.years === n ? 'mise' : ''}" data-m="years" data-n="${n}" aria-pressed="${S.years === n}"><b>${T.length(n)}</b><small>${T.lengthS[n]}</small></button>`).join('')}</div>${S.players.length >= 2 ? `<button class="btn" id="start">${T.start}</button>` : `<p class="attend">${T.players}</p>`}</div>`);
+  set($('accueil'), `<img class="logo" src="art/logos/couac-street.svg" alt="${T.game}"><div class="devise"><h1>${T.tagline}</h1></div>${modes('famille')}<div class="entree planche"><h2>${T.scan}</h2><p>${T.wifi}</p>${qr(joinUrl())}<div class="code">${S.code}</div><p class="url">${esc(joinUrl().replace(/^https?:\/\/|&lang=.*/g, ''))}</p><div class="reglages"><button class="btn doux" data-m="guide">${T.guideOn(S.guide)}</button><button class="btn doux" data-m="lang">${T.other}</button><button class="btn doux large" data-m="extras">${T.extras} : ${EXTRAS.filter((k) => S.extras[k]).map((k) => T.extra[k][0]).join(', ') || '0'}</button></div><div class="duree" role="group" aria-label="${T.lengthT}">${[10, 20, 30].map((n) => `<button class="btn doux ${S.years === n ? 'mise' : ''}" data-m="years" data-n="${n}" aria-pressed="${S.years === n}"><b>${T.length(n)}</b><small>${T.lengthS[n]}</small></button>`).join('')}</div>${S.players.length >= 2 ? `<button class="btn" id="start">${T.start}</button>` : `<p class="attend">${T.players}</p>`}</div>`);
 }
 
 // --- Fin de partie
@@ -1218,11 +1218,7 @@ document.addEventListener('click', async (e) => {
   if (m === 'film' && hasFilm()) playFilm();
   if (m === 'filmStop') closeFilm();
   if (m === 'guide') { await act({ type: 'guide', on: !S.guide }); if (!$('menu').hidden) setTimeout(mainMenu, 80); }
-  if (m === 'lang') {
-    const next = LANG === 'en' ? 'fr' : 'en';
-    try { localStorage.setItem('couac:lang', next); } catch { /* idem */ }
-    location.search = `?lang=${next}`;
-  }
+  if (m === 'lang') changeLang();
   if (m === 'new') menu(`<h2>${T.quitAsk}</h2><button class="btn doux" data-m="yes">${T.quitYes}</button>`);
   if (m === 'yes') { menu(''); openRoom(true); }
   if (m === 'phone') {

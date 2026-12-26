@@ -92,7 +92,7 @@ cd Quack-Street
 node server.js
 ```
 
-Ouvrez ensuite `http://localhost:4242`, choisissez « À plusieurs » ou « Jouer seul », et scannez le QR code avec les téléphones. En solo, un seul écran suffit.
+Ouvrez ensuite `http://localhost:4242`, choisissez « À plusieurs » ou « Jouer seul », et scannez le QR code avec les téléphones. En solo, un seul écran suffit. Le bouton de langue est sur chaque accueil et en bas de chaque téléphone.
 
 Sans la commande `git` : bouton vert **Code**, puis **Download ZIP**. Sur Mac, un double-clic sur `Lancer Couac Street.command` remplace les commandes.
 
