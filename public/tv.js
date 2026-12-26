@@ -334,7 +334,7 @@ function drawGrand() {
     return;
   }
   const over = S.players.map((p) => pawn(p.color, done ? (g.ok ? 'content' : 'inquiet') : 'malin'));
-  set(el, `<div class="vue">${bridge(S.players.map((_, i) => done && g.payers.includes(i)), over)}${done ? `<div class="camps">${S.players.map((p) => `<span class="${p.vote}"><b>${p.vote === 'yes' ? T.pays : T.paysNot}</b></span>`).join('')}</div>` : ''}</div><div class="recit"><h1>${done ? (g.ok ? T.bridgeOk : T.bridgeKo) : T.grandT.pont()}</h1>${done ? `<p>${T.bridgeCount(g.payers.length, g.goal)}</p>${g.ok ? `<div class="effet trois">${['moulin', 'boulangerie', 'glacier'].map((a) => shopArt(a)).join('')}${delta(S.rules.bridgeGain)}</div>` : ''}` : `<p>${T.bridgeP(g.goal, S.players.length, amount(S.rules.bridge))}</p>`}</div>`);
+  set(el, `<div class="vue">${bridge(S.players.map((_, i) => done && g.payers.includes(i)), over)}${done ? `<div class="camps">${S.players.map((p) => `<span class="${p.vote}"><b>${p.vote === 'yes' ? T.pays : T.paysNot}</b></span>`).join('')}</div>` : ''}</div><div class="recit"><h1>${done ? (g.ok ? T.bridgeOk : T.bridgeKo) : T.grandT.pont()}</h1>${done ? `<p>${T.bridgeCount(g.payers.length, g.goal)}</p>${g.ok ? `<div class="effet trois">${['moulin', 'boulangerie', 'glacier'].map((a) => shopArt(a)).join('')}${delta(S.rules.bridgeGain)}</div>` : ''}` : `<div class="issues"><span class="bien"><b>${T.bridgeWith(g.goal)}</b>${T.bridgeEach} ${delta(S.rules.bridgeGain)}</span><span class="mal"><b>${T.bridgeBelow(g.goal)}</b>${T.bridgeLost(amount(S.rules.bridge))}</span></div>`}</div>`);
 }
 
 let foxTimer;
