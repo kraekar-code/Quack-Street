@@ -3,7 +3,7 @@
 **Couac Street, « La Mare en boîte », projet [kraekar-code/Quack-Street](https://github.com/kraekar-code/Quack-Street/tree/design/mare-en-boite/design), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr).**
 
 Copie, partage et adaptation libres, avec ce crédit, mais sans usage commercial. L'auteur du projet garde le droit de vendre le jeu.
-Jusqu'au 26 décembre 2026, ces fichiers étaient sous CC BY 4.0 : les copies obtenues avant cette date gardent cette licence.
+Jusqu'au 26 décembre 2026, ces fichiers étaient sous CC BY 4.0 : les copies obtenues avant cette date gardent cette licence. Il en va de même pour les images du dossier `design/`, sur la branche `design/mare-en-boite`.
 
 Les images de ce dossier sont des adaptations de la direction artistique livrée sur la branche `design/mare-en-boite`
 (dossier `design/`). L'origine des illustrations, créées avec un générateur d'images, est détaillée dans son fichier `SOURCES.md`.
