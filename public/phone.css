@@ -187,7 +187,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
   .meteo-ligne{grid-template-columns:1fr;gap:6px}.prevision p span{font-size:17px;gap:3px}
   .secret .dos{grid-template-columns:84px 1fr;gap:1px 10px;padding:4px 8px}.secret .dos .lettre{width:84px;height:60px}.secret .dos b{font-size:19px}.secret .dos span:not(.lettre){font-size:15px}
   .choix{grid-template-columns:62px 1fr auto}.choix .pion{width:62px;height:auto}
-  .somme strong{font-size:21px}.ardoisine b{font-size:25px}.gazette article{min-width:0}.gazette .effet .var{font-size:19px!important}.somme small{font-size:13px}.somme{gap:3px}.somme>span{padding:5px 1px 6px}.somme em{font-size:10px}
+  .somme strong{font-size:21px}.ardoisine b{font-size:25px}.gazette article{min-width:0}.gazette article>div>b{font-size:14px}.gazette .effet .var{font-size:19px!important}.somme small{font-size:13px}.somme{gap:3px}.somme>span{padding:5px 1px 6px}.somme em{font-size:10px}
 }
 @media (min-width:700px){
   main,#tabs{max-width:720px}
