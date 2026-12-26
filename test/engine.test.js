@@ -366,7 +366,7 @@ test('patron : le plus de parts, l’égalité ne détrône pas, un œuf d’or 
   G.trade(s, 0, { moulin: 1 }); G.trade(s, 1, { moulin: 1 }); G.trade(s, 2, {});
   assert.equal(s.patrons.moulin, 0);
   goTo(s, 2, 'winter');
-  assert.equal(s.players[0].golds, 1);
+  assert.deepEqual(s.players[0].golds, [R.goldenEgg]);
   const before = s.players[0].cash;
   assert.equal(G.view(s, [0]).players[0].cash, before - G.R.goldenEgg - 2 * G.R.egg);
   goTo(s, 3, 'market');
@@ -604,5 +604,100 @@ test('une partie de dix ans ne connaît ni cap ni part coupée en deux', () => {
   for (let seed = 1; seed < 30; seed++) {
     const s = long(10, seed);
     while (s.phase !== 'end') { assert.notEqual(s.phase, 'etape'); G.force(s); }
+  }
+});
+
+test('brevet : seul le patron le dépose, et il paie son inventeur selon ses parts, même sans la place', () => {
+  const s = withExtras(5, { patron: true });
+  goTo(s, 4, 'market');
+  s.players.forEach((p) => { p.cash = 5000; p.shares.moulin = 0; });
+  Object.assign(s.players[0].shares, { moulin: 3 });
+  s.patrons.moulin = 0;
+  assert.throws(() => G.trade(s, 1, { brevet: 'moulin' }), G.RuleError);
+  assert.throws(() => G.trade(s, 0, { brevet: 'panier' }), G.RuleError);
+  G.trade(s, 0, { brevet: 'moulin' });
+  assert.equal(G.view(s, []).players[0].order, undefined); // l'intention reste secrète
+  G.trade(s, 1, { moulin: 8 }); G.trade(s, 2, {});
+  assert.deepEqual(s.brevets.moulin, [0]);
+  assert.equal(s.players[0].cash, 5000 - R.brevetCost);
+  assert.equal(s.patrons.moulin, 1); // il a perdu sa place...
+  goTo(s, 4, 'winter');
+  assert.deepEqual(s.players[0].golds, [3 * R.brevetGain]); // ... mais pas son brevet
+  assert.deepEqual(s.players[1].golds, [R.goldenEgg]); // le nouveau patron n'y touche pas
+  goTo(s, 5, 'market');
+  assert.equal(G.patentCost(s, 'moulin'), R.brevetCost + R.brevetStep);
+  s.players[0].shares.moulin = 0;
+  assert.equal(G.royalty(s, 0, 'moulin'), 0); // plus de parts, plus rien
+  s.players[0].shares.moulin = 40;
+  assert.equal(G.royalty(s, 0, 'moulin'), R.brevetParts * R.brevetGain); // plafonné
+  s.brevets.moulin = [0, 0, 1];
+  assert.ok(!G.canPatent(s, 1, 'moulin')); // trois par commerce
+});
+
+test('parts : le coût suit les achats et les ventes', () => {
+  const s = withExtras(5, {});
+  goTo(s, 1, 'market');
+  const price = s.prices.moulin;
+  G.trade(s, 0, { moulin: 2 }); G.trade(s, 1, {}); G.trade(s, 2, {});
+  assert.equal(s.players[0].paid.moulin, 2 * price);
+  goTo(s, 2, 'market');
+  G.trade(s, 0, { moulin: -1 }); G.trade(s, 1, {}); G.trade(s, 2, {});
+  assert.equal(s.players[0].paid.moulin, price);
+  assert.equal(G.view(s, [0]).players[1].paid, undefined);
+});
+
+test('négociant : un rabais par an, et seulement s’il achète', () => {
+  const s = withExtras(5, { metiers: true });
+  goTo(s, 3, 'market');
+  const p = s.players[0];
+  p.school = 'negociant'; p.cash = 1000; p.shares.moulin = 2;
+  assert.equal(G.quote(s, 0, { moulin: 2 }).net, R.deal - 2 * s.prices.moulin);
+  assert.equal(G.quote(s, 0, { moulin: -1 }).net, s.prices.moulin);
+  assert.equal(G.quote(s, 0, {}).net, 0);
+});
+
+// Amène la partie à la première année d'un grand événement donné.
+function grandYear(kind) {
+  for (let seed = 1; seed < 60; seed++) {
+    const s = withExtras(seed, { grands: true });
+    const y = Object.keys(s.grandPlan).map(Number).find((k) => s.grandPlan[k] === kind);
+    if (!y) continue;
+    goTo(s, y, kind === 'pont' ? 'spring' : 'market');
+    s.players.forEach((p) => { p.cash = 1000; p.shares.moulin = 1; p.shares.boulangerie = p.shares.glacier = 0; });
+    return s;
+  }
+  throw new Error('aucun événement');
+}
+const until = (s, phase) => { for (let i = 0; s.phase !== phase || s.lessons.length; i++) { assert.ok(i < 60); G.force(s); } };
+
+test('folie : le prix s’envole, chacun vend ou garde en secret, puis le dé décide', () => {
+  const s = grandYear('folie');
+  until(s, 'grand');
+  const top = s.prices.moulin;
+  assert.equal(s.grand.shop, 'moulin');
+  const cash = s.players[0].cash;
+  G.choose(s, 0, true); G.choose(s, 1, false);
+  assert.equal(G.view(s, [2]).players[0].vote, null);
+  assert.deepEqual(G.view(s, [2]).grand.payers, []);
+  assert.throws(() => G.choose(s, 0, false), G.RuleError);
+  G.choose(s, 2, false);
+  assert.equal(s.phase, 'grandfin');
+  assert.equal(s.players[0].cash, cash + top - R.sellFee);
+  assert.equal(s.players[0].shares.moulin, 0);
+  G.rollGrand(s);
+  assert.equal(s.prices.moulin, Math.max(R.minPrice, top + (s.grand.roll > R.burstDie ? R.climb : R.burst)));
+});
+
+test('grand pont : assez de payeurs, tout monte pour tous ; sinon, l’argent est perdu', () => {
+  for (const enough of [true, false]) {
+    const s = grandYear('pont');
+    until(s, 'grand');
+    const before = { ...s.prices };
+    const cash = s.players.map((p) => p.cash);
+    G.choose(s, 0, true); G.choose(s, 1, enough); G.choose(s, 2, false);
+    assert.equal(s.grand.ok, enough);
+    assert.equal(s.prices.moulin, before.moulin + (enough ? R.bridgeGain : 0));
+    assert.equal(s.players[0].cash, cash[0] - R.bridge);
+    assert.equal(s.players[2].cash, cash[2]);
   }
 });

@@ -32,6 +32,9 @@ test('les montants dits par le guide sont ceux des règles', () => {
   assert.ok(lessons.renard[1][0].includes(` ${R.foxDrop}`) && lessons.renard[1][1].includes(` ${R.sellFee} `));
   assert.ok(lessons.emprunt[1][0].includes(` ${R.loan} `) && lessons.emprunt[1][1].includes(` ${R.owed}.`));
   assert.ok(lessons.metiers[1][0].includes(` ${R.schoolCost} `) && lessons.metiers[1][1].includes(` ${R.raise} `) && lessons.patron[1][1].includes(` ${R.goldenEgg} `));
+  assert.ok(lessons.brevet[1][0].includes(` ${R.brevetCost} `) && lessons.brevet[1][1].includes(` ${R.brevetGain} `));
+  assert.ok(lessons.folie[1][0].includes(` ${R.surge} `) && steps['folie-eclate'][1].includes(` ${-R.burst} `) && steps['folie-monte'][1].includes(` ${R.climb} `));
+  assert.ok(lessons.pont[1][0].includes(` ${R.bridge} `) && lessons.pont[1][1].includes(` ${R.bridgeGain} `) && steps['pont-reussi'][1].includes(` ${R.bridgeGain} `));
   assert.ok(steps['renard-part'][1].includes(`${R.rebound}`) && steps['renard-reste'][1].includes(`${R.foxBite}`) && steps['oeufs-4'][1].includes(`${R.sellFee}`));
 });
 

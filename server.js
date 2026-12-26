@@ -33,7 +33,7 @@ function createServer({ saveFile = null } = {}) {
     try {
       for (const r of JSON.parse(fs.readFileSync(saveFile, 'utf8'))) {
         if (Date.now() - r.touched >= ROOM_TTL) continue;
-        if (r.game.v !== 5) continue; // partie commencée avec d'anciennes règles
+        if (r.game.v !== 6) continue; // partie commencée avec d'anciennes règles
         rooms.set(r.code, r);
       }
     } catch (e) {
@@ -112,7 +112,8 @@ function createServer({ saveFile = null } = {}) {
       case 'peck': G.peck(g, pid, body.play); break;
       case 'trade': G.trade(g, pid, body.orders); break;
       case 'undo': G.undo(g, pid); break;
-      case 'foxroll': G.rollFox(g); break;
+      case 'foxroll': if (g.phase === 'grandfin') G.rollGrand(g); else G.rollFox(g); break;
+      case 'choose': G.choose(g, pid, body.yes === true); break;
       case 'reveal': G.reveal(g, pid); break;
       case 'vote': G.vote(g, pid, body.flee === true); break;
       case 'give': G.give(g, pid, body.to, body.amount); break;
