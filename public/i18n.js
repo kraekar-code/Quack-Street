@@ -14,8 +14,8 @@ const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + money(n);
 // La monnaie de la mare : la pièce à côté d'un chiffre, le mot dans une phrase.
 const UNIT = LANG === 'en' ? 'Quacks' : 'Couacs';
 const COIN = `<couac-or role="img" aria-label="${UNIT}"></couac-or>`;
-const amount = (n) => money(n) + COIN;
-const change = (n) => signed(n) + COIN;
+const amount = (n) => `<nobr>${money(n)}${COIN}</nobr>`; // la pièce ne passe jamais seule à la ligne
+const change = (n) => `<nobr>${signed(n)}${COIN}</nobr>`;
 const couacs = (n) => `${money(n)}${NB}${UNIT}`;
 const s = (n) => (n > 1 ? 's' : '');
 // Les montants qui doublent tous les dix ans : « {steal} » devient le montant du moment.
@@ -39,26 +39,43 @@ const FR = {
   becShell: (a, b) => `${a} vise ${b}, mais son parapluie bloque le coup !`, becLate: (a) => `${a} arrive trop tard et garde sa carte`,
   becsT: 'Coups de bec', myBecs: 'Tes coups de bec', keepBecs: 'Je garde mes cartes', noBec: 'Continuer', playBec: 'Je joue ce coup', aim: 'Qui veux-tu viser ?', whichShop: 'Quel commerce ?', auto: 'se joue tout seul',
   safe: 'dernier : intouchable', noSecretToRead: 'pas de secret', noShares: 'aucune part', tooDear: 'trop cher', spied: (n) => `Le secret de ${n}`,
-  boss: 'Tu es le patron', bossSoon: 'De quoi passer patron !', bossNeed: (n, w, k) => `Encore ${n} part${s(n)} pour devenir patron${w ? ` (${w} en a ${k})` : ''}`, goldEgg: 'Un œuf d’or, parce que tu es le patron',
+  boss: 'Tu es le patron', bossSoon: 'De quoi passer patron !', bossNeed: (n, w, k) => `Encore ${n} part${s(n)} pour devenir patron${w ? ` (${w} en a ${k})` : ''}`, goldEgg: 'Tes œufs d’or', goldWhy: (b, g) => [b && `patron : ${b}`, g && `brevets : ${g}`].filter(Boolean).join(', '),
   school: 'Métier', schoolT: 'Apprendre un métier', schoolS: (n) => `Salaire +${n} chaque année`, schoolP: (n) => `Un seul métier par partie. D’ici la fin, ton salaire te rapportera ${n} de plus.`, enrolled: 'Tu apprends', taken: 'déjà pris',
   trade: {
     journaliste: ['Journaliste', 'Tu lis une lettre secrète de plus chaque année.'], meteo: ['Météorologue', 'Ta météo personnelle a raison 5 fois sur 6.'],
-    negociant: ['Négociant', 'Tu vends tes parts sans frais.'], fermier: ['Fermier', 'Tu ramasses un œuf de plus par commerce.'],
+    negociant: ['Négociant', 'Tu vends sans frais, et tu as {deal} de rabais chaque année sur tes achats.'], fermier: ['Fermier', 'Un œuf de plus par commerce, puis un autre toutes les 5 parts.'],
   },
   mySky: { chaud: 'Ton avis : il fera chaud', pluie: 'Ton avis : il va pleuvoir' }, mySkyS: (n) => `juste ${n} fois sur 6`,
   loanT: 'Emprunter', loanS: (n) => `Tu reçois ${n} tout de suite`, loanP: (n, y) => `À rendre : ${n}, à la fin de l’automne de l’année ${y}.`, borrow: 'Emprunter', borrowed: 'Emprunt prévu', debt: (n, y) => `Tu dois ${n}, à rendre à la fin de l’automne de l’année ${y}`, yearShort: (y) => `année ${y}`,
   billsT: 'À payer !', bill: { toit: 'Le toit du nid fuit', barque: 'La barque a coulé', docteur: 'Visite chez le docteur Plume', vitre: 'Une vitre est cassée', emprunt: 'L’emprunt est à rendre' },
   billPaid: 'payé', billSold: (t) => `vend en urgence : ${t}`, billShort: (n) => `n’a plus rien : le reste est oublié, ${n} payés`, billWait: 'choisit quoi vendre…',
   mustSell: (n) => `Il te manque ${n}`, mustSellP: (n) => `Choisis des parts à vendre. Dans l’urgence, chaque part vendue coûte ${n} de frais, et jamais plus de la moitié de son prix.`, payNow: 'Vendre et payer', stillMissing: (n) => `Encore ${n} à trouver`, noBill: 'Rien à payer pour toi', someoneSells: (n) => `${n} choisit quoi vendre.`,
-  accGold: 'Œufs d’or de patron', accBecs: 'Coups de bec', accSchool: 'Métier', accBlow: 'Coups durs', accInterest: 'Prix de l’emprunt', accBills: 'Coups durs et emprunt', accEggsAll: 'Œufs ramassés', accBetween: 'Entre joueurs',
+  accGold: 'Œufs d’or', accBecs: 'Coups de bec', accSchool: 'Métier', accBlow: 'Coups durs', accInterest: 'Prix de l’emprunt', accBills: 'Coups durs et emprunt', accEggsAll: 'Œufs ramassés', accBetween: 'Entre joueurs',
   extras: 'Nouveautés', extrasT: 'Que voulez-vous ajouter ?', extrasP: 'Une nouveauté de plus à chaque partie, c’est le mieux pour apprendre.', fresh: 'Nouveau !',
-  extra: { patron: ['Les patrons', 'Qui a le plus de parts dirige le commerce et gagne un œuf d’or.'], becs: ['Les coups de bec', 'Une carte chaque printemps, à jouer contre les autres.'], metiers: ['Les métiers', 'Un métier unique : un meilleur salaire et un petit pouvoir.'], durs: ['Les coups durs', 'Une facture surprise : sans assez d’argent, il faut vendre.'], emprunt: ['L’emprunt', 'De l’argent tout de suite, à rendre plus cher trois ans après.'] },
+  extra: { patron: ['Les patrons', 'Qui a le plus de parts dirige le commerce et gagne un œuf d’or.'], becs: ['Les coups de bec', 'Une carte chaque printemps, à jouer contre les autres.'], metiers: ['Les métiers', 'Un métier unique : un meilleur salaire et un petit pouvoir.'], durs: ['Les coups durs', 'Une facture surprise : sans assez d’argent, il faut vendre.'], emprunt: ['L’emprunt', 'De l’argent tout de suite, à rendre plus cher trois ans après.'], grands: ['Les grands événements', 'La folie et le grand pont : deux surprises où chacun choisit en secret.'] },
+  // Quand jouer chaque coup de bec, et pourquoi le garder
+  becWhen: {
+    vol: 'Garde-la pour l’année où un rival a beaucoup d’argent.', longuevue: 'Joue-la quand un rival vient de recevoir une lettre.', rachat: 'Garde-la pour prendre la place d’un patron.',
+    rumeur: 'Joue-la juste avant d’acheter : le prix baisse pour toi aussi.', cadeau: 'Rien à attendre : joue-la quand tu veux.', parapluie: 'Garde-la : elle te protège tant qu’elle est dans ta main.',
+  },
+  becHand: (n, max) => `${n} carte${s(n)} sur ${max}. Tu en reçois une chaque printemps.`, becFull: 'Ta main est pleine : joue une carte pour en recevoir une autre au printemps prochain.',
+  // Le patron équipe son commerce
+  brevet: { moulin: ['Ailes silencieuses', 'Meule éternelle', 'Silo anti-souris'], boulangerie: ['Four express', 'Vélo-livreur', 'Vitrine chauffante'], glacier: ['Machine à tourbillons', 'Parasol géant', 'Triporteur musical'] },
+  brevetT: (n) => `Brevet : ${n}`, brevetsT: 'Les brevets', brevetS: (g, max) => `Chaque hiver, ${g} pour chacune de tes parts ici, jusqu’à ${max} parts. Même si tu n’es plus patron.`, brevetNow: (n, w) => `Avec tes ${n} parts : ${w} par hiver`, brevetGo: 'Déposer ce brevet', brevetOn: 'Brevet déposé', brevetDid: (n) => `brevet « ${n} »`, brevetMine: (w, n) => `${n > 1 ? `Tes ${n} brevets` : 'Ton brevet'} ici : ${w} par hiver`, brevetNone: 'Ton brevet ici ne rapporte rien : tu n’as plus de part',
+  // Les grands événements
+  soldL: 'Tu as vendu', keptL: 'Tu as gardé', worthNow: 'vaut', accWorks: 'Brevets et grand pont', grandT: { folie: (x) => `La folie : ${x}`, pont: () => 'Le grand pont' },
+  crazeP: (x) => `Tout le monde en veut ! Une part vaut maintenant ${x}.`, crazeSell: 'Je vends', crazeSellS: (n, v) => `Mes ${n} part${s(n)} tout de suite, pour ${v}.`, crazeKeep: 'Je garde', crazeKeepS: (a, b) => `Si ça monte encore : ${a} par part. Si la bulle éclate : ${b}.`, crazeNone: 'Tu n’as pas de part ici. Regarde la TV !',
+  bridgeP: (g, n, c) => `Il faut au moins ${g} canards sur ${n}, à ${c} chacun.`, bridgeYes: 'Je participe', bridgeYesS: (c) => `Je donne ${c}. Si le pont ne se fait pas, ils sont perdus.`, bridgeNo: 'Je ne donne rien', bridgeNoS: (g) => `Si le pont se fait sans moi, j’en profite quand même : +${g} par part.`, bridgeNone: 'Tu n’as pas assez d’argent pour participer.',
+  crazeRollT: 'La bulle va-t-elle éclater ?', crazeRollP: 'De 1 à 4, elle éclate. Avec 5 ou 6, le prix monte encore.', crazePop: 'La bulle éclate !', crazeUp: 'Ça monte encore !', bridgeOk: 'Le pont est construit !', bridgeKo: 'Pas assez de canards !', sells: 'vend', keeps: 'garde', pays: 'participe', paysNot: 'ne donne rien', noPart: 'aucune part', seeTv: 'Regarde qui a fait quoi sur la TV.', bridgeCount: (n, g) => `${n} sur ${g}`,
+  // Ce que les parts ont coûté
+  paidNow: (a, b) => `Payé ${a} · vaut ${b}`, gainL: 'Gain', lossL: 'Perte', evenL: 'Ni gain ni perte', gainAll: 'Gain sur toutes tes parts', saleGain: (t) => `dont ${t} de gain`, saleLoss: (t) => `dont ${t} de perte`, waitFor: (n) => `On attend ${n}`, mixOf: 'un peu des trois', gainNote: 'sans compter les œufs',
   tellRanks: 'La récolte de l’année, puis le classement...', tellHarvest: 'La récolte de l’année...', veiled: 'surprise cet hiver', harvestYear: (y) => `La récolte de l’année ${y}`, accStand: 'Le Glacier', accCosts: 'Dépenses', accGoldAll: 'Œufs d’or', accYear: 'En tout, cette année', ranksT: (y) => `Classement, année ${y}`, passes: (n) => `dépasse ${n}`, newLead: 'prend la tête !', keepsLead: 'reste en tête', seeHarvest: 'Revoir la récolte', seeRanks: 'Voir le classement', lead: 'Et en tête...',
   lengthT: 'Durée', length: (n) => `${n} ans`, lengthS: { 10: 'environ 10 à 15 min', 20: 'environ 20 à 30 min', 30: 'environ 30 à 45 min' },
   buyMax: (n) => `Max (${n})`, sellAll: (n) => `Tout (${n})`, five: '+ 5', five0: '− 5',
   stop: { dixans: (y) => `${y} ans déjà !`, division: () => 'Une part en devient deux' }, doubles: 'Tout ceci double', oneShare: '1 part', twoShares: '2 parts', splitP: 'Ta fortune ne change pas.', splitYou: (n, a) => `Tu as maintenant ${n} parts : ${a}`, blowT: 'Coups durs', splitEggs: 'et deux fois plus d’œufs',
+  kFile: 'le patron paie', kForever: 'chaque hiver, par part', kCraze: 'le prix s’envole', kPop: '1 à 4, elle éclate', kEach: 'chacun, en secret', kLost: 'il en manque un',
   kPay: 'on paie', kRush: 'vente en urgence', kNow: 'tout de suite', kLater: (n) => `${n} ans après`, kMost: 'le plus de parts',
-  titleGold: (n) => `Grand patron : ${n} œuf${s(n)} d’or`, titleBec: (n) => `Roi du coup de bec : ${n} coup${s(n)}`,
+  titleGold: (n) => `${n} œuf${s(n)} d’or`, titleBec: (n) => `${n} coup${s(n)} de bec`,
   risk: { moulin: 'Prudent', boulangerie: 'Équilibrée', glacier: 'Ambitieux', panier: 'Mélange des trois' },
   pawn: { bivouac: 'Bivouac', rafale: 'Rafale', cire: 'Ciré', volt: 'Volt', mamie: 'Mamie Colvert' },
   trait: {
@@ -123,6 +140,9 @@ const FR = {
     durs: ['Un coup dur', 'Une facture en fin d’automne. Chacun en reçoit deux tous les dix ans, sans savoir quand.'],
     emprunt: ['L’emprunt', 'Tu reçois {loan}, tu rends {owed} trois ans après. Ta dette est retirée de ta fortune.'],
     becs: ['Un coup de bec', 'Une carte à jouer au printemps. On ne vise ni deux fois le même canard, ni le dernier.'],
+    brevet: ['Le brevet', 'Le patron le paie une seule fois. Ensuite, chaque hiver, lui seul touche {brevetGain} pour chaque part qu’il a dans ce commerce, jusqu’à {brevetParts} parts, même s’il n’est plus patron.'],
+    folie: ['La folie', 'Un prix s’envole d’un coup. Vends, ou garde tes parts et espère que la bulle n’éclate pas.'],
+    pont: ['Le grand pont', 'S’il y a assez de canards pour payer, tous les prix montent, même pour ceux qui n’ont rien donné.'],
     renard: ['Le renard', 'Il fait peur et tous les prix baissent. Souvent, ils remontent ensuite.'],
     total: ['Au total', 'Ton argent, plus ce que valent tes parts aujourd’hui. Le plus grand total gagne.'],
   },
@@ -155,26 +175,39 @@ const EN = {
   becShell: (a, b) => `${a} targets ${b}, but an umbrella blocks it!`, becLate: (a) => `${a} is too late and keeps the card`,
   becsT: 'Pecks', myBecs: 'Your pecks', keepBecs: 'I keep my cards', noBec: 'Continue', playBec: 'I play this one', aim: 'Who is your target?', whichShop: 'Which shop?', auto: 'plays by itself',
   safe: 'last: untouchable', noSecretToRead: 'no secret', noShares: 'no shares', tooDear: 'too expensive', spied: (n) => `${n}’s secret`,
-  boss: 'You are the boss', bossSoon: 'Enough to become the boss!', bossNeed: (n, w, k) => `${n} more share${s(n)} to become the boss${w ? ` (${w} has ${k})` : ''}`, goldEgg: 'A golden egg, because you are the boss',
+  boss: 'You are the boss', bossSoon: 'Enough to become the boss!', bossNeed: (n, w, k) => `${n} more share${s(n)} to become the boss${w ? ` (${w} has ${k})` : ''}`, goldEgg: 'Your golden eggs', goldWhy: (b, g) => [b && `boss: ${b}`, g && `patents: ${g}`].filter(Boolean).join(', '),
   school: 'Trade', schoolT: 'Learn a trade', schoolS: (n) => `Salary +${n} every year`, schoolP: (n) => `Only one trade per game. By the end, your salary will bring you ${n} more.`, enrolled: 'You are learning', taken: 'taken',
   trade: {
     journaliste: ['Reporter', 'You read one more secret letter every year.'], meteo: ['Weather expert', 'Your own forecast is right 5 times out of 6.'],
-    negociant: ['Dealer', 'You sell your shares for free.'], fermier: ['Farmer', 'You collect one more egg per shop.'],
+    negociant: ['Dealer', 'You sell for free, and get {deal} off your purchases every year.'], fermier: ['Farmer', 'One more egg per shop, then another for every 5 shares.'],
   },
   mySky: { chaud: 'Your view: it will be hot', pluie: 'Your view: it will rain' }, mySkyS: (n) => `right ${n} times out of 6`,
   loanT: 'Borrow', loanS: (n) => `You get ${n} right away`, loanP: (n, y) => `To pay back: ${n}, at the end of autumn, year ${y}.`, borrow: 'Borrow', borrowed: 'Loan planned', debt: (n, y) => `You owe ${n}, due at the end of autumn, year ${y}`, yearShort: (y) => `year ${y}`,
   billsT: 'Time to pay!', bill: { toit: 'The nest roof is leaking', barque: 'The boat has sunk', docteur: 'A visit to Doctor Feather', vitre: 'A broken window', emprunt: 'The loan is due' },
   billPaid: 'paid', billSold: (t) => `rushed sale: ${t}`, billShort: (n) => `has nothing left: ${n} paid, the rest is forgiven`, billWait: 'is choosing what to sell…',
   mustSell: (n) => `You are ${n} short`, mustSellP: (n) => `Choose shares to sell. In a rush, each share sold costs ${n} in fees, and never more than half its price.`, payNow: 'Sell and pay', stillMissing: (n) => `${n} still to find`, noBill: 'Nothing to pay for you', someoneSells: (n) => `${n} is choosing what to sell.`,
-  accGold: 'Boss’s golden eggs', accBecs: 'Pecks', accSchool: 'Trade', accBlow: 'Hard knocks', accInterest: 'Cost of the loan', accBills: 'Hard knocks and loan', accEggsAll: 'Eggs collected', accBetween: 'Between players',
+  accGold: 'Golden eggs', accBecs: 'Pecks', accSchool: 'Trade', accBlow: 'Hard knocks', accInterest: 'Cost of the loan', accBills: 'Hard knocks and loan', accEggsAll: 'Eggs collected', accBetween: 'Between players',
   extras: 'Extras', extrasT: 'What would you like to add?', extrasP: 'One new thing per game is the best way to learn.', fresh: 'New!',
-  extra: { patron: ['Bosses', 'Whoever has the most shares runs the shop and earns a golden egg.'], becs: ['Pecks', 'A card every spring, to play against the others.'], metiers: ['Trades', 'A trade of your own: a better salary and a little power.'], durs: ['Hard knocks', 'A surprise bill: without enough money, you must sell.'], emprunt: ['The loan', 'Money right away, to pay back with extra three years later.'] },
+  extra: { patron: ['Bosses', 'Whoever has the most shares runs the shop and earns a golden egg.'], becs: ['Pecks', 'A card every spring, to play against the others.'], metiers: ['Trades', 'A trade of your own: a better salary and a little power.'], durs: ['Hard knocks', 'A surprise bill: without enough money, you must sell.'], emprunt: ['The loan', 'Money right away, to pay back with extra three years later.'], grands: ['Big events', 'The craze and the great bridge: two surprises where everyone chooses in secret.'] },
+  becWhen: {
+    vol: 'Keep it for the year a rival has plenty of money.', longuevue: 'Play it when a rival has just received a letter.', rachat: 'Keep it to take a boss’s place.',
+    rumeur: 'Play it just before you buy: the price drops for you too.', cadeau: 'No need to wait: play it whenever you like.', parapluie: 'Keep it: it protects you as long as it is in your hand.',
+  },
+  becHand: (n, max) => `${n} card${s(n)} out of ${max}. You get one every spring.`, becFull: 'Your hand is full: play a card to get another one next spring.',
+  brevet: { moulin: ['Silent sails', 'Everlasting millstone', 'Mouse-proof silo'], boulangerie: ['Express oven', 'Delivery bike', 'Heated window'], glacier: ['Swirl machine', 'Giant parasol', 'Musical trike'] },
+  brevetT: (n) => `Patent: ${n}`, brevetsT: 'Patents', brevetS: (g, max) => `Every winter, ${g} for each of your shares here, up to ${max} shares. Even once you are no longer the boss.`, brevetNow: (n, w) => `With your ${n} shares: ${w} per winter`, brevetGo: 'File this patent', brevetOn: 'Patent filed', brevetDid: (n) => `patent “${n}”`, brevetMine: (w, n) => `Your ${n > 1 ? `${n} patents` : 'patent'} here: ${w} per winter`, brevetNone: 'Your patent here earns nothing: you have no shares left',
+  soldL: 'You sold', keptL: 'You kept', worthNow: 'worth', accWorks: 'Patents and great bridge', grandT: { folie: (x) => `The craze: ${x}`, pont: () => 'The great bridge' },
+  crazeP: (x) => `Everybody wants some! One share is now worth ${x}.`, crazeSell: 'I sell', crazeSellS: (n, v) => `My ${n} share${s(n)} right now, for ${v}.`, crazeKeep: 'I keep', crazeKeepS: (a, b) => `If it keeps climbing: ${a} per share. If the bubble bursts: ${b}.`, crazeNone: 'You have no shares here. Look at the TV!',
+  bridgeP: (g, n, c) => `It takes at least ${g} ducks out of ${n}, at ${c} each.`, bridgeYes: 'I chip in', bridgeYesS: (c) => `I give ${c}. If the bridge is not built, they are lost.`, bridgeNo: 'I give nothing', bridgeNoS: (g) => `If the bridge is built without me, I still benefit: +${g} per share.`, bridgeNone: 'You do not have enough money to chip in.',
+  crazeRollT: 'Will the bubble burst?', crazeRollP: 'From 1 to 4, it bursts. With 5 or 6, the price climbs again.', crazePop: 'The bubble bursts!', crazeUp: 'It keeps climbing!', bridgeOk: 'The bridge is built!', bridgeKo: 'Not enough ducks!', sells: 'sells', keeps: 'keeps', pays: 'chips in', paysNot: 'gives nothing', noPart: 'no shares', seeTv: 'See who did what on the TV.', bridgeCount: (n, g) => `${n} out of ${g}`,
+  paidNow: (a, b) => `Paid ${a} · worth ${b}`, gainL: 'Gain', lossL: 'Loss', evenL: 'No gain, no loss', gainAll: 'Gain on all your shares', saleGain: (t) => `including a gain of ${t}`, saleLoss: (t) => `including a loss of ${t}`, waitFor: (n) => `Waiting for ${n}`, mixOf: 'a bit of all three', gainNote: 'not counting eggs',
   tellRanks: 'The year’s harvest, then the ranking...', tellHarvest: 'The year’s harvest...', veiled: 'surprise this winter', harvestYear: (y) => `The harvest of year ${y}`, accStand: 'Ice cream stand', accCosts: 'Costs', accGoldAll: 'Golden eggs', accYear: 'In all, this year', ranksT: (y) => `Ranking, year ${y}`, passes: (n) => `overtakes ${n}`, newLead: 'takes the lead!', keepsLead: 'still in the lead', seeHarvest: 'See the harvest again', seeRanks: 'See the ranking', lead: 'And the leader is...',
   lengthT: 'Length', length: (n) => `${n} years`, lengthS: { 10: 'about 10 to 15 min', 20: 'about 20 to 30 min', 30: 'about 30 to 45 min' },
   buyMax: (n) => `Max (${n})`, sellAll: (n) => `All (${n})`, five: '+ 5', five0: '− 5',
   stop: { dixans: (y) => `${y} years already!`, division: () => 'One share becomes two' }, doubles: 'All of this doubles', oneShare: '1 share', twoShares: '2 shares', splitP: 'Your fortune does not change.', splitYou: (n, a) => `You now own ${n} shares: ${a}`, blowT: 'Hard knocks', splitEggs: 'and twice as many eggs',
+  kFile: 'the boss pays', kForever: 'every winter, per share', kCraze: 'the price soars', kPop: '1 to 4, it bursts', kEach: 'each, in secret', kLost: 'one is missing',
   kPay: 'you pay', kRush: 'rushed sale', kNow: 'right away', kLater: (n) => `${n} years later`, kMost: 'the most shares',
-  titleGold: (n) => `Big boss: ${n} golden egg${s(n)}`, titleBec: (n) => `Top pecker: ${n} peck${s(n)}`,
+  titleGold: (n) => `${n} golden egg${s(n)}`, titleBec: (n) => `${n} peck${s(n)}`,
   risk: { moulin: 'Careful', boulangerie: 'Balanced', glacier: 'Ambitious', panier: 'Mix of all three' },
   pawn: { bivouac: 'Bivouac', rafale: 'Gust', cire: 'Drizzle', volt: 'Volt', mamie: 'Granny Mallard' },
   trait: {
@@ -232,6 +265,9 @@ const EN = {
     durs: ['A hard knock', 'A bill at the end of autumn. Everyone gets two every ten years, without knowing when.'],
     emprunt: ['The loan', 'You get {loan} and pay back {owed} three years later. Your debt is taken off your wealth.'],
     becs: ['A peck', 'A card to play in spring. No duck is targeted twice, and never the last one.'],
+    brevet: ['The patent', 'The boss pays for it once. Then, every winter, they alone get {brevetGain} for each share they own in that shop, up to {brevetParts} shares, even once they are no longer the boss.'],
+    folie: ['The craze', 'A price shoots up. Sell, or keep your shares and hope the bubble does not burst.'],
+    pont: ['The great bridge', 'If enough ducks pay, every price goes up, even for those who gave nothing.'],
     renard: ['The fox', 'It scares everyone and all prices fall. Often, they climb back afterwards.'],
     total: ['Total', 'Your money, plus what your shares are worth today. The biggest total wins.'],
   },
@@ -253,7 +289,7 @@ const EN = {
     'Tu n’as pas autant de parts.': 'You do not have that many shares.', 'Le marché est fermé.': 'The market is closed.',
     'Ce n’est pas le moment.': 'Not now.', 'Tu n’as pas cette carte.': 'You do not have that card.', 'Choisis un commerce.': 'Choose a shop.', 'À qui ?': 'Who?', 'Pas de formation en ce moment.': 'No training right now.', 'Ce métier est déjà pris.': 'That trade is taken.', 'Pas d’emprunt en ce moment.': 'No loan right now.', 'Il faut vendre encore un peu.': 'You need to sell a little more.', 'Rien à payer.': 'Nothing to pay.',
     'Tu as déjà voté.': 'You have already voted.',
-    'Le dé est déjà lancé.': 'The die has already been rolled.', 'Rejoins d’abord la partie.': 'Join the game first.', 'Partie introuvable.': 'Game not found.', 'Attends un instant.': 'Wait a moment.',
+    'Seul le patron peut déposer un brevet.': 'Only the boss can file a patent.', 'Le dé est déjà lancé.': 'The die has already been rolled.', 'Rejoins d’abord la partie.': 'Join the game first.', 'Partie introuvable.': 'Game not found.', 'Attends un instant.': 'Wait a moment.',
   },
 };
 const T = LANG === 'en' ? EN : FR;

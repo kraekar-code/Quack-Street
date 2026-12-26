@@ -173,9 +173,10 @@ body{background:var(--deep);overflow:hidden;position:fixed;inset:0;overscroll-be
 #bandeau p{font-size:34px;line-height:1.15;margin-top:4px}
 #bandeau .die{font-size:112px;flex:none}
 .attente{display:flex;gap:10px}
-.attente span{position:relative;width:78px;height:78px;border-radius:50%;background:#e6cd98;display:grid;place-items:center;border:5px solid var(--p);opacity:.6}
-.attente .pion{width:58px;height:58px;object-fit:contain;filter:grayscale(1)}
-.attente .fait{opacity:1;background:#fff}.attente .fait .pion{filter:none}
+.attente span{position:relative;width:78px;height:78px;border-radius:50%;background:#ffe9ad;display:grid;place-items:center;border:5px solid var(--p);animation:attendu 1.3s ease-in-out infinite}
+@keyframes attendu{50%{transform:translateY(-7px);box-shadow:0 0 0 8px #ffca5499}}
+.attente .pion{width:58px;height:58px;object-fit:contain}
+.attente .fait{background:#fff;animation:none}
 .attente .fait::after{content:"✓";position:absolute;right:-10px;bottom:-8px;width:36px;height:36px;border-radius:50%;background:var(--up);color:#fff;font-size:26px;line-height:36px;text-align:center}
 #force{flex:none;font-size:24px;padding:10px 18px;line-height:1.1}
 #force small{display:block;font-size:19px;color:var(--soft)}
@@ -297,7 +298,7 @@ body{background:var(--deep);overflow:hidden;position:fixed;inset:0;overscroll-be
 [data-phase=lobby] #renard{left:1470px}
 
 /* --- Fin de partie */
-#fin{inset:0;background:#0c2925c4;padding:40px 54px;display:grid;grid-template-columns:800px 1fr;gap:40px;animation:fondu .8s}
+#fin{inset:0;background:#0c2925c4;padding:40px 54px;display:grid;grid-template-columns:800px minmax(0,1fr);gap:40px;animation:fondu .8s}
 @keyframes fondu{0%{opacity:0}}
 #fin .gagnant{position:relative;height:1000px;color:var(--butter);text-align:center}
 #fin .gagnant h1{font-size:82px;color:var(--honey);text-shadow:0 5px 0 #5b3413,0 10px 18px #0008}
@@ -318,14 +319,15 @@ body{background:var(--deep);overflow:hidden;position:fixed;inset:0;overscroll-be
 #fin .n4 .heros{left:-450px}#fin .n4 .heros+.heros{left:-160px}#fin .n4 .heros+.heros+.heros{left:125px}#fin .n4 .heros+.heros+.heros+.heros{left:440px}
 #fin .couronne{position:absolute;left:50%;top:-104px;width:170px;margin-left:-20px;transform:rotate(9deg);filter:drop-shadow(0 5px 5px #0006)}
 @keyframes fete{25%{transform:scale(1.05,.93)}55%{transform:translateY(-44px) scale(.97,1.04)}85%{transform:scale(1.03,.96)}}
-#fin .droite{display:flex;flex-direction:column;gap:30px}
+#fin .droite{display:flex;flex-direction:column;gap:24px;min-width:0;height:1000px}
 #fin .rangs{padding:14px 24px 16px}
-.rang{display:grid;grid-template-columns:54px 92px 1fr auto;align-items:center;gap:16px;height:var(--h);font-size:44px;border-bottom:3px solid #d9b57a}
+.rang{display:grid;grid-template-columns:54px 92px minmax(0,1fr) auto;align-items:center;gap:16px;height:var(--h);font-size:44px;border-bottom:3px solid #d9b57a}
 .rang:last-child{border:0}
 .rang .no{font:48px var(--titre);color:var(--soft);text-align:center}
 .rang .pion{height:calc(var(--h) - 8px);width:92px;object-fit:contain}
 .rang b{font-family:var(--titre);font-weight:400;display:block;line-height:1}
-.rang small{font-size:27px;color:var(--soft);line-height:1.1;display:block;margin-top:3px}
+.rang b,.rang small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:2px}
+.rang small{font-size:25px;color:var(--soft);line-height:1.1;display:block;margin-top:3px}
 .rang strong{font-size:58px;font-weight:900}
 #fin .courbe{flex:1;padding:14px 24px;display:flex;flex-direction:column;min-height:0}
 #fin .courbe h2{font-size:38px}
@@ -494,3 +496,26 @@ button:focus-visible{outline:6px solid #fff;outline-offset:4px}
 #film video{width:100%;height:100%;object-fit:cover;display:block}
 #film button{position:absolute;right:44px;bottom:36px;font-size:28px;padding:12px 26px;line-height:1.1;opacity:.92}
 #film button small{display:block;font-size:20px;color:var(--soft)}
+
+/* Le Grand Panier : ardoise d'osier et nappe à carreaux, pour ne pas le prendre pour une boutique */
+#p-panier{color:var(--ink);background:linear-gradient(#fff6dcf0,#fff6dcf0),repeating-conic-gradient(#d8432f 0 25%,#fff 0 50%) 0 0/36px 36px;border:12px solid #b57a3a;border-image:repeating-linear-gradient(45deg,#8a5524 0 9px,#d79d57 9px 18px) 12;border-radius:0;box-shadow:0 10px 16px #0007}
+#p-panier>small{color:var(--soft)}#p-panier .trait-de{color:#8a3a17;font-size:22px;display:grid;justify-items:center}
+#p-panier .graphe{background:#26332f;margin:0 -2px;border:0}
+.trio{display:flex;align-items:flex-end;justify-content:center;gap:12px;height:52px}.trio .art{width:56px}.trio .art.moulin,.trio .art.glacier{width:40px}
+/* Les brevets, à la couleur de leur inventeur */
+.depots{position:absolute;right:-46px;top:22%;display:grid;gap:6px;z-index:3}
+.depots span{display:block;width:62px;height:62px;padding:6px;border-radius:14px;background:#fffaf0;border:5px solid var(--p);box-shadow:0 4px 6px #0006}.depots .outil{width:100%;height:100%}
+.bulle.avoirs .outil{width:54px;height:54px}
+.brevetmini .outil{width:96px;height:96px}
+/* Les grands événements */
+#grand{left:290px;top:488px;width:1370px;height:372px;padding:18px 40px 24px 30px;z-index:4;display:grid;grid-template-columns:470px 1fr;gap:36px;align-items:center;animation:bandePose .4s}
+#grand h1{font-size:62px;line-height:1.05}#grand p{font-size:36px;line-height:1.16;margin-top:12px}
+#grand .vue{display:grid;justify-items:center;font-size:52px}
+#grand .effet{display:flex;align-items:center;gap:20px;font-size:62px;margin-top:10px}#grand .effet b{font-weight:900}#grand .effet s{color:var(--soft)}
+#grand .effet .vers{width:46px;height:36px;background:var(--gold);clip-path:polygon(0 32%,55% 32%,55% 0,100% 50%,55% 100%,55% 68%,0 68%)}
+#grand .trois .art{width:92px}#grand .trois .art.moulin,#grand .trois .art.glacier{width:66px}
+.camps{display:flex;gap:16px;margin-top:14px}.camps span{display:grid;justify-items:center;text-align:center;min-width:128px;padding:6px 10px 8px;border-radius:16px;background:#fffaf0;font-size:26px;box-shadow:inset 0 0 0 3px #dcb67a}
+.camps .pion{height:88px;width:100px;object-fit:contain}.camps .none{opacity:.65}
+#grand.pont{grid-template-columns:620px 1fr}#grand.pont .vue{font-size:56px}#grand.pont .camps{gap:0;font-size:24px;margin-top:10px}#grand.pont .camps span{min-width:0;width:2.6em;font-size:56px;padding:4px;background:none;box-shadow:none}#grand.pont .camps b{font-size:24px;line-height:1.05}
+.schema.brevet .case b{white-space:normal;line-height:1.05}
+#c-glacier .depots{right:94%;top:-52px;display:flex}

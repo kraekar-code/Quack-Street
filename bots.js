@@ -7,6 +7,8 @@ const G = require('./engine');
 const { SHOPS, ASSETS } = G;
 // L'étourderie : 0 pour un canard qui calcule tout, 1 pour un canard qui rêvasse.
 const DAZE = { tranquille: 0.8, malin: 0.3, coriace: 0 };
+// La plus grosse mise dans un même commerce, en part de sa fortune.
+const CAP = { tranquille: 0.35, malin: 0.35, coriace: 0.7 };
 const LEVELS = Object.keys(DAZE);
 // Le caractère de chacun, le même que sur sa carte. Entre 0 et 1, sauf la réserve, en Couacs.
 //   goût      ce qu'il ajoute au rendement espéré d'un commerce (0,05 = 5 %)
@@ -15,12 +17,13 @@ const LEVELS = Object.keys(DAZE);
 //   chef      son envie de devenir patron
 //   bec       sa chance de jouer une carte plutôt que de la garder
 //   fuite     sa chance de tout vendre devant le renard
+//   pont      son envie de payer pour tout le monde
 //   vérité    sa chance de dire vrai quand il parle de sa lettre
 const STYLES = {
-  bivouac: { gout: { moulin: 0.05, boulangerie: 0.02, glacier: -0.12, panier: 0.05 }, melange: 0.16, reserve: 90, chef: 0.5, bec: 0.45, fuite: 0.3, verite: 0.9, emprunt: 0, metiers: ['fermier', 'meteo', 'negociant', 'journaliste'] },
-  rafale: { gout: { moulin: -0.02, boulangerie: 0, glacier: 0.06, panier: -0.04 }, melange: 0.04, reserve: 30, chef: 0.6, bec: 0.85, fuite: 0.35, verite: 0.55, emprunt: 0.5, metiers: ['meteo', 'journaliste', 'negociant', 'fermier'] },
-  cire: { gout: { moulin: 0, boulangerie: 0.03, glacier: 0, panier: 0.03 }, melange: 0.1, reserve: 60, chef: 1, bec: 0.6, fuite: 0, verite: 0.75, emprunt: 0.25, metiers: ['fermier', 'journaliste', 'meteo', 'negociant'] },
-  volt: { gout: { moulin: -0.05, boulangerie: 0.05, glacier: 0.02, panier: -0.08 }, melange: 0.02, reserve: 0, chef: 0.9, bec: 1, fuite: 0.7, verite: 0.3, emprunt: 0.6, metiers: ['negociant', 'journaliste', 'meteo', 'fermier'] },
+  bivouac: { gout: { moulin: 0.05, boulangerie: 0.02, glacier: -0.12, panier: 0.05 }, melange: 0.16, reserve: 90, chef: 0.5, bec: 0.45, fuite: 0.3, pont: 0.8, verite: 0.9, emprunt: 0, metiers: ['fermier', 'meteo', 'negociant', 'journaliste'] },
+  rafale: { gout: { moulin: -0.02, boulangerie: 0, glacier: 0.06, panier: -0.04 }, melange: 0.04, reserve: 30, chef: 0.6, bec: 0.85, fuite: 0.35, pont: 0.5, verite: 0.55, emprunt: 0.5, metiers: ['meteo', 'journaliste', 'negociant', 'fermier'] },
+  cire: { gout: { moulin: 0, boulangerie: 0.03, glacier: 0, panier: 0.03 }, melange: 0.1, reserve: 60, chef: 1, bec: 0.6, fuite: 0, pont: 0.95, verite: 0.75, emprunt: 0.25, metiers: ['fermier', 'journaliste', 'meteo', 'negociant'] },
+  volt: { gout: { moulin: -0.05, boulangerie: 0.05, glacier: 0.02, panier: -0.08 }, melange: 0.02, reserve: 0, chef: 0.9, bec: 1, fuite: 0.7, pont: 0.2, verite: 0.3, emprunt: 0.6, metiers: ['negociant', 'journaliste', 'meteo', 'fermier'] },
 };
 
 // Ce que rapporte en moyenne une nouvelle inconnue, commerce par commerce.
@@ -54,18 +57,20 @@ function hopes(v, pid, blind = false) {
   gain.glacier += hot * (v.rules.heat + v.rules.growth) + (1 - hot) * v.rules.rain;
   gain.panier = SHOPS.reduce((t, a) => t + (gain[a] / v.prices[a]), 0) / 3 * v.prices.panier;
   for (const a of ASSETS) gain[a] += v.rules.eggs[a];
+  // Mes brevets paient chaque part, jusqu'à un certain nombre : autant les garder.
+  for (const a of SHOPS) if (me.shares[a] <= v.rules.brevetParts) gain[a] += v.rules.brevetGain * v.brevets[a].filter((i) => i === pid).length;
   return gain;
 }
 
 // L'écran d'un canard, et le hasard de son humeur du jour.
-function mind(s, pid, { level = 'coriace', rand = Math.random } = {}) {
+function mind(s, pid, { level = 'coriace', rand = Math.random, cap = CAP[level] } = {}) {
   const v = G.view(s, [pid]);
   const me = v.players[pid];
   const daze = DAZE[level];
-  return { v, me, pid, daze, rand, style: styleOf(me), left: v.years - v.year };
+  return { v, me, pid, daze, cap, rand, style: styleOf(me), left: v.years - v.year };
 }
 
-function chooseOrders({ v, me, pid, daze, rand, style, left }) {
+function chooseOrders({ v, me, pid, daze, cap, rand, style, left }) {
   const { prices, rules } = v;
   const gain = hopes(v, pid, rand() < daze / 2);
   const mood = 0.05 + daze * 0.45;
@@ -89,10 +94,17 @@ function chooseOrders({ v, me, pid, daze, rand, style, left }) {
   }
   if (me.canBorrow && rand() < style.emprunt * (1 - daze / 2)) { orders.loan = true; cash += rules.loan; }
 
+  // Un brevet, si les hivers qui restent le remboursent largement.
+  for (const [a, cost] of Object.entries(me.patents || {})) {
+    if (orders.brevet || cash < cost) continue;
+    const income = Math.min(rules.brevetParts, me.shares[a]) * rules.brevetGain * (left + 1);
+    if (income > cost * (1.3 + daze * 0.5) && rand() < 1 - daze / 2) { orders.brevet = a; cash -= cost; }
+  }
+
   // Vendre ce qui va mal tourner, si l'argent travaille mieux ailleurs malgré les frais.
   const best = Math.max(0, ...v.onSale.map((a) => rate[a]));
   for (const a of ASSETS) {
-    if (!me.shares[a] || prices[a] <= fee) continue;
+    if (!me.shares[a] || prices[a] <= fee || a === orders.brevet) continue;
     const throneLost = v.extras.patron && v.patrons[a] === pid ? (rules.goldenEgg * style.chef) / (me.shares[a] * prices[a]) : 0;
     if (best * (1 - fee / prices[a]) - fee / prices[a] > rate[a] + throneLost + 0.03 + daze * 0.07) {
       orders[a] = -me.shares[a];
@@ -105,6 +117,7 @@ function chooseOrders({ v, me, pid, daze, rand, style, left }) {
   if (me.loan && me.loan.due <= v.year) aside += me.loan.owed;
   aside += Math.floor(daze * (0.2 + rand() * 0.6) * cash); // de l'argent qui dort
 
+  let deal = me.school === 'negociant' ? rules.deal : 0; // le rabais ne sert qu'à celui qui achète
   for (let guard = 0; guard < 400; guard++) {
     const worth = ASSETS.reduce((t, a) => t + have(a) * prices[a], 0) || 1;
     let pick = null;
@@ -112,7 +125,9 @@ function chooseOrders({ v, me, pid, daze, rand, style, left }) {
       if ((orders[a] || 0) < 0) continue; // jamais acheter et vendre la même chose
       const crowd = (style.melange * have(a) * prices[a]) / worth;
       const need = v.extras.patron && a !== 'panier' && v.year >= G.R.patronFrom ? throne(a) - have(a) : 0;
-      const room = Math.floor((cash - aside) / prices[a]);
+      // Jamais tout au même endroit : une seule bonne année sur un commerce bradé suffirait à tuer la partie.
+      const limit = Math.max(2, Math.floor((cap * (worth + cash)) / prices[a])) - have(a);
+      const room = Math.min(limit, Math.floor((cash + deal - aside) / prices[a]));
       if (room < 1) continue;
       const crown = need > 0 && need <= room ? (rules.goldenEgg * style.chef * (1 - daze * 0.7)) / (need * prices[a]) : 0;
       const score = rate[a] + crown - crowd;
@@ -120,7 +135,8 @@ function chooseOrders({ v, me, pid, daze, rand, style, left }) {
     }
     if (!pick) break;
     orders[pick.a] = (orders[pick.a] || 0) + pick.n;
-    cash -= pick.n * prices[pick.a];
+    cash += deal - pick.n * prices[pick.a];
+    deal = 0;
   }
   return orders;
 }
@@ -155,6 +171,21 @@ function choosePeck({ v, me, pid, daze, rand, style }) {
 }
 
 const flees = ({ daze, rand, style, me }) => ASSETS.some((a) => me.shares[a]) && rand() < style.fuite * (0.8 + daze * 0.4);
+
+// La folie : vendre au sommet, ou garder et tenter le dé. Le grand pont : payer pour tous, ou laisser faire les autres.
+function chooseGrand({ v, me, pid, daze, rand, style }) {
+  const { kind, shop } = v.grand;
+  const { rules, prices } = v;
+  if (kind === 'folie') {
+    const burst = Math.max(10, prices[shop] + rules.burst) - prices[shop];
+    const keep = (rules.burstDie * burst + (6 - rules.burstDie) * rules.climb) / 6;
+    const fee = me.school === 'negociant' ? 0 : rules.sellFee;
+    const throne = v.extras.patron && v.patrons[shop] === pid ? (rules.goldenEgg * style.chef) / me.shares[shop] : 0;
+    return keep + throne < -fee && rand() < 1 - daze * 0.5 - (1 - style.fuite) * 0.2;
+  }
+  const mine = ASSETS.reduce((t, a) => t + me.shares[a], 0) * rules.bridgeGain;
+  return mine > rules.bridge && rand() < style.pont;
+}
 
 // Vendre d'abord ce qui a le moins d'avenir, juste assez pour payer.
 const pay = (s, pid) => G.cheapest(s, pid);
@@ -219,6 +250,17 @@ function step(s, bots, options) {
     G.vote(s, i, flees(mind(s, i, options)));
     return true;
   }
+  if (s.phase === 'grand') {
+    const i = free((p) => p.vote === null);
+    if (i === undefined || humans.some((h) => s.players[h].vote === null)) return false;
+    G.choose(s, i, chooseGrand(mind(s, i, options)));
+    return true;
+  }
+  if (s.phase === 'grandfin') { // ce dé aussi
+    if (humans.length) return false;
+    G.rollGrand(s);
+    return true;
+  }
   if (s.phase === 'foxroll') { // le dé revient au vrai joueur
     if (humans.length) return false;
     G.rollFox(s);
@@ -237,4 +279,4 @@ function play(s, bots, options) {
   for (let guard = 0; step(s, bots, options); guard++) if (guard > 5000) throw new Error('Un canard fictif tourne en rond.');
 }
 
-module.exports = { STYLES, LEVELS, play, step, talk, mind, hopes, chooseOrders, choosePeck, flees };
+module.exports = { STYLES, LEVELS, play, step, talk, mind, hopes, chooseOrders, choosePeck, chooseGrand, flees };

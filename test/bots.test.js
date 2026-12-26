@@ -46,6 +46,36 @@ test('les canards fictifs attendent les achats du vrai joueur', () => {
   assert.notEqual(s.phase, 'market');
 });
 
+test('les canards fictifs déposent des brevets et vivent les grands événements', () => {
+  const met = new Set();
+  let patents = 0;
+  let paid = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const s = table(seed, 20);
+    const options = { rand: dice(seed) };
+    while (s.phase !== 'end' && Bots.step(s, [0, 1, 2], options)) {
+      if (s.phase === 'grandfin') { met.add(s.grand.kind); if (s.grand.kind === 'pont') paid += s.grand.payers.length; }
+    }
+    patents += Object.values(s.brevets).flat().length;
+  }
+  assert.deepEqual([...met].sort(), ['folie', 'pont']);
+  assert.ok(patents > 0 && paid > 0);
+});
+
+test('au grand événement, les canards fictifs attendent le vrai joueur', () => {
+  const s = table(3, 20);
+  const options = { rand: dice(3) };
+  while (s.phase !== 'grand' || s.lessons.length || s.players[0].vote !== null) {
+    assert.notEqual(s.phase, 'end');
+    Bots.step(s, [0, 1, 2], options);
+  }
+  s.players[1].vote = null;
+  assert.equal(Bots.step(s, [1, 2], options), false);
+  G.choose(s, 0, false);
+  Bots.play(s, [1, 2], options);
+  assert.equal(s.phase, 'grandfin');
+});
+
 test('un canard fictif ne décide pas d’après la lettre d’un autre', () => {
   const s = table(9, 10, { patron: true }); // sans longue-vue ni journaliste, qui ouvrent honnêtement une lettre
   for (let i = 0; i < 4000 && !(s.phase === 'market' && s.cards.some((c) => c.owner === 0 && !c.open && !c.shown)) && s.phase !== 'end'; i++) {
