@@ -39,7 +39,7 @@ function forget() { orders = {}; bec = null; nests = {}; ballot = null; hide(); 
 
 function connect() {
   if (source) source.close();
-  source = new EventSource(`/api/events?code=${code}&tokens=${tokens.join(',')}`);
+  source = Lien.open(`code=${code}&tokens=${tokens.join(',')}`);
   source.onmessage = (e) => {
     const before = S;
     S = JSON.parse(e.data);

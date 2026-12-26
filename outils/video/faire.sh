@@ -17,3 +17,4 @@ for k in "$@"; do
     -c:v libx264 -crf 25 -preset medium -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 160k -movflags +faststart -shortest "../../public/video/fr/$k.mp4"
   rm -r "$d"
 done
+node tailles.js
