@@ -110,5 +110,18 @@
   "folie-eclate": "Et pof, la bulle éclate ! Ceux qui ont vendu à temps sourient. Les autres perdent quatre-vingt-dix Couacs par part.",
   "folie-monte": "Incroyable, ça monte encore ! Ceux qui ont gardé gagnent encore quarante Couacs par part. Ils ont eu de la chance.",
   "solo-secret-1": "Chaque année, deux canards en reçoivent une, à tour de rôle. Vous verrez qui, mais pas quoi.",
-  "solo-secret-2": "Celui qui a une lettre en parle toujours un peu. Il dit vrai, ou il bluffe : à vous de juger !"
+  "solo-secret-2": "Celui qui a une lettre en parle toujours un peu. Il dit vrai, ou il bluffe : à vous de juger !",
+  "lecon-bourse-1": "Une toute nouvelle entreprise vend ses premières parts. Trois au maximum par joueur.",
+  "lecon-bourse-2": "Son prix va bouger pendant trois jours, cachés dans trois enveloppes. Vous en lisez une, en secret : à vous de miser, ou de bluffer.",
+  "lecon-bourse-3": "Ensuite, on ouvre les trois jours, un par un. Le prix peut s’envoler, ou tomber à zéro : c’est la faillite. À la fin, tout le monde revend.",
+  "lecon-pret-1": "La ville veut réparer le ponton. Vous pouvez lui prêter de l’argent, par paquets de cent Couacs.",
+  "lecon-pret-2": "Chaque hiver, elle vous verse dix Couacs par prêt. Au troisième hiver, elle vous rend aussi vos cent Couacs.",
+  "lecon-pret-3": "Le renard et les mauvaises nouvelles n’y peuvent rien. Mais votre argent est bloqué, et un prêt ne prend jamais de valeur, contrairement au Grand Panier.",
+  "lecon-bourse-vrai": "Dans la vraie vie aussi, une jeune entreprise vend ses parts à tout le monde. Personne ne sait si elle deviendra géante, ou si elle disparaîtra.",
+  "lecon-pret-vrai": "Dans la vraie vie, cela s’appelle une obligation. C’est plus calme qu’une action, et souvent, cela rapporte moins.",
+  "bourse-choix": "Qui veut miser ? Lisez votre enveloppe en secret, puis choisissez combien de parts prendre.",
+  "bourse-jours": "Le prix va bouger ! Ouvrez les trois jours, un par un, sur un écran.",
+  "bourse-envol": "Ça finit plus haut ! Tout le monde revend. Ceux qui ont misé empochent le gain.",
+  "bourse-baisse": "Ça finit plus bas ! Tout le monde revend. Ceux qui ont misé récupèrent moins que leur mise.",
+  "bourse-faillite": "Faillite ! L’entreprise ferme ses portes. Tout l’argent misé est perdu."
 }
