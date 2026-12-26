@@ -396,10 +396,13 @@ function grand(p) {
     const none = kind === 'folie' ? !n : p.cash < S.rules.bridge;
     return `${title}${intro}<p class="mot">${none ? T[kind === 'folie' ? 'crazeNone' : 'bridgeNone'] : T.votedP}</p>${wait()}`;
   }
+  const all = kind === 'pont' ? ASSETS.reduce((t, a) => t + p.shares[a], 0) : 0;
+  const win = kind === 'pont' ? ASSETS.reduce((t, a) => t + p.shares[a] * S.grand.gains[a], 0) : 0;
+  const fate = (paid) => `${T.bridgeIf(all, change(win))}<br>${paid ? T.bridgeLose(change(-S.rules.bridge)) : T.bridgeSafe}`;
   const own = kind === 'folie' ? n * (price - sellAt(shop)) : 0;
   const list = kind === 'folie'
     ? choice('yes', 'malin', T.crazeSell, T.crazeSellS(n, amount(n * price - own))) + choice('no', 'content', T.crazeKeep, T.crazeKeepS(amount(price + S.rules.climb), amount(Math.max(10, price + S.rules.burst))))
-    : choice('yes', 'content', T.bridgeYes, T.bridgeYesS(amount(S.rules.bridge))) + choice('no', 'malin', T.bridgeNo, T.bridgeNoS(amount(S.rules.bridgeGain)));
+    : choice('yes', 'content', T.bridgeYes(amount(S.rules.bridge)), fate(true)) + choice('no', 'malin', T.bridgeNo, fate(false));
   return `${title}${intro}${list}${todo(btn(ballot ? T.okTrade : T.pick, 'choose', '', !ballot))}`;
 }
 function grandEnd(p) {

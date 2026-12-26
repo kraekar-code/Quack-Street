@@ -596,6 +596,9 @@ function startGrand(s) {
     if (able < 2) return false; // trop de poches vides : pas de chantier cette fois
     g.goal = Math.min(able, Math.max(2, s.players.length - 1));
     s.players.forEach((p) => { if (p.cash < sum(s, 'bridge')) p.vote = 'none'; });
+    // Ce que chaque part gagnerait si le pont se faisait, Grand Panier compris.
+    const after = { ...s, prices: Object.fromEntries(SHOPS.map((a) => [a, s.prices[a] + R.bridgeGain])) };
+    g.gains = Object.fromEntries(ASSETS.map((a) => [a, price(after, a) - price(s, a)]));
   }
   s.grand = g;
   setPhase(s, s.players.every((p) => p.vote) ? 'grandfin' : 'grand');

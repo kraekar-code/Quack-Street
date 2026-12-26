@@ -86,9 +86,9 @@ const GUIDE = (LANG === 'en' ? {
       'Then we roll the die. Two times out of three, the bubble bursts, and the price tumbles.',
     ]],
     pont: ['The great bridge', [
-      'The ducks could build a bridge to bring in more customers. Everyone pays 100 Quacks, or nothing, in secret.',
-      'If enough ducks pay, the bridge is built, and every price goes up by 30 Quacks. Even for those who gave nothing!',
-      'If there are not enough of them, there is no bridge, and the money given is lost.',
+      'Customers are waiting across the water. With a bridge, they would come, and every share of every shop would be worth 30 Quacks more.',
+      'A bridge takes several ducks to pay for. In secret, everyone puts in 100 Quacks, or nothing. If too few pay, there is no bridge, and the money given is lost.',
+      'The catch? Once built, the bridge helps everyone, even a duck who paid nothing. But if everyone counts on the others, there will be no bridge!',
     ]],
     renard: ['The fox!', [
       'Everybody is scared: every price has just lost 30 Quacks.',
@@ -109,7 +109,7 @@ const GUIDE = (LANG === 'en' ? {
     becs: 'In real life, spreading a false rumour to move a price is forbidden.',
     brevet: 'In real life too, a patent protects an invention: whoever wants to use it has to pay.',
     folie: 'In real life, this is called a speculative bubble. Nobody knows when it will burst.',
-    pont: 'In real life, this is how roads and schools get built: everyone pays a share, through taxes.',
+    pont: 'In real life, roads and schools serve everyone. So taxes are not optional: otherwise, everyone would wait for the others to pay.',
     renard: 'In real life, this big scare is called a stock market crash.',
   },
   steps: {
@@ -240,9 +240,9 @@ const GUIDE = (LANG === 'en' ? {
       'Ensuite, on lance le dé. Deux fois sur trois, la bulle éclate, et le prix dégringole.',
     ]],
     pont: ['Le grand pont', [
-      'Les canards peuvent construire un pont, pour attirer plus de clients. Chacun paie 100 Couacs, ou rien, en secret.',
-      'S’il y a assez de canards pour payer, le pont se construit, et tous les prix montent de 30 Couacs. Même pour ceux qui n’ont rien donné !',
-      'S’il n’y en a pas assez, pas de pont, et l’argent donné est perdu.',
+      'Des clients attendent de l’autre côté de l’eau. Avec un pont, ils viendraient, et chaque part de chaque commerce vaudrait 30 Couacs de plus.',
+      'Un pont, ça se paie à plusieurs. En secret, chacun met 100 Couacs, ou rien. S’il n’y a pas assez de payeurs, pas de pont, et l’argent donné est perdu.',
+      'Le piège ? Une fois construit, le pont profite à tous, même à celui qui n’a rien payé. Mais si chacun compte sur les autres, il n’y aura pas de pont !',
     ]],
     renard: ['Le renard !', [
       'Tout le monde a peur : tous les prix viennent de perdre 30 Couacs.',
@@ -264,7 +264,7 @@ const GUIDE = (LANG === 'en' ? {
     becs: 'Dans la vraie vie, lancer une fausse rumeur pour faire bouger un prix est interdit.',
     brevet: 'Dans la vraie vie aussi, un brevet protège une invention : pour s’en servir, il faut payer.',
     folie: 'Dans la vraie vie, cela s’appelle une bulle spéculative. Personne ne sait quand elle va éclater.',
-    pont: 'Dans la vraie vie, on construit ainsi les routes et les écoles : chacun paie sa part, avec les impôts.',
+    pont: 'Dans la vraie vie, les routes et les écoles servent à tous. Alors l’impôt est obligatoire : sinon, chacun attendrait que les autres paient.',
     renard: 'Dans la vraie vie, cette grande frayeur s’appelle un krach.',
   },
   steps: {
