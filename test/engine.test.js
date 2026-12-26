@@ -662,7 +662,7 @@ function grandYear(kind) {
     const s = withExtras(seed, { grands: true });
     const y = Object.keys(s.grandPlan).map(Number).find((k) => s.grandPlan[k] === kind);
     if (!y) continue;
-    goTo(s, y, kind === 'pont' ? 'spring' : 'market');
+    goTo(s, y, kind === 'bourse' ? 'spring' : 'market');
     s.players.forEach((p) => { p.cash = 1000; p.shares.moulin = 1; p.shares.boulangerie = p.shares.glacier = 0; });
     return s;
   }
@@ -688,16 +688,80 @@ test('folie : le prix s’envole, chacun vend ou garde en secret, puis le dé d�
   assert.equal(s.prices.moulin, Math.max(R.minPrice, top + (s.grand.roll > R.burstDie ? R.climb : R.burst)));
 });
 
-test('grand pont : assez de payeurs, tout monte pour tous ; sinon, l’argent est perdu', () => {
-  for (const enough of [true, false]) {
-    const s = grandYear('pont');
-    until(s, 'grand');
-    const before = { ...s.prices };
-    const cash = s.players.map((p) => p.cash);
-    G.choose(s, 0, true); G.choose(s, 1, enough); G.choose(s, 2, false);
-    assert.equal(s.grand.ok, enough);
-    assert.equal(s.prices.moulin, before.moulin + (enough ? R.bridgeGain : 0));
-    assert.equal(s.players[0].cash, cash[0] - R.bridge);
-    assert.equal(s.players[2].cash, cash[2]);
+test('entrée en bourse : une enveloppe secrète chacun, une mise, puis trois jours qui s’ouvrent', () => {
+  const s = grandYear('bourse');
+  until(s, 'grand');
+  const cash = s.players.map((p) => p.cash);
+  const mine = G.view(s, [0]);
+  assert.deepEqual(mine.grand.days, []);
+  assert.equal(mine.players[0].tip.move, s.grand.days[s.players[0].tip]);
+  assert.equal(mine.players[1].tip, undefined);
+  assert.equal(new Set(s.players.map((p) => p.tip)).size, 3);
+  assert.throws(() => G.choose(s, 0, R.stakeMax + 1), G.RuleError);
+  G.choose(s, 0, 2); G.choose(s, 1, 0);
+  assert.equal(G.view(s, [1]).players[0].bet, null);
+  s.grand.days = [50, -50, 10];
+  G.choose(s, 2, 1);
+  assert.equal(s.players[0].cash, cash[0] - 2 * R.stake);
+  assert.equal(G.wealth(s, s.players[0]), G.wealth(s, { ...s.players[0], bet: 0 }) + 2 * R.stake);
+  assert.throws(() => G.ready(s, 0), G.RuleError);
+  G.rollGrand(s);
+  assert.deepEqual(G.view(s, []).grand.days, [50]);
+  G.rollGrand(s); G.rollGrand(s);
+  assert.deepEqual(s.grand.path, [100, 150, 100, 110]);
+  assert.deepEqual(s.players.map((p, i) => p.cash - cash[i]), [20, 0, 10]);
+  assert.throws(() => G.rollGrand(s), G.RuleError);
+  s.players.forEach((_, i) => G.ready(s, i));
+  assert.equal(s.phase, 'market');
+});
+
+test('entrée en bourse : à zéro, c’est la faillite, et rien ne se rouvre', () => {
+  const s = grandYear('bourse');
+  until(s, 'grand');
+  const cash = s.players[0].cash;
+  s.grand.days = [-50, -50, 50];
+  G.choose(s, 0, 3); G.choose(s, 1, 0); G.choose(s, 2, 0);
+  G.rollGrand(s); G.rollGrand(s);
+  assert.deepEqual(s.grand.path, [100, 50, 0]);
+  assert.equal(s.players[0].cash, cash - 3 * R.stake);
+  assert.throws(() => G.rollGrand(s), G.RuleError);
+});
+
+test('prêt à la ville : un intérêt chaque hiver, puis la mise rendue, sans craindre les prix', () => {
+  const s = withExtras(5, { pret: true });
+  goTo(s, R.bondFrom - 1, 'market');
+  assert.throws(() => G.quote(s, 0, { lend: 1 }), G.RuleError);
+  goTo(s, R.bondFrom, 'market');
+  const p = s.players[0];
+  p.cash = 250; p.shares = { moulin: 0, boulangerie: 0, glacier: 0, panier: 0 };
+  const before = G.wealth(s, p);
+  assert.throws(() => G.trade(s, 0, { lend: 3 }), G.RuleError);
+  G.trade(s, 0, { lend: 2 }); G.force(s);
+  assert.equal(p.cash, 50);
+  assert.equal(G.wealth(s, p), before);
+  const paid = [];
+  for (let y = 0; y < R.bondYears; y++) {
+    until(s, 'winter');
+    paid.push([p.town.interest, p.town.back]);
+    until(s, 'spring');
   }
+  assert.deepEqual(paid, [[20, 0], [20, 0], [20, 200]]);
+  assert.equal(p.bonds.length, 0);
+});
+
+test('prêt à la ville : on peut le casser pour payer une facture, avec des frais', () => {
+  const s = withExtras(5, { pret: true });
+  goTo(s, R.bondFrom, 'market');
+  const p = s.players[0];
+  p.cash = 200; p.shares = { moulin: 0, boulangerie: 0, glacier: 0, panier: 0 };
+  G.trade(s, 0, { lend: 2 });
+  s.phase = 'bills';
+  s.bills = [{ who: 0, kind: 'toit', amount: 80, paid: null, sells: {}, forced: false }];
+  p.order = null; p.cash = 0; p.bonds = [{ amount: 100, coupon: 10, due: 8 }, { amount: 100, coupon: 10, due: 8 }];
+  assert.throws(() => G.settle(s, 0, { pret: 1 }), G.RuleError);
+  assert.deepEqual(G.cheapest(s, 0), { pret: 2 });
+  p.bonds = [{ amount: 200, coupon: 20, due: 8 }];
+  G.settle(s, 0, G.cheapest(s, 0));
+  assert.equal(p.bonds.length, 0);
+  assert.equal(p.cash, 200 - R.sellFee - R.rush - 80);
 });

@@ -38,7 +38,7 @@ D'abord la récolte : le salaire, les œufs, les œufs d'or, puis le prix des pa
 
 ### Les parties de 20 et 30 ans
 
-- **Tous les dix ans, la vie augmente.** Le salaire, l'œuf d'or, les coups de bec, les métiers, les factures, l'emprunt, les brevets et le prix du pont doublent.
+- **Tous les dix ans, la vie augmente.** Le salaire, l'œuf d'or, les coups de bec, les métiers, les factures, l'emprunt, les brevets, les mises en bourse et les prêts doublent.
 - **Une part trop chère devient deux.** À partir de 400, elle est coupée en deux parts à moitié prix : la fortune ne change pas.
 - Les factures et le renard reviennent tout au long de la partie.
 
@@ -51,7 +51,8 @@ Sur l'écran d'accueil, « Nouveautés » ajoute des règles au choix. La premi�
 - **Les métiers.** Dès l'année 2, apprendre un métier coûte 100, ajoute 20 à chaque salaire suivant et donne un pouvoir. Un seul par joueur, et chacun est unique : journaliste (une lettre secrète de plus), météorologue (une météo juste 5 fois sur 6), négociant (vend sans frais, et 20 de rabais par an sur ses achats), fermier (un œuf de plus par tranche de cinq parts dans un commerce).
 - **Les coups durs.** Dès l'année 3, chacun reçoit deux factures tous les dix ans, de 60 à 90, à la fin d'un automne. Si l'argent manque, il faut vendre en urgence : 30 de frais par part, jamais plus de la moitié du prix. Mamie en reçoit aussi. Personne ne descend sous zéro.
 - **L'emprunt.** Dès l'année 4, recevoir 200 et rendre 260 trois ans après. La dette est retirée de la fortune.
-- **Les grands événements.** Dès l'année 6, tous les trois ou quatre ans, jamais l'année du renard. La folie : le prix d'un commerce bondit de 60, chacun vend ou garde en secret, puis le dé décide (de 1 à 4, la bulle éclate et il perd 90 ; sinon il gagne encore 40). Le grand pont : chacun paie 100 ou rien, en secret ; s'il y a assez de payeurs, tous les prix montent de 30, sinon l'argent est perdu.
+- **Les grands événements.** Dès l'année 6, tous les trois ou quatre ans, jamais l'année du renard. La folie : le prix d'un commerce bondit de 60, chacun vend ou garde en secret, puis le dé décide (de 1 à 4, la bulle éclate et il perd 90 ; sinon il gagne encore 40). L'entrée en bourse, au printemps : une nouvelle entreprise vend ses parts 100 pièce, trois au plus par joueur. Son prix bouge pendant trois jours (−50, +10 ou +50, aussi probables), cachés dans trois enveloppes. Chacun en lit une en secret et mise. Puis on ouvre les jours un par un, et tout le monde revend. À zéro, c'est la faillite.
+- **Le prêt à la ville.** Dès l'année 6, prêter 100 rapporte 10 chaque hiver pendant trois hivers, puis la ville rend les 100. Ni les nouvelles ni le renard n'y touchent, mais l'argent est bloqué : le reprendre pour payer une facture coûte 30. Le Grand Panier rapporte un peu plus en moyenne, mais il peut baisser.
 
 Le plus riche des joueurs gagne ; s'il bat aussi Mamie, c'est le Grand Couac. Le guide donne à chaque fois le vrai mot : action, dividende, fonds indiciel, krach, délit d'initié.
 
