@@ -39,7 +39,7 @@ function createServer({ saveFile = null } = {}) {
     try {
       for (const r of JSON.parse(fs.readFileSync(saveFile, 'utf8'))) {
         if (Date.now() - r.touched >= ROOM_TTL) continue;
-        if (r.game.v !== 6) continue; // partie commencée avec d'anciennes règles
+        if (r.game.v !== 7) continue; // partie commencée avec d'anciennes règles
         rooms.set(r.code, r);
       }
     } catch (e) {
@@ -63,9 +63,11 @@ function createServer({ saveFile = null } = {}) {
     // Ce que les canards fictifs disent de leur lettre. Vrai ou faux ne se sait qu'une fois la lettre ouverte.
     const talk = (room.talk && room.talk.year === v.year ? room.talk.lines : []).map(({ honest, ...said }) =>
       (v.cards.some((c) => c.owner === said.who && c.shown) ? { ...said, honest } : said));
+    // À l'entrée en bourse, même règle : la vérité apparaît quand la journée s'ouvre.
+    const pitch = v.grand && v.grand.kind === 'bourse' ? (room.pitch || []).map(({ honest, ...said }) => (said.day < v.grand.path.length - 1 ? { ...said, honest } : said)) : [];
     const honesty = v.phase === 'end' ? room.honesty || {} : null;
     // -1 : jeton périmé, que le téléphone doit oublier.
-    return { code: room.code, me: tokens.map((t) => room.tokens.indexOf(t)), now: Date.now(), colors: PAWNS, solo: Boolean(room.solo), talk, honesty, ...v };
+    return { code: room.code, me: tokens.map((t) => room.tokens.indexOf(t)), now: Date.now(), colors: PAWNS, solo: Boolean(room.solo), talk, pitch, honesty, ...v };
   }
   function broadcast(room) {
     for (const c of streams.get(room.code) || []) {
@@ -99,18 +101,27 @@ function createServer({ saveFile = null } = {}) {
     room.tokens[pid] = crypto.randomUUID();
     (room.bots ||= []).push(pid);
   }
-  // Après chaque geste d'un vrai joueur, les canards fictifs font les leurs.
-  function playBots(room) {
-    if (!room.bots) return;
-    const g = room.game;
-    Bots.play(g, room.bots, { level: room.level });
-    if (g.phase !== 'market' || (room.talk && room.talk.year === g.year)) return;
-    room.talk = { year: g.year, lines: Bots.talk(g, room.bots, { level: room.level }) };
-    for (const { who, honest } of room.talk.lines) {
+  // Qui a dit vrai, et qui a bluffé : le bilan sort à la fin.
+  function count(room, lines) {
+    for (const { who, honest } of lines) {
       const h = ((room.honesty ||= {})[who] ||= { said: 0, bluffs: 0 });
       h.said++;
       if (!honest) h.bluffs++;
     }
+  }
+  // Après chaque geste d'un vrai joueur, les canards fictifs font les leurs.
+  function playBots(room) {
+    if (!room.bots) return;
+    const g = room.game;
+    if (g.phase === 'grand' && g.grand.kind === 'bourse' && room.pitchYear !== g.year) {
+      room.pitchYear = g.year;
+      room.pitch = Bots.pitch(g, room.bots, { level: room.level });
+      count(room, room.pitch);
+    }
+    Bots.play(g, room.bots, { level: room.level });
+    if (g.phase !== 'market' || (room.talk && room.talk.year === g.year)) return;
+    room.talk = { year: g.year, lines: Bots.talk(g, room.bots, { level: room.level }) };
+    count(room, room.talk.lines);
   }
   // Une partie en solo : un vrai joueur, deux canards fictifs, et Mamie.
   function newSolo(body) {
@@ -167,7 +178,7 @@ function createServer({ saveFile = null } = {}) {
       case 'trade': G.trade(g, pid, body.orders); break;
       case 'undo': G.undo(g, pid); break;
       case 'foxroll': if (g.phase === 'grandfin') G.rollGrand(g); else G.rollFox(g); break;
-      case 'choose': G.choose(g, pid, body.yes === true); break;
+      case 'choose': G.choose(g, pid, g.grand && g.grand.kind === 'bourse' ? body.n : body.yes === true); break;
       case 'reveal': G.reveal(g, pid); break;
       case 'vote': G.vote(g, pid, body.flee === true); break;
       case 'give': G.give(g, pid, body.to, body.amount); break;

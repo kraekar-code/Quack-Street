@@ -1,7 +1,7 @@
 'use strict';
 // Les canards fictifs : des adversaires qui jouent avec les mêmes règles que tout le monde.
 // Un canard ne décide que d'après G.view(partie, [lui]), l'écran qu'aurait un joueur à sa place.
-// Il ne connaît donc ni les lettres, ni les votes, ni l'argent des autres.
+// Il ne connaît donc ni les lettres, ni les votes, ni la mise des autres.
 const G = require('./engine');
 
 const { SHOPS, ASSETS } = G;
@@ -17,13 +17,14 @@ const LEVELS = Object.keys(DAZE);
 //   chef      son envie de devenir patron
 //   bec       sa chance de jouer une carte plutôt que de la garder
 //   fuite     sa chance de tout vendre devant le renard
-//   pont      son envie de payer pour tout le monde
+//   mise      son goût du risque quand une entreprise entre en bourse
+//   prêt      sa chance de prêter à la ville
 //   vérité    sa chance de dire vrai quand il parle de sa lettre
 const STYLES = {
-  bivouac: { gout: { moulin: 0.05, boulangerie: 0.02, glacier: -0.12, panier: 0.05 }, melange: 0.16, reserve: 90, chef: 0.5, bec: 0.45, fuite: 0.3, pont: 0.8, verite: 0.9, emprunt: 0, metiers: ['fermier', 'meteo', 'negociant', 'journaliste'] },
-  rafale: { gout: { moulin: -0.02, boulangerie: 0, glacier: 0.06, panier: -0.04 }, melange: 0.04, reserve: 30, chef: 0.6, bec: 0.85, fuite: 0.35, pont: 0.5, verite: 0.55, emprunt: 0.5, metiers: ['meteo', 'journaliste', 'negociant', 'fermier'] },
-  cire: { gout: { moulin: 0, boulangerie: 0.03, glacier: 0, panier: 0.03 }, melange: 0.1, reserve: 60, chef: 1, bec: 0.6, fuite: 0, pont: 0.95, verite: 0.75, emprunt: 0.25, metiers: ['fermier', 'journaliste', 'meteo', 'negociant'] },
-  volt: { gout: { moulin: -0.05, boulangerie: 0.05, glacier: 0.02, panier: -0.08 }, melange: 0.02, reserve: 0, chef: 0.9, bec: 1, fuite: 0.7, pont: 0.2, verite: 0.3, emprunt: 0.6, metiers: ['negociant', 'journaliste', 'meteo', 'fermier'] },
+  bivouac: { gout: { moulin: 0.05, boulangerie: 0.02, glacier: -0.12, panier: 0.05 }, melange: 0.16, reserve: 90, chef: 0.5, bec: 0.45, fuite: 0.3, mise: 0.15, pret: 0.6, verite: 0.9, emprunt: 0, metiers: ['fermier', 'meteo', 'negociant', 'journaliste'] },
+  rafale: { gout: { moulin: -0.02, boulangerie: 0, glacier: 0.06, panier: -0.04 }, melange: 0.04, reserve: 30, chef: 0.6, bec: 0.85, fuite: 0.35, mise: 0.7, pret: 0.15, verite: 0.55, emprunt: 0.5, metiers: ['meteo', 'journaliste', 'negociant', 'fermier'] },
+  cire: { gout: { moulin: 0, boulangerie: 0.03, glacier: 0, panier: 0.03 }, melange: 0.1, reserve: 60, chef: 1, bec: 0.6, fuite: 0, mise: 0.4, pret: 0.4, verite: 0.75, emprunt: 0.25, metiers: ['fermier', 'journaliste', 'meteo', 'negociant'] },
+  volt: { gout: { moulin: -0.05, boulangerie: 0.05, glacier: 0.02, panier: -0.08 }, melange: 0.02, reserve: 0, chef: 0.9, bec: 1, fuite: 0.7, mise: 1, pret: 0.05, verite: 0.3, emprunt: 0.6, metiers: ['negociant', 'journaliste', 'meteo', 'fermier'] },
 };
 
 // Ce que rapporte en moyenne une nouvelle inconnue, commerce par commerce.
@@ -117,6 +118,12 @@ function chooseOrders({ v, me, pid, daze, cap, rand, style, left }) {
   if (me.loan && me.loan.due <= v.year) aside += me.loan.owed;
   aside += Math.floor(daze * (0.2 + rand() * 0.6) * cash); // de l'argent qui dort
 
+  // Prêter à la ville : peu, mais sûr. Pour un prudent, ou quand rien d'autre ne promet mieux.
+  if (me.canLend && rand() < style.pret * (best < 0.15 ? 1.5 : 0.7)) {
+    const lend = Math.min(3, Math.floor((cash - aside) / 2 / rules.bond));
+    if (lend > 0) { orders.lend = lend; cash -= lend * rules.bond; }
+  }
+
   let deal = me.school === 'negociant' ? rules.deal : 0; // le rabais ne sert qu'à celui qui achète
   for (let guard = 0; guard < 400; guard++) {
     const worth = ASSETS.reduce((t, a) => t + have(a) * prices[a], 0) || 1;
@@ -172,7 +179,8 @@ function choosePeck({ v, me, pid, daze, rand, style }) {
 
 const flees = ({ daze, rand, style, me }) => ASSETS.some((a) => me.shares[a]) && rand() < style.fuite * (0.8 + daze * 0.4);
 
-// La folie : vendre au sommet, ou garder et tenter le dé. Le grand pont : payer pour tous, ou laisser faire les autres.
+const dayMood = (move, rules) => (move < 0 ? 'down' : move > rules.stake / 5 ? 'up' : 'mid');
+// La folie : vendre au sommet, ou garder et tenter le dé. L'entrée en bourse : miser d'après la seule journée qu'il a lue.
 function chooseGrand({ v, me, pid, daze, rand, style }) {
   const { kind, shop } = v.grand;
   const { rules, prices } = v;
@@ -183,8 +191,10 @@ function chooseGrand({ v, me, pid, daze, rand, style }) {
     const throne = v.extras.patron && v.patrons[shop] === pid ? (rules.goldenEgg * style.chef) / me.shares[shop] : 0;
     return keep + throne < -fee && rand() < 1 - daze * 0.5 - (1 - style.fuite) * 0.2;
   }
-  const mine = ASSETS.reduce((t, a) => t + me.shares[a], 0) * rules.bridgeGain;
-  return mine > rules.bridge && rand() < style.pont;
+  const max = Math.min(rules.stakeMax, Math.floor(me.cash / rules.stake));
+  const mood = rand() < daze / 2 ? 'mid' : dayMood(me.tip.move, rules); // un canard distrait n'a pas bien lu
+  const wish = mood === 'up' ? 2 + style.mise : mood === 'mid' ? 2 * style.mise : style.mise * 0.4;
+  return Math.min(max, Math.floor(wish + rand()));
 }
 
 // Vendre d'abord ce qui a le moins d'avenir, juste assez pour payer.
@@ -203,6 +213,16 @@ function talk(s, bots, options) {
     const lie = SHOPS.includes(c.kind) && m.rand() < 0.5 ? { shop: c.kind, way: -true1.way } : { shop: shops[Math.floor(m.rand() * shops.length)], way: m.rand() < 0.5 ? 1 : -1 };
     return { who: pid, ...lie, honest: false };
   }).filter(Boolean);
+}
+
+// Avant les mises, chacun parle aussi de la journée qu'il a lue. Un bluffeur annonce l'inverse.
+function pitch(s, bots, options) {
+  return bots.map((pid) => {
+    const { v, me, rand, style } = mind(s, pid, options);
+    const mood = dayMood(me.tip.move, v.rules);
+    const honest = rand() < style.verite;
+    return { who: pid, day: me.tip.day, mood: honest ? mood : mood === 'down' ? 'up' : 'down', honest };
+  });
 }
 
 // Un refus des règles ne doit jamais bloquer la partie : le canard passe son tour.
@@ -279,4 +299,4 @@ function play(s, bots, options) {
   for (let guard = 0; step(s, bots, options); guard++) if (guard > 5000) throw new Error('Un canard fictif tourne en rond.');
 }
 
-module.exports = { STYLES, LEVELS, play, step, talk, mind, hopes, chooseOrders, choosePeck, chooseGrand, flees };
+module.exports = { STYLES, LEVELS, play, step, talk, pitch, mind, hopes, chooseOrders, choosePeck, chooseGrand, flees };

@@ -71,9 +71,19 @@ const INVENTIONS = {
     invention('<path d="M5 24h26v20H5z" fill="#fff3cf"/><path d="M5 24q0-10 13-10t13 10z" fill="#ff9aa8"/><path d="M31 40h12l5-16h-6"/><circle cx="12" cy="48" r="7" fill="#8c939a"/><circle cx="26" cy="48" r="7" fill="#8c939a"/><circle cx="48" cy="46" r="9" fill="#8c939a"/>'),
   ],
 };
-// La folie : le commerce flotte dans une bulle de savon. Le pont : une travée par canard, un trou pour chaque absent.
+// La folie : le commerce flotte dans une bulle de savon. 
 const bubble = (art, cls = '') => `<span class="bulle-savon ${cls}">${art}<i></i></span>`;
-const bridge = (planks, over = []) => `<span class="passerelle" style="--n:${planks.length}">${planks.map((on, i) => `<span class="${on ? 'pose' : 'trou'}" style="--i:${i}">${over[i] || ''}</span>`).join('')}</span>`;
+// Les entreprises farfelues qui entrent en bourse, dans l'ordre de T.firm.
+const FIRMS = [
+  invention('<path d="M30 3q13 11 13 29H17Q17 14 30 3z" fill="#fff3cf"/><circle cx="30" cy="20" r="5" fill="#2f80c4"/><path d="M17 25 7 39l10-2zM43 25l10 14-10-2z" fill="#d86031"/><path d="M22 34h16l-4 6h-8z" fill="#8c939a"/><path d="M23 43h14l-14 5h14l-14 5h14" fill="none"/>'),
+  invention('<path d="M6 34a24 13 0 0 1 48 0v4a24 14 0 0 1-48 0z" fill="#ffca54"/><path d="M25 22V10h12v12" fill="#ffca54"/><path d="M37 13h9" fill="none"/><circle cx="18" cy="35" r="5" fill="#cfe6ee"/><circle cx="31" cy="35" r="5" fill="#cfe6ee"/><circle cx="44" cy="35" r="5" fill="#cfe6ee"/><path d="M4 28v16" />'),
+  invention('<path d="M30 57 25 34h10z" fill="#fff3cf"/><path d="M15 36Q3 32 9 21 10 9 23 10q9-9 18 1 13 1 10 13 5 10-8 13-13 6-28-1z" fill="#ffb7c0"/><path d="M20 22q7-8 14 0M28 29q7 3 12-4" fill="none"/><path d="M9 20 1 12l12-1zM51 20l8-8-12-1z" fill="#fffaf0"/>'),
+  invention('<path d="M20 6h16v24l14 7q5 3 4 9H20z" fill="#d86031"/><path d="M20 14h16M20 22h16"/><path d="M18 46h38v5H18z" fill="#5b3413"/><path d="M18 34Q4 34 5 44q-2 9 13 6-6-4-2-7-4-4 2-9z" fill="#ffca54"/>'),
+  invention('<path d="M16 50 10 57M44 50l6 7"/><circle cx="17" cy="13" r="8" fill="#ffca54"/><circle cx="43" cy="13" r="8" fill="#ffca54"/><circle cx="30" cy="34" r="20" fill="#cfe6ee"/><path d="M30 22v7M23 28h.1M37 28h.1" stroke-width="4"/><path d="M21 36q9 14 18 0z" fill="#d8432f"/>'),
+  invention('<path d="M30 14v36q0 7 6 6t5-6" fill="none"/><path d="M5 34Q8 15 30 14q22 1 25 20-6-5-12 0-6-5-13 0-7-5-13 0-6-5-12 0z" fill="#6aa84f"/><path d="M30 12Q14 2 8 9q8 6 22 3zM30 12q16-10 22-3-8 6-22 3z" fill="#fff3cf"/>'),
+];
+// La mairie de la mare, pour le prêt à la ville.
+const TOWN = invention('<path d="M30 3v9M30 4h9l-3 3 3 3h-9" fill="#d8432f"/><path d="M4 26 30 12l26 14z" fill="#d86031"/><path d="M8 26h44v26H8z" fill="#fff3cf"/><path d="M4 52h52v5H4z" fill="#cc8542"/><path d="M15 31v17M23 31v17M37 31v17M45 31v17" stroke-width="4"/><path d="M27 52V41a3 3 0 0 1 6 0v11z" fill="#7a4a21"/>');
 
 // Les coups de bec, en images.
 const UMBRELLA = '<svg class="objet" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 26v24q0 6 6 6t6-6" fill="none" stroke="#7a4a21" stroke-width="4" stroke-linecap="round"/><path d="M4 30Q6 6 30 5q24 1 26 25-4-5-9 0-4-5-9 0-4-5-8 0-4-5-8 0-5-5-9 0-5-5-9 0z" fill="#d8432f"/><path d="M22 30Q22 12 30 5q8 7 8 25-4-5-8 0-4-5-8 0z" fill="#f06a4e"/></svg>';
@@ -85,7 +95,7 @@ const becArt = (k) => ({ vol: thing('sac'), longuevue: LETTER, rachat: shopArt('
 function doubling({ from, to }) {
   const r = S.rules; // les montants des dix années qui se terminent
   const rows = [[thing('billets'), T.salary, r.salary], S.extras.patron && [thing('oeuf', 'dor'), T.extra.patron[0], r.goldenEgg], S.extras.becs && [becArt('rumeur'), T.extra.becs[0], r.steal],
-    S.extras.metiers && [thing('sac'), T.schoolT, r.schoolCost], S.extras.durs && [BILL, T.blowT, 80 * from], S.extras.emprunt && [BILL, T.loanT, r.loan], S.extras.patron && [INVENTIONS.moulin[0], T.brevetsT, r.brevetCost]].filter(Boolean);
+    S.extras.metiers && [thing('sac'), T.schoolT, r.schoolCost], S.extras.durs && [BILL, T.blowT, 80 * from], S.extras.emprunt && [BILL, T.loanT, r.loan], S.extras.patron && [INVENTIONS.moulin[0], T.brevetsT, r.brevetCost], S.extras.pret && [TOWN, T.shop.pret, r.bond]].filter(Boolean);
   return `<ul class="double">${rows.map(([art, label, n]) => `<li>${art}<span>${label}</span><s>${money(n)}</s><i class="vers"></i><b>${amount((n / from) * to)}</b></li>`).join('')}</ul>`;
 }
 // Une part coupée en deux : la même valeur, en deux morceaux.
@@ -111,3 +121,42 @@ function newsCard(c, extra = '') {
   const about = T.shop[c.kind] || (c.kind === 'rien' ? T.nobody : T.all3);
   return `<div class="carte ${c.value > 0 ? 'bonne' : c.value < 0 ? 'mauvaise' : ''}"><header>${about}</header>${img(`nouvelles/${id}`, 'illu')}<h3>${title}</h3><p>${text}</p>${delta(c.value, 'grand')}${extra}</div>`;
 }
+
+// --- L'entrée en bourse : trois jours, trois enveloppes, et une courbe qui grimpe ou qui plonge.
+const ipoNow = (g) => g.path[g.path.length - 1];
+const ipoTitle = (g) => (!ipoNow(g) ? T.ipoBust : ipoNow(g) < g.path[0] ? T.ipoDown : ipoNow(g) >= g.path[0] * 1.5 ? T.ipoUp : T.ipoRise);
+const ipoOver = (g) => g.path.length > 3 || !ipoNow(g);
+const ipoMood = (g, move) => (move < 0 ? 'down' : move > g.path[0] / 5 ? 'up' : 'mid');
+function ipoChart(g) {
+  const W = 560;
+  const H = 300;
+  const x = (i) => 40 + i * 145;
+  const y = (n) => H - 34 - ((H - 88) * n) / (g.path[0] * 2.5);
+  const last = g.path.length - 1;
+  const way = ipoNow(g) > g.path[0] ? 'up' : ipoNow(g) < g.path[0] ? 'down' : '';
+  const steps = g.path.slice(1).map((n, i) => `<path class="pas ${n < g.path[i] ? 'down' : 'up'} ${i === last - 1 ? 'neuf' : ''}" pathLength="1" d="M${x(i)} ${y(g.path[i])}L${x(i + 1)} ${y(n)}"/>`).join('');
+  const later = [1, 2, 3].filter((i) => i > last && !ipoOver(g)).map((i) => `<text class="mystere" x="${x(i)}" y="${y(g.path[0]) + 16}" text-anchor="middle">?</text>`).join('');
+  return `<svg class="seance ${way}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.ipoNow} ${amount(ipoNow(g)).replace(/<[^>]+>/g, '')}"><path class="zero" d="M16 ${y(0)}H${W - 16}"/><path class="depart" d="M16 ${y(g.path[0])}H${W - 16}"/>${later}${steps}${g.path.map((n, i) => `<circle cx="${x(i)}" cy="${y(n)}" r="${i === last ? 13 : 8}"/>`).join('')}<text class="cote" x="${Math.max(70, Math.min(x(last), W - 70))}" y="${y(ipoNow(g)) - 24}" text-anchor="middle">${money(ipoNow(g))}</text></svg>`;
+}
+const ipoDays = (g) => `<div class="journees">${[1, 2, 3].map((n) => {
+  const open = n < g.path.length;
+  const next = n === g.path.length && !ipoOver(g);
+  return `<span class="${open ? ipoMood(g, g.days[n - 1]) : next ? 'prochaine' : ''}"><small>${T.ipoDay(n)}</small>${open ? delta(g.days[n - 1]) : LETTER}</span>`;
+}).join('')}</div>`;
+
+// --- Les métiers : le nom à côté de l'icône, et ce que le pouvoir apporte au moment où il sert.
+function power(p, i) {
+  if (!T.trade[p.school] || S.lesson) return '';
+  const say = T.power;
+  if (S.phase === 'spring') return say.salaire(change(S.rules.raise));
+  switch (p.school) {
+    case 'journaliste': return S.phase === 'market' && S.spies.some((x) => x.by === i) ? say.journaliste : '';
+    case 'meteo': return S.phase === 'market' ? say.meteo : '';
+    case 'negociant': return S.phase === 'market' ? say.negociant(change(-S.rules.deal)) : '';
+    default: {
+      const more = S.phase === 'winter' && p.eggs ? ASSETS.reduce((t, a) => t + (S.rules.eggs[a] ? p.eggs[a] - p.shares[a] : 0), 0) : 0;
+      return more > 0 ? say.fermier(more) : '';
+    }
+  }
+}
+const tradeTag = (p, i, full = true) => { const does = power(p, i); return T.trade[p.school] ? `<span class="metier ${does ? 'agit' : ''}">${tradeArt(p.school)}<span><b>${T.trade[p.school][0]}</b>${does && full ? `<em>${does}</em>` : ''}</span></span>` : ''; };

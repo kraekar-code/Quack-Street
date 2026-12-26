@@ -516,9 +516,20 @@ button:focus-visible{outline:6px solid #fff;outline-offset:4px}
 #grand .trois .art{width:92px}#grand .trois .art.moulin,#grand .trois .art.glacier{width:66px}
 .camps{display:flex;gap:16px;margin-top:14px}.camps span{display:grid;justify-items:center;text-align:center;min-width:128px;padding:6px 10px 8px;border-radius:16px;background:#fffaf0;font-size:26px;box-shadow:inset 0 0 0 3px #dcb67a}
 .camps .pion{height:88px;width:100px;object-fit:contain}.camps .none{opacity:.65}
-#grand.pont{grid-template-columns:620px 1fr}#grand.pont .vue{font-size:56px}#grand.pont .camps{gap:0;font-size:24px;margin-top:10px}#grand.pont .camps span{min-width:0;width:2.6em;font-size:56px;padding:4px;background:none;box-shadow:none}#grand.pont .camps b{font-size:24px;line-height:1.05}
 .schema.brevet .case b{white-space:normal;line-height:1.05}
 #c-glacier .depots{right:94%;top:-2px;display:flex}
 #c-boulangerie .depots{right:-22px}
-.schema.pont .case b,.schema.folie .case b{white-space:normal;line-height:1.05}
+.schema.pret .case b,.schema.bourse .case b,.schema.folie .case b{white-space:normal;line-height:1.05}
 .schema.folie .die{font-size:110px}
+#grand.bourse{top:440px;height:420px;grid-template-columns:560px 1fr;gap:34px}
+#grand.bourse h1{display:flex;align-items:center;gap:14px;font-size:56px;white-space:nowrap}#grand.bourse h1 .outil{width:62px;height:62px}
+#grand .firme .outil{width:230px;height:230px}#grand .firme b{font:400 40px/1.05 var(--titre);text-align:center}
+#grand .journees{font-size:25px;margin-top:14px}#grand .journees>span{min-height:104px}#grand .journees .var{font-size:42px}#grand .journees .lettre{zoom:.62}
+.journees .tremble{animation:tremble .13s linear infinite}
+#grand.bourse .camps{gap:12px}#grand.bourse .camps span{flex:1;min-width:0;font-size:24px;line-height:1.05;padding:4px 6px 8px}#grand.bourse .camps .pion{height:78px}#grand.bourse .camps strong{font-size:36px;line-height:1}
+.nom .metier{display:flex;width:max-content;margin:0 auto 4px;font-size:27px;white-space:nowrap}
+.nom:has(.metier){top:-40px}[data-phase=market] .nom:has(.metier):has(.bourse){top:-88px}
+.nom .metier b{display:block;max-width:none;padding:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font-size:28px;line-height:1.15}
+.bulle .atout span{display:block;text-align:left}.atout em,.atout b{display:block;white-space:nowrap}
+.atout{display:flex;align-items:center;gap:8px;margin-top:4px;padding:3px 12px 4px 8px;border-radius:14px;background:#ffe08a;font-size:25px;line-height:1.1}.atout b{font:400 26px/1 var(--titre)}.atout em{font-style:normal;color:var(--up);font-weight:900}.bulle .atout .objet{height:34px!important;width:34px;object-fit:contain}
+.schema .outil{width:104px;height:104px}

@@ -49,17 +49,19 @@ test('les canards fictifs attendent les achats du vrai joueur', () => {
 test('les canards fictifs déposent des brevets et vivent les grands événements', () => {
   const met = new Set();
   let patents = 0;
-  let paid = 0;
+  let staked = 0;
+  let loans = 0;
   for (let seed = 1; seed <= 12; seed++) {
     const s = table(seed, 20);
     const options = { rand: dice(seed) };
     while (s.phase !== 'end' && Bots.step(s, [0, 1, 2], options)) {
-      if (s.phase === 'grandfin') { met.add(s.grand.kind); if (s.grand.kind === 'pont') paid += s.grand.payers.length; }
+      if (s.phase === 'grandfin') { met.add(s.grand.kind); if (s.grand.kind === 'bourse') staked += s.grand.payers.length; }
+      if (s.phase === 'bought') loans += s.log.filter((l) => l.lend).length;
     }
     patents += Object.values(s.brevets).flat().length;
   }
-  assert.deepEqual([...met].sort(), ['folie', 'pont']);
-  assert.ok(patents > 0 && paid > 0);
+  assert.deepEqual([...met].sort(), ['bourse', 'folie']);
+  assert.ok(patents > 0 && staked > 0 && loans > 0);
 });
 
 test('au grand événement, les canards fictifs attendent le vrai joueur', () => {
@@ -71,7 +73,7 @@ test('au grand événement, les canards fictifs attendent le vrai joueur', () =>
   }
   s.players[1].vote = null;
   assert.equal(Bots.step(s, [1, 2], options), false);
-  G.choose(s, 0, false);
+  G.choose(s, 0, s.grand.kind === 'bourse' ? 0 : false);
   Bots.play(s, [1, 2], options);
   assert.equal(s.phase, 'grandfin');
 });

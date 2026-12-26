@@ -82,4 +82,3 @@ main>.carte .illu{max-height:210px}main>.carte .var.grand{padding-bottom:4px}
 @media(min-width:700px){.schema .case{max-width:210px;min-height:150px}.schema .art{width:80px}.schema .art.moulin,.schema .art.glacier{width:60px}.schema .objet,.schema .pion{height:66px}.schema .case>b{font-size:19px}main>.carte .illu{max-height:300px}}
 @media(max-width:359px){.options{gap:7px}.option small{font-size:13px}.marche{grid-template-columns:20px 44px 1fr auto;padding:6px 8px}.marche .pion{width:44px}.marche strong{font-size:19px}}
 @media(max-width:560px){.options.niveaux{grid-template-columns:1fr}}
-.schema.l-pont>.prixmini{background:#fff6df;border-radius:10px;padding:2px 8px}

@@ -7,6 +7,7 @@ const Solo = (() => {
     go: 'Let’s play', resume: 'Resume my game', resumeP: (n) => `${n}, your pond is waiting.`, fresh: 'New game', again: 'Play again', replay: 'Explain everything again', replayed: 'Granny will explain everything again.',
     rivals: 'Facing you', ownT: 'Who owns what', nobody: 'No shares yet', me: 'You', says: (n) => `${n} says`,
     talk: { up: (a) => `“I have good news about the ${a}.”`, down: (a) => `“Bad days ahead for the ${a}...”`, allUp: '“All three shops are going to climb!”', allDown: '“Everything is about to fall. Sell while you can!”', none: '“My letter? Nothing interesting.”' },
+    pitch: { up: (n) => `“Day ${n}? It goes crazy. Stake everything!”`, mid: (n) => `“Day ${n}? A small rise, nothing more.”`, down: (n) => `“Day ${n}? A disaster. Do not touch it!”` },
     truth: 'That was true', bluff: 'That was a bluff!', trust: 'True, or a bluff? You decide.', newsOf: (n) => `${n}’s news`, mine: 'Your news', forYou: 'For you',
     boughtT: 'The purchases are in', nothing: 'changes nothing', fled: 'flew away', stayed: 'stayed', granny: 'Granny',
     honest: (b, n) => (b ? `bluffed ${b} time${b > 1 ? 's' : ''} out of ${n}` : `never bluffed (${n} time${n > 1 ? 's' : ''})`), unlock: (n) => `New for the next game: ${n}`, sound: { bruits: 'Sounds', musique: 'Music', voix: 'Voice' },
@@ -17,6 +18,7 @@ const Solo = (() => {
     go: 'C’est parti', resume: 'Reprendre ma partie', resumeP: (n) => `${n}, ta mare t’attend.`, fresh: 'Nouvelle partie', again: 'Rejouer', replay: 'Tout réexpliquer', replayed: 'Mamie va tout réexpliquer.',
     rivals: 'Face à toi', ownT: 'Qui possède quoi', nobody: 'Aucune part', me: 'Toi', says: (n) => `${n} raconte`,
     talk: { up: (a) => `« J’ai une bonne nouvelle : ${a} ! »`, down: (a) => `« Mauvais temps en vue : ${a}... »`, allUp: '« Les trois commerces vont grimper ! »', allDown: '« Tout va baisser. Vendez, tant qu’il est temps ! »', none: '« Ma lettre ? Rien d’intéressant. »' },
+    pitch: { up: (n) => `« Le jour ${n} ? Une folie. Misez tout ! »`, mid: (n) => `« Le jour ${n} ? Une petite hausse, sans plus. »`, down: (n) => `« Le jour ${n} ? Une catastrophe. N’y touchez pas ! »` },
     truth: 'C’était vrai', bluff: 'C’était du bluff !', trust: 'Vrai, ou bluff ? À toi de juger.', newsOf: (n) => `La nouvelle de ${n}`, mine: 'Ta nouvelle', forYou: 'Pour toi',
     boughtT: 'Les achats sont faits', nothing: 'ne change rien', fled: 's’est envolé', stayed: 'est resté', granny: 'Mamie',
     honest: (b, n) => (b ? `a bluffé ${b} fois sur ${n}` : `n’a jamais bluffé (${n} fois)`), unlock: (n) => `Nouveauté pour la prochaine partie : ${n}`, sound: { bruits: 'Bruitages', musique: 'Musique', voix: 'Voix' },
@@ -35,7 +37,7 @@ const Solo = (() => {
     cire: { buy: ['Chouette, une bonne affaire !', 'Après la pluie, le beau temps.'], sell: ['Un peu de changement fait du bien.', 'Je trouverai plus joli.'], rest: ['Je suis content de ce que j’ai.', 'Patience, patience.'], flee: 'Je file, avec le sourire !', stay: 'Un canard ne craint pas la pluie.' },
     volt: { buy: ['Vite, vite, j’achète !', 'Déjà acheté. C’était quoi, la question ?'], sell: ['Vendu ! Au suivant !', 'Celle-là m’ennuyait.'], rest: ['Ne rien faire, c’est dur !', 'Bon. Mais juste cette année.'], flee: 'Sauve qui peut !', stay: 'Moi, peur ? Jamais !' },
   };
-  const EXTRAS = ['patron', 'becs', 'metiers', 'durs', 'emprunt', 'grands'];
+  const EXTRAS = ['patron', 'becs', 'metiers', 'durs', 'emprunt', 'grands', 'pret'];
   const FILMS = ['bienvenue', 'glacier', 'panier', 'mamie', 'renard', 'patron', 'becs', 'metiers', 'durs', 'emprunt'];
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const load = (k, or) => { try { return JSON.parse(localStorage.getItem(`couac:solo-${k}`)) || or; } catch { return or; } };
@@ -106,7 +108,7 @@ const Solo = (() => {
   let moment = '';
   function receive(before) {
     if (S.lesson && known.includes(S.lesson)) { post({ type: 'ready' }); return; }
-    const now = `${S.year}/${S.phase}/${S.lesson}/${S.stop ? S.stop.kind + S.stop.shop : ''}/${S.foxRoll}/${S.grand && S.grand.roll}/${S.cards.filter((c) => c.shown).length}`;
+    const now = `${S.year}/${S.phase}/${S.lesson}/${S.stop ? S.stop.kind + S.stop.shop : ''}/${S.foxRoll}/${S.grand && (S.grand.path ? S.grand.path.length : S.grand.roll)}/${S.cards.filter((c) => c.shown).length}`;
     const fresh = now !== moment;
     const first = !moment;
     moment = now;
@@ -144,7 +146,7 @@ const Solo = (() => {
   // --- Le son : la musique et la voix de Mamie, que la TV jouerait.
   const wins = () => { const mine = S.ranking.find((x) => x.who === pid()).wealth; return S.ranking.every((x) => x.who === pid() || x.wealth < mine); };
   const crazy = () => S.grand && S.grand.kind === 'folie';
-  const event = () => (crazy() ? 'marche' : 'printemps');
+  const event = () => 'marche';
   function music() {
     const speed = S.year === S.years ? 1.05 : 1;
     const name = { spring: 'printemps', becs: 'printemps', market: 'ete', bought: 'ete', weather: 'ete', reveal: 'automne', bills: 'automne', foxvote: 'renard', foxroll: S.foxGone ? null : 'renard', winter: 'hiver', closing: 'hiver', etape: 'hiver', grand: event(), grandfin: event() }[S.phase];
@@ -155,7 +157,13 @@ const Solo = (() => {
     const shownNow = S.cards.filter((c) => c.shown);
     if (S.lesson) return;
     if (S.phase === 'foxroll' && S.foxRoll !== null) { Son.joue(S.foxGone ? 'renard-part' : 'renard-reste', { dans: 0.4 }); return; }
-    if (S.phase === 'grandfin' && (S.grand.ok !== null)) { Son.joue(S.grand.ok ? 'paie' : 'passe', { dans: 0.4 }); return; }
+    if (S.phase === 'grandfin' && S.grand.kind === 'bourse') {
+      const { path } = S.grand;
+      if (path.length > 1) Son.joue(!ipoNow(S.grand) ? 'n-tout-fondu' : ipoNow(S.grand) > path[path.length - 2] ? 'paie' : 'passe', { dans: 0.3 });
+      else Son.joue('bulletin');
+      return;
+    }
+    if (S.phase === 'grandfin' && S.grand.ok !== null) { Son.joue(S.grand.ok ? 'paie' : 'passe', { dans: 0.4 }); return; }
     if (S.phase === 'reveal' && shownNow.length && (!before || before.phase !== 'reveal' || before.cards.filter((c) => c.shown).length < shownNow.length)) { Son.joue(`n-${newsId(shownNow[shownNow.length - 1])}`, { dans: 0.2, creux: 2.6 }); return; }
     if (before && before.phase === S.phase && before.year === S.year) return;
     const sound = { spring: 'paie', market: 's-ete', becs: 'passe', bought: 'achat', bills: 'vente', foxvote: 'renard-arrive', foxroll: 'courage', winter: 's-hiver', end: 'fanfare-gagne', grand: crazy() ? 'achat' : 'toc', grandfin: 'bulletin' }[S.phase];
@@ -166,7 +174,7 @@ const Solo = (() => {
       S.board.forEach((_, k) => Son.joue(k === n - 1 ? 's-ete' : 'toc', { dans: 0.5 + k * 0.6 }));
     }
   }
-  const grandStep = () => { const { kind, ok, roll } = S.grand; return kind === 'pont' ? (ok ? 'pont-reussi' : 'pont-rate') : roll === null ? 'folie-de' : ok ? 'folie-monte' : 'folie-eclate'; };
+  const grandStep = () => { const { kind, ok, roll } = S.grand; return kind === 'bourse' ? (!ipoOver(S.grand) ? (S.grand.path.length > 1 ? null : 'bourse-jours') : ok ? 'bourse-envol' : ipoNow(S.grand) ? 'bourse-baisse' : 'bourse-faillite') : roll === null ? 'folie-de' : ok ? 'folie-monte' : 'folie-eclate'; };
   function step() {
     switch (S.phase) {
       case 'spring': return S.year === 1 ? 'paie-depart' : S.year === S.years ? 'paie-derniere' : S.players.some((p) => p.school) ? 'paie-metier' : 'paie';
@@ -220,7 +228,7 @@ const Solo = (() => {
     if (S.lesson || crazy() || !['spring', 'grand', 'grandfin', 'becs', 'market', 'bought', 'weather'].includes(S.phase) || S.year < 2) return '';
     return `<ol class="rangs" aria-label="${X.order}">${S.board.map((b) => `<li class="${b.who === pid() ? 'moi-meme' : ''}" style="--p:var(--${b.color})"><i>${1 + S.board.filter((o) => o.total > b.total).length}</i>${pawn(b.color)}<b>${money(b.total)}</b></li>`).join('')}</ol>`;
   }
-  const holdings = (p) => ASSETS.filter((a) => p.shares[a]).map((a) => `<span class="lotine">${shopArt(a)}<b>${p.shares[a]}</b>${S.patrons[a] !== undefined && S.players[S.patrons[a]] === p ? thing('couronne') : ''}${(S.brevets[a] || []).map((i, k) => (S.players[i] === p ? INVENTIONS[a][k] : '')).join('')}</span>`).join('') || `<small>${X.nobody}</small>`;
+  const holdings = (p) => ASSETS.filter((a) => p.shares[a]).map((a) => `<span class="lotine">${shopArt(a)}<b>${p.shares[a]}</b>${S.patrons[a] !== undefined && S.players[S.patrons[a]] === p ? thing('couronne') : ''}${(S.brevets[a] || []).map((i, k) => (S.players[i] === p ? INVENTIONS[a][k] : '')).join('')}</span>`).join('') + (p.bonds && p.bonds.length ? `<span class="lotine">${TOWN}<b>${p.bonds.length}</b></span>` : '') || `<small>${X.nobody}</small>`;
   const job = (p) => (T.trade[p.school] ? `<small>${T.trade[p.school][0]}</small>` : '');
   const sayings = () => S.talk.map((t) => {
     const said = t.shop === 'tous' ? X.talk[t.way > 0 ? 'allUp' : t.way < 0 ? 'allDown' : 'none'] : X.talk[t.way > 0 ? 'up' : 'down'](T.shop[t.shop]);
@@ -242,7 +250,7 @@ const Solo = (() => {
   }
   function bought() {
     const what = (l) => [...Object.entries(l.buys).map(([a, n]) => `<span class="lotine">${shopArt(a)}<b class="up">+${n}</b></span>`), ...Object.entries(l.sells).map(([a, n]) => `<span class="lotine">${shopArt(a)}<b class="down">−${n}</b></span>`),
-      l.school ? `<span class="lotine large">${tradeArt(l.school)}<b>${T.trade[l.school][0]}</b></span>` : '', l.brevet ? `<span class="lotine large">${INVENTIONS[l.brevet][S.brevets[l.brevet].lastIndexOf(l.who)]}<b>${T.brevet[l.brevet][S.brevets[l.brevet].lastIndexOf(l.who)]}</b></span>` : '', l.loan ? `<span class="lotine large">${BILL}<b>${T.loanT}</b></span>` : ''].join('');
+      l.school ? `<span class="lotine large">${tradeArt(l.school)}<b>${T.trade[l.school][0]}</b></span>` : '', l.brevet ? `<span class="lotine large">${INVENTIONS[l.brevet][S.brevets[l.brevet].lastIndexOf(l.who)]}<b>${T.brevet[l.brevet][S.brevets[l.brevet].lastIndexOf(l.who)]}</b></span>` : '', l.lend ? `<span class="lotine large">${TOWN}<b>${T.lentMine(l.lend)}</b></span>` : '', l.loan ? `<span class="lotine large">${BILL}<b>${T.loanT}</b></span>` : ''].join('');
     const crowns = S.crowned.filter((c) => c.to !== null).map((c) => `<div class="sacre">${thing('couronne')}${pawn(colorOf(c.to), 'content')}<b>${label(c.to)}</b>${shopArt(c.shop)}</div>`).join('');
     return `<h1>${X.boughtT}</h1>${panel('', S.log.map((l) => {
       const c = colorOf(l.who);
@@ -275,20 +283,25 @@ const Solo = (() => {
     const id = S.foxGone ? 'renard-part' : 'renard-reste';
     return `<h1>${GUIDE.steps[id][0]}</h1><div class="le-de">${die(S.foxRoll)}</div>${pawn('renard', S.foxGone ? 'panique' : 'content', 'vedette')}<p class="mot">${GUIDE.steps[id][1]}</p>${todo(btn(T.next, 'ready'))}`;
   }
-  // La folie et le grand pont : qui a fait quoi, puis ce que ça change pour moi.
+  // Ce que chacun raconte de la journée qu'il a lue, puis la vérité quand elle s'ouvre.
+  const pitches = () => {
+    const rows = S.pitch.map((t) => {
+      const known = t.honest !== undefined;
+      return `<div class="dire ${known ? `verdict ${t.honest ? 'vrai' : 'faux'}` : ''}" style="--p:var(--${colorOf(t.who)})">${pawn(colorOf(t.who), 'malin')}<p><small>${known ? `${label(t.who)} : ${t.honest ? X.truth : X.bluff}` : X.says(label(t.who))}</small>${X.pitch[t.mood](t.day + 1)}</p></div>`;
+    }).join('');
+    return rows && `<div class="dires">${rows}${S.phase === 'grand' ? `<small class="mot petit">${X.trust}</small>` : ''}</div>`;
+  };
+  // La folie et l'entrée en bourse : qui a fait quoi, puis ce que ça change pour moi.
+  const doings = (did) => panel('', S.players.map((q, i) => `<div class="achat">${pawn(q.color, q.vote === 'yes' ? 'content' : 'malin')}<div><b>${label(i)} : ${did(q, i)}</b></div></div>`).join(''));
   function grandEnd(p) {
-    const { kind, shop, goal, crest, payers, ok, roll, from, to } = S.grand;
-    const craze = kind === 'folie';
-    const did = (q) => (craze ? { yes: T.sells, no: T.keeps, none: T.noPart } : { yes: T.pays, no: T.paysNot, none: T.paysNot })[q.vote];
-    const who = panel('', S.players.map((q, i) => `<div class="achat">${pawn(q.color, q.vote === 'yes' ? 'content' : 'malin')}<div><b>${label(i)} : ${did(q)}</b></div></div>`).join(''));
+    const { kind, shop, crest, roll, to } = S.grand;
+    if (kind === 'bourse') return ipoEnd() + doings((q, i) => T.ipoBet(S.grand.bets[i])) + pitches();
+    const who = doings((q) => ({ yes: T.sells, no: T.keeps, none: T.noPart })[q.vote]);
+    if (roll === null) return `<h1>${T.crazeRollT}</h1><div class="centre">${bubble(shopArt(shop))}</div><p class="mot">${T.crazeRollP}</p>${who}${todo(btn(T.roll, 'foxroll'))}`;
     const id = grandStep();
-    if (craze && roll === null) return `<h1>${T.crazeRollT}</h1><div class="centre">${bubble(shopArt(shop))}</div><p class="mot">${T.crazeRollP}</p>${who}${todo(btn(T.roll, 'foxroll'))}`;
-    const held = ASSETS.reduce((t, a) => t + p.shares[a] * (to[a] - (craze && a === shop ? crest : from[a])), 0);
-    const mine = craze ? (p.vote === 'yes' ? 0 : p.shares[shop] * (to[shop] - crest)) : (ok ? held : 0) + p.net;
-    const sold = craze && p.vote === 'yes' ? `${T.soldL} : <b class="up">${change(p.net)}</b>` : mine ? `${X.forYou} : <b class="${tone(mine)}">${change(mine)}</b>` : X.effect0;
-    const top = craze ? `<div class="le-de">${die(roll)}</div><div class="panneau planche tirage"><div class="effet">${shopArt(shop)}<s>${money(crest)}</s><i class="vers"></i><b>${amount(to[shop])}</b></div><p class="pour">${sold}</p></div>`
-      : `<div class="centre">${bridge(S.players.map((_, i) => payers.includes(i)), S.players.map((q) => pawn(q.color, ok ? 'content' : 'inquiet')))}</div><p class="mot">${T.bridgeCount(payers.length, goal)}</p><div class="panneau planche tirage"><p class="pour">${sold}</p></div>`;
-    return `<h1>${GUIDE.steps[id][0]}</h1>${top}<p class="mot">${GUIDE.steps[id][1]}</p>${who}${todo(btn(T.next, 'ready'))}`;
+    const mine = p.vote === 'no' ? p.shares[shop] * (to[shop] - crest) : 0;
+    const effect = p.vote === 'yes' ? `${T.soldL} : <b class="up">${change(p.net)}</b>` : mine ? `${X.forYou} : <b class="${tone(mine)}">${change(mine)}</b>` : X.effect0;
+    return `<h1>${GUIDE.steps[id][0]}</h1><div class="le-de">${die(roll)}</div><div class="panneau planche tirage"><div class="effet">${shopArt(shop)}<s>${money(crest)}</s><i class="vers"></i><b>${amount(to[shop])}</b></div><p class="pour">${effect}</p></div><p class="mot">${GUIDE.steps[id][1]}</p>${who}${todo(btn(T.next, 'ready'))}`;
   }
   const pecks = () => `<h1>${T.becsT}</h1>${panel('', S.becs.map((e, k) => `<div class="achat coup" style="animation-delay:${0.2 + k * 0.7}s">${pawn(colorOf(e.by), e.ok ? 'content' : 'inquiet')}<div><b>${becLine(e, (i) => name(i))}</b></div>${e.shell ? UMBRELLA : e.to === null ? '' : pawn(colorOf(e.to), e.ok ? 'panique' : 'malin')}</div>`).join(''))}${todo(btn(T.next, 'ready'))}`;
   // Les factures des autres : personne n'est épargné, et on voit qui a dû vendre.
@@ -342,6 +355,7 @@ const Solo = (() => {
       case 'weather': return weather(p);
       case 'reveal': return news(p);
       case 'foxroll': return foxDie();
+      case 'grand': return S.grand.kind === 'bourse' ? grand(p).replace('<h2 class="titre-becs">', `${pitches()}<h2 class="titre-becs">`) : null;
       case 'grandfin': return grandEnd(p);
       case 'bills': return bills(p) + otherBills();
       case 'closing': return yearEnd(p);

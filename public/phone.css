@@ -275,3 +275,19 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 .rangee.panier{background:linear-gradient(#fff8e6f2,#fff8e6f2),repeating-conic-gradient(#d8432f 0 25%,#fff 0 50%) 0 0/28px 28px;border:4px solid #b57a3a;outline:3px dashed #7a4a21;outline-offset:-9px;padding:16px 16px 18px}
 .rangee.panier.bouge{background:linear-gradient(#ffe9adf2,#ffdb83f2),repeating-conic-gradient(#d8432f 0 25%,#fff 0 50%) 0 0/28px 28px}
 .trio{display:flex;gap:4px;align-items:center;font-size:14px;color:var(--soft);line-height:1.1}.trio .art,.trio .art.moulin,.trio .art.glacier{width:24px;margin:0}
+/* L'entrée en bourse */
+.firme .outil{display:block;margin:auto;width:96px;height:96px}
+.carte.jour{display:grid;justify-items:center;align-content:start;gap:8px;text-align:center}.carte.jour .outil{width:150px;height:150px}.carte.jour h3{font-size:27px}
+.mises{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mises button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:96px;padding:8px 4px;border:5px solid transparent;border-radius:18px}
+.mises b{font:400 34px/1 var(--titre)}.mises small{font-size:16px;font-weight:900;color:var(--soft)}
+.mises .on{border-color:var(--honey);background:linear-gradient(#ffe9ad,#ffdb83)}.mises button:disabled{opacity:.45}
+.cotation{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.cotation .journees{font-size:16px}.cotation .journees .var{font-size:22px}.cotation .journees .lettre{zoom:.36}
+/* Le prêt à la ville : un parchemin officiel, à côté du Grand Panier à carreaux */
+.rangee.ville{background:linear-gradient(#f6ecd0,#ead9ac);border:4px double #6d5a9c;outline:0}
+.rangee.ville.bouge{background:linear-gradient(#fff2c4,#ffe08a)}
+.rangee.ville>.outil{width:48px;height:48px}
+.rangee.ville .ardoisine small{color:#e8dfc4;font-size:12px}
+.contrat{grid-column:1/-1;font-size:16px;line-height:1.25;color:var(--ink)}
+.parts .pret .outil,.ville-paie .outil{width:40px;height:40px}.vente>.outil{width:44px;height:44px}
+.moi .metier{grid-column:1/-1;justify-self:start;font-size:18px;margin-top:4px}.moi .metier b{font-size:18px;line-height:1.25;overflow:visible}.moi .metier em{font-size:15px;color:var(--up)}
