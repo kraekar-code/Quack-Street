@@ -14,6 +14,13 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.txt': 'text/plain; charset=utf-8', '.mp4': 'video/mp4',
 };
 const MAX_ROOMS = 200;
+// Les mêmes protections que public/_headers, pour la version Internet : seuls les scripts du jeu s'exécutent,
+// et l'adresse d'une page, qui peut porter le lien d'un joueur, n'est jamais transmise à un autre site.
+const SAFE = {
+  'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  'Referrer-Policy': 'no-referrer',
+  'X-Content-Type-Options': 'nosniff',
+};
 
 function lanAddress() {
   const all = Object.entries(os.networkInterfaces()).flatMap(([name, list]) =>
@@ -63,6 +70,7 @@ function createServer({ saveFile = null } = {}) {
   }
 
   const json = (res, status, obj) => {
+    if (res.headersSent) { res.end(); return; }
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify(obj));
   };
@@ -79,7 +87,10 @@ function createServer({ saveFile = null } = {}) {
   }
 
   const server = http.createServer(async (req, res) => {
-    const url = new URL(req.url, 'http://x');
+    for (const k in SAFE) res.setHeader(k, SAFE[k]);
+    // Une adresse mal formée ne doit pas arrêter le serveur, donc la partie de tout le monde.
+    let url;
+    try { url = new URL(req.url, 'http://x'); } catch { return json(res, 400, { error: 'Introuvable.' }); }
     const room = rooms.get((url.searchParams.get('code') || '').toUpperCase());
     try {
       if (req.method === 'POST' && url.pathname === '/api/room') {
@@ -136,7 +147,7 @@ function createServer({ saveFile = null } = {}) {
     if (path.extname(file) === '.mp4') return serveVideo(file, res, range);
     fs.readFile(file, (err, data) => {
       if (err) return json(res, 404, { error: 'Introuvable.' });
-      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': /^\/(art|son)\//.test(name) ? 'max-age=3600' : 'no-cache' });
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': /^\/(art|son|fonts)\//.test(name) ? 'max-age=3600' : 'no-cache' });
       res.end(data);
     });
   }

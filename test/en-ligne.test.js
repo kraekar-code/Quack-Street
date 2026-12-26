@@ -77,6 +77,8 @@ test('en ligne, une TV et deux téléphones jouent ensemble', { skip: !process.e
   assert.equal((await fetch(`${base}/api/events?code=${code}`)).status, 204);
   assert.equal((await post('/api/act?code=ZZZZ', {})).status, 404);
   assert.equal((await post('/api/solo', { color: 'mauve' })).status, 400);
+  for (const url of ['/api/room', `/api/act?code=${code}`]) assert.equal((await post(url, { name: 'x'.repeat(20000) })).error, 'Message trop long.');
+  assert.match((await fetch(`${base}/`)).headers.get('content-security-policy'), /default-src 'self'/);
 
   const file = fs.readFileSync(path.join(ROOT, 'public/video/fr/secret.mp4'));
   const get = async (range) => { const r = await fetch(`${base}/video/fr/secret.mp4`, range ? { headers: { Range: range } } : {}); return { r, data: Buffer.from(await r.arrayBuffer()) }; };

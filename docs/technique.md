@@ -41,7 +41,7 @@ Pour l'essayer sur son ordinateur : `npx wrangler dev`.
 - `bots.js` : les canards fictifs, leurs caractères et leurs trois niveaux. Ils décident uniquement d'après l'écran d'un joueur.
 - `salle.js` : une partie et ses joueurs, qui a le droit de faire quoi, ce que chaque écran voit.
 - `server.js` : la version maison. Synchronise la TV et les téléphones, sans dépendance.
-- `en-ligne.mjs` et `wrangler.jsonc` : la version Internet, chez Cloudflare. `public/_redirects` et `public/_headers` ne servent qu'à elle. Après un changement de vidéo : `node outils/video/tailles.js`.
+- `en-ligne.mjs` et `wrangler.jsonc` : la version Internet, chez Cloudflare. `public/_redirects` et `public/_headers` ne servent qu'à elle. Les protections de `_headers` (scripts du jeu seulement, aucun script écrit dans une page) sont répétées dans `server.js` : un test vérifie qu'elles restent identiques. Après un changement de vidéo : `node outils/video/tailles.js`.
 - `public/lien.js` : relie chaque écran au jeu, à la maison comme en ligne.
 - `public/` : l'écran TV (`tv.*`), les téléphones (`phone.*`), ce que le mode solo y ajoute (`solo.*`), les images communes (`art.js`), tout ce que le guide explique (`guide.js`) et les autres textes (`i18n.js`), en français et en anglais.
 - `public/son/voix/fr/` et `en/` : la voix du guide, un fichier par phrase, nommé d'après son identifiant dans `guide.js`. Une phrase absente reste muette.

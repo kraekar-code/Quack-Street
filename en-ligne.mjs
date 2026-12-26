@@ -10,6 +10,19 @@ const GONE = 4404; // le même numéro que dans public/lien.js
 const json = (status, obj) => Response.json(obj, { status, headers: { 'Cache-Control': 'no-store' } });
 const missing = () => json(404, { error: 'Partie introuvable.' });
 
+// Un message du jeu est tout petit : on arrête de lire dès qu'il est trop long, sans réveiller la partie.
+async function bodyOf(req) {
+  if (!req.body) return '';
+  const parts = [];
+  let size = 0;
+  for await (const part of req.body) {
+    size += part.length;
+    if (size > Salle.MAX_BODY) throw new G.RuleError('Message trop long.');
+    parts.push(part);
+  }
+  return new TextDecoder().decode(await new Blob(parts).arrayBuffer());
+}
+
 export class Mare extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -136,7 +149,7 @@ export default {
     const mare = (code) => env.MARES.get(env.MARES.idFromName(code));
     try {
       if (req.method === 'POST' && ['/api/room', '/api/solo'].includes(url.pathname)) {
-        const body = await req.text();
+        const body = await bodyOf(req);
         for (let i = 0; i < 5; i++) {
           const code = Salle.newCode();
           const r = await mare(code).fetch(`https://mare${url.pathname}?code=${code}`, { method: 'POST', body });
@@ -147,8 +160,10 @@ export default {
       const code = (url.searchParams.get('code') || '').toUpperCase();
       const known = url.pathname === '/api/events' || (req.method === 'POST' && url.pathname === '/api/act');
       if (!known || !/^[A-Z]{4}$/.test(code)) return missing();
-      return await mare(code).fetch(req);
+      if (url.pathname === '/api/events') return await mare(code).fetch(req);
+      return await mare(code).fetch(req.url, { method: 'POST', body: await bodyOf(req) });
     } catch (e) {
+      if (e instanceof G.RuleError) return json(400, { error: e.message });
       // Le plus souvent : le quota gratuit du jour est atteint. Rien n'est facturé, le jeu reprend le lendemain.
       console.error(e);
       return json(503, { error: 'Trop de parties en cours.' });

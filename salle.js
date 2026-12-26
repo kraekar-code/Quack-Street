@@ -129,7 +129,7 @@ function act(room, body) {
   if (isHost && body.type === 'bot') { seatBot(room, body.lang); return {}; }
   if (isHost && body.type === 'handover') {
     // Un téléphone est tombé en panne : un nouveau lien pour reprendre ce canard.
-    if (!room.tokens[body.pid] || (room.bots || []).includes(body.pid)) throw new G.RuleError('Joueur inconnu.');
+    if (!Number.isInteger(body.pid) || !room.tokens[body.pid] || (room.bots || []).includes(body.pid)) throw new G.RuleError('Joueur inconnu.');
     room.tokens[body.pid] = crypto.randomUUID();
     return { token: room.tokens[body.pid] };
   }
