@@ -291,3 +291,4 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 .contrat{grid-column:1/-1;font-size:16px;line-height:1.25;color:var(--ink)}
 .parts .pret .outil,.ville-paie .outil{width:40px;height:40px}.vente>.outil{width:44px;height:44px}
 .moi .metier{grid-column:1/-1;justify-self:start;font-size:18px;margin-top:4px}.moi .metier b{font-size:18px;line-height:1.25;overflow:visible}.moi .metier em{font-size:15px;color:var(--up)}
+@media (max-width:374px){.rangee.ville>.outil{width:36px;height:36px}.cotation .journees .var{font-size:17px}.mises small{font-size:14px}}

@@ -90,7 +90,7 @@ couac-or{display:inline-block;width:.72em;height:.72em;margin-left:.16em;vertica
 .seance text{font:900 44px/1 Nunito,system-ui,sans-serif;fill:#ffe08a}.seance .cote{font-size:54px;paint-order:stroke;stroke:#27352f;stroke-width:12px}.seance.up .cote{fill:#a9e6a0}.seance.down .cote{fill:#ff9d86}.seance .mystere{fill:#fff5}
 .seance .neuf{stroke-dasharray:1;animation:trace .7s ease-out both}
 @keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-.journees{display:grid;grid-template-columns:repeat(3,1fr);gap:.5em}
+.journees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em}
 .journees>span{display:grid;justify-items:center;align-content:center;gap:.15em;min-height:4.2em;padding:.35em;border-radius:.6em;background:#fffaf0;box-shadow:inset 0 0 0 3px #dcb67a;font-weight:900}
 .journees>.up,.journees>.mid{background:#e4f1dc;box-shadow:inset 0 0 0 3px #3f8f5f}.journees>.down{background:#fbe3d8;box-shadow:inset 0 0 0 3px #c0503c}
 .journees>.prochaine{background:#ffe19a;box-shadow:inset 0 0 0 4px var(--honey)}
