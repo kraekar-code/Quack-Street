@@ -88,7 +88,7 @@ const GUIDE = (LANG === 'en' ? {
     pont: ['The great bridge', [
       'The ducks could build a bridge to bring in more customers. Everyone pays 100 Quacks, or nothing, in secret.',
       'If enough ducks pay, the bridge is built, and every price goes up by 30 Quacks. Even for those who gave nothing!',
-      'If someone is missing, there is no bridge, and the money given is lost.',
+      'If there are not enough of them, there is no bridge, and the money given is lost.',
     ]],
     renard: ['The fox!', [
       'Everybody is scared: every price has just lost 30 Quacks.',
@@ -242,7 +242,7 @@ const GUIDE = (LANG === 'en' ? {
     pont: ['Le grand pont', [
       'Les canards peuvent construire un pont, pour attirer plus de clients. Chacun paie 100 Couacs, ou rien, en secret.',
       'S’il y a assez de canards pour payer, le pont se construit, et tous les prix montent de 30 Couacs. Même pour ceux qui n’ont rien donné !',
-      'S’il en manque un seul, pas de pont, et l’argent donné est perdu.',
+      'S’il n’y en a pas assez, pas de pont, et l’argent donné est perdu.',
     ]],
     renard: ['Le renard !', [
       'Tout le monde a peur : tous les prix viennent de perdre 30 Couacs.',
