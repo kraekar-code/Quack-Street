@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Jeu de société familial sur l'investissement : la mare sur la TV, un téléphone par joueur, des billets de Monopoly en main.",
+  "license": "SEE LICENSE IN README.md",
   "main": "server.js",
   "scripts": { "start": "node server.js", "test": "node --test test/*.test.js" },
   "engines": { "node": ">=18" }

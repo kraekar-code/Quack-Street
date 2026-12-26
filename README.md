@@ -96,6 +96,20 @@ Les gains sont volontairement bien plus rapides que dans la vraie vie, où perso
 
 Pour jouer en anglais (Quack Street), touchez « English version » sur l'écran d'accueil ou dans le menu de la TV ; les téléphones suivent. Les animations se calment d'elles-mêmes si l'appareil est réglé sur « réduire les animations ». Tout fonctionne sans Internet, il suffit que les appareils partagent le même Wi-Fi.
 
+## Licence
+
+Le code est ouvert, sans usage commercial : chacun peut le récupérer, jouer, le modifier et le partager gratuitement, mais pas le vendre. L'auteur du projet garde ce droit. Pour un usage commercial, demandez-lui l'autorisation en ouvrant une « issue ».
+
+| Quoi | Licence |
+| --- | --- |
+| Le code, y compris `outils/` et `test/` | [PolyForm Noncommercial 1.0.0](LICENSE.md) |
+| Les images, les logos, les musiques, les bruitages, les voix, les vidéos et les textes du jeu | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr), crédit : « Couac Street, projet kraekar-code/Quack-Street » |
+| Les vrais canards, les polices, les QR codes | La licence de leurs auteurs, voir les crédits |
+
+Proposer une modification, c'est accepter qu'elle soit publiée sous ces licences et que l'auteur du projet puisse aussi l'utiliser commercialement.
+
+*In English: free to use, change and share for noncommercial purposes. Code: PolyForm Noncommercial 1.0.0. Art, sound, voices, videos and texts: CC BY-NC 4.0. Third-party parts keep their own licences. By contributing, you agree to these licences and also let the project owner use your contribution commercially.*
+
 ## Crédits
 
-Polices : Londrina Solid et Overlock (SIL OFL 1.1). Direction artistique « La Mare en boîte », projet kraekar-code/Quack-Street, CC BY 4.0 : origine et adaptations dans [`public/art/LICENCES.md`](public/art/LICENCES.md). Musiques et bruitages originaux, CC BY 4.0, et vrais canards enregistrés par Denis Chardonnet (BigSoundBank, CC0) : fabrication et instruments dans [`public/son/LICENCES.md`](public/son/LICENCES.md). Polices Bree Serif et Nunito Sans (SIL Open Font License 1.1, textes dans `public/fonts/`). QR codes par qrcode-generator de Kazuhiko Arase (licence MIT).
+Direction artistique « La Mare en boîte », projet kraekar-code/Quack-Street : origine et adaptations dans [`public/art/LICENCES.md`](public/art/LICENCES.md). Musiques et bruitages originaux, et vrais canards enregistrés par Denis Chardonnet (BigSoundBank, CC0) : fabrication et instruments dans [`public/son/LICENCES.md`](public/son/LICENCES.md). Polices Londrina Solid et Overlock (SIL Open Font License 1.1, textes dans `public/fonts/`). QR codes par qrcode-generator de Kazuhiko Arase ([licence MIT](public/vendor/qrcode-LICENCE.txt)).

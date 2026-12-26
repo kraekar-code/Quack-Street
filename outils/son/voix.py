@@ -1,11 +1,11 @@
 """La voix de Mamie Colvert : une phrase par fichier, dans public/son/voix/<langue>/.
 
-    python3 outils/son/voix.py fr                    # toutes les phrases
+    python3 outils/son/voix.py fr                    # toutes les phrases ; « en » pour Granny Mallard
     python3 outils/son/voix.py fr paie vote          # celles-ci seulement
     python3 outils/son/voix.py fr --graine 7 paie    # une autre prise de la même phrase
 
-Les textes sont dans voix/<langue>.json. La voix vient de voix/reference.flac, elle-même inventée par
-Qwen3-TTS VoiceDesign à partir d'une description écrite (voir REFERENCE) : elle n'imite personne.
+Les textes sont dans voix/<langue>.json. La voix vient de voix/reference.flac (reference-en.flac en anglais),
+elle-même inventée par Qwen3-TTS VoiceDesign à partir d'une description écrite (voir REFERENCES) : elle n'imite personne.
 Il faut `pip install torch qwen-tts soundfile` et ffmpeg ; compter une dizaine de minutes sans carte graphique.
 """
 import argparse
@@ -17,10 +17,19 @@ import tempfile
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 SORTIE = os.path.join(ICI, '..', '..', 'public', 'son', 'voix')
-REFERENCE = ('Native French elderly woman, around 75, lightly husky and cheeky voice, a witty grandmother who has seen it all. '
-             'Tender, teasing, amused, expressive, clear diction, standard French accent, close studio microphone.')
-DIT = ("Bienvenue à Couac Street ! Installez-vous autour de la télé, la partie va commencer. Les feuilles tombent, voici l'automne. "
-       "Alors, qui avait raison ? Oh, oh… J'entends le renard. Surtout, tout le monde reste calme !")
+# Pour chaque langue : le nom que lui donne le modèle, la référence, ce qu'elle dit, et la description qui l'a créée.
+REFERENCES = {
+    'fr': ('French', 'reference.flac',
+           "Bienvenue à Couac Street ! Installez-vous autour de la télé, la partie va commencer. Les feuilles tombent, voici l'automne. "
+           "Alors, qui avait raison ? Oh, oh… J'entends le renard. Surtout, tout le monde reste calme !",
+           'Native French elderly woman, around 75, lightly husky and cheeky voice, a witty grandmother who has seen it all. '
+           'Tender, teasing, amused, expressive, clear diction, standard French accent, close studio microphone.'),
+    'en': ('English', 'reference-en.flac',
+           'Welcome to Quack Street! I am Granny Mallard. You each get three hundred Quacks, so spend them wisely. The leaves are falling, '
+           'here comes autumn. So, who was right? Oh, oh… I can hear the fox. Now, everybody stay calm!',
+           'Native British elderly woman, around 75, lightly husky and cheeky voice, a witty English grandmother who has seen it all. '
+           'Tender, teasing, amused, expressive, clear diction, warm southern English accent, close studio microphone.'),
+}
 NIVEAU = -16  # LUFS
 
 
@@ -45,13 +54,14 @@ def enregistre(langue, noms, graine, lot=10):
         textes = json.load(f)
     noms = sorted(noms or textes, key=lambda n: len(textes[n]))  # des lots de longueur voisine
     modele = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-Base', device_map='cpu', dtype=torch.bfloat16)
-    voix = modele.create_voice_clone_prompt(ref_audio=os.path.join(ICI, 'voix', 'reference.flac'), ref_text=DIT)
+    parler, reference, dit, _ = REFERENCES[langue]
+    voix = modele.create_voice_clone_prompt(ref_audio=os.path.join(ICI, 'voix', reference), ref_text=dit)
     os.makedirs(os.path.join(SORTIE, langue), exist_ok=True)
     with tempfile.TemporaryDirectory() as dossier:
         for k in range(0, len(noms), lot):
             groupe = noms[k:k + lot]
             torch.manual_seed(graine + k)
-            sons, sr = modele.generate_voice_clone(text=[textes[n] for n in groupe], language=[{'fr': 'French', 'en': 'English'}[langue]] * len(groupe),
+            sons, sr = modele.generate_voice_clone(text=[textes[n] for n in groupe], language=[parler] * len(groupe),
                                                    voice_clone_prompt=voix * len(groupe), max_new_tokens=300)
             for nom, son in zip(groupe, sons):
                 wav = os.path.join(dossier, f'{nom}.wav')
@@ -62,7 +72,7 @@ def enregistre(langue, noms, graine, lot=10):
 
 if __name__ == '__main__':
     a = argparse.ArgumentParser()
-    a.add_argument('langue', choices=['fr', 'en'])
+    a.add_argument('langue', choices=list(REFERENCES))
     a.add_argument('noms', nargs='*')
     a.add_argument('--graine', type=int, default=1)
     o = a.parse_intermixed_args()
