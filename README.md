@@ -17,6 +17,12 @@ Le navigateur attend un geste avant de jouer du son : touchez « Activer le son 
 
 Une partie en cours est gardée même si l'ordinateur ou un téléphone redémarre. La barre d'espace fait avancer la partie sans attendre un joueur absent.
 
+### Jouer seul
+
+Ouvrez `http://localhost:4242/solo`, ou la même adresse Wi-Fi depuis un téléphone. Pas besoin de TV : tout tient sur un seul écran. Vous jouez contre deux canards fictifs et Mamie Colvert, avec les mêmes règles qu'en famille.
+
+Chaque canard a son caractère. Il ne voit que ce qu'un vrai joueur verrait à sa place, et il attend toujours que vous ayez choisi. Quand il reçoit une nouvelle secrète, il en parle : vrai, ou bluff ? Trois niveaux de rivaux : Tranquilles, Malins, Coriaces. Une partie quittée se reprend depuis l'accueil.
+
 ## Les règles en bref
 
 Une partie dure 10, 20 ou 30 années de quatre saisons, au choix sur l'écran d'accueil. Chacune a son moment, et son décor reste à l'écran jusqu'à la suivante. Chacun démarre avec 300 Couacs, la monnaie de la mare.
@@ -59,8 +65,9 @@ Les gains sont volontairement bien plus rapides que dans la vraie vie, où perso
 ## Le code
 
 - `engine.js` : les règles, sans réseau ni affichage. Tous les réglages sont en haut du fichier.
+- `bots.js` : les canards fictifs, leurs caractères et leurs trois niveaux. Ils décident uniquement d'après l'écran d'un joueur.
 - `server.js` : synchronise la TV et les téléphones, sans dépendance.
-- `public/` : l'écran TV (`tv.*`), les téléphones (`phone.*`), les images communes (`art.js`), tout ce que le guide explique (`guide.js`) et les autres textes (`i18n.js`), en français et en anglais.
+- `public/` : l'écran TV (`tv.*`), les téléphones (`phone.*`), ce que le mode solo y ajoute (`solo.*`), les images communes (`art.js`), tout ce que le guide explique (`guide.js`) et les autres textes (`i18n.js`), en français et en anglais.
 - `public/son/voix/fr/` et `en/` : la voix du guide, un fichier par phrase, nommé d'après son identifiant dans `guide.js`. Une phrase absente reste muette.
 - `public/art/` : les sculptures, les quatre saisons, les quinze nouvelles et les logos.
 - `public/video/fr/` : une courte vidéo par notion, nommée comme la leçon de `guide.js`. La TV la joue quand la leçon s'ouvre, on peut la passer ou la revoir. En anglais, ou si la vidéo ne part pas, la leçon écrite suffit. `outils/video/` les fabrique, à partir des images, des voix et des musiques du jeu.

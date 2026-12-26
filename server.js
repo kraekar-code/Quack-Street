@@ -7,6 +7,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const G = require('./engine');
+const Bots = require('./bots');
 
 const PUBLIC = path.join(__dirname, 'public');
 const TYPES = {
@@ -15,6 +16,11 @@ const TYPES = {
 };
 // Les quatre canards à choisir.
 const PAWNS = ['bivouac', 'rafale', 'cire', 'volt'];
+// Les canards fictifs portent leur nom de canard, dans la langue du joueur.
+const NAMES = {
+  fr: { bivouac: 'Bivouac', rafale: 'Rafale', cire: 'Ciré', volt: 'Volt' },
+  en: { bivouac: 'Bivouac', rafale: 'Gust', cire: 'Drizzle', volt: 'Volt' },
+};
 const ROOM_TTL = 24 * 3600 * 1000;
 const MAX_ROOMS = 200;
 
@@ -52,9 +58,14 @@ function createServer({ saveFile = null } = {}) {
     const pids = pidsOf(room, tokens);
     const live = [...(streams.get(room.code) || [])].flatMap((c) => pidsOf(room, c.tokens));
     const v = G.view(room.game, pids);
-    v.players.forEach((p, i) => { p.online = live.includes(i); });
+    const bots = room.bots || [];
+    v.players.forEach((p, i) => { p.online = bots.includes(i) || live.includes(i); p.bot = bots.includes(i); });
+    // Ce que les canards fictifs disent de leur lettre. Vrai ou faux ne se sait qu'une fois la lettre ouverte.
+    const talk = (room.talk && room.talk.year === v.year ? room.talk.lines : []).map(({ honest, ...said }) =>
+      (v.cards.some((c) => c.owner === said.who && c.shown) ? { ...said, honest } : said));
+    const honesty = v.phase === 'end' ? room.honesty || {} : null;
     // -1 : jeton périmé, que le téléphone doit oublier.
-    return { code: room.code, me: tokens.map((t) => room.tokens.indexOf(t)), now: Date.now(), colors: PAWNS, ...v };
+    return { code: room.code, me: tokens.map((t) => room.tokens.indexOf(t)), now: Date.now(), colors: PAWNS, solo: Boolean(room.solo), talk, honesty, ...v };
   }
   function broadcast(room) {
     for (const c of streams.get(room.code) || []) {
@@ -73,6 +84,48 @@ function createServer({ saveFile = null } = {}) {
       code, host: crypto.randomUUID(), tokens: [], game: G.newGame(crypto.randomInt(2 ** 31)), touched: Date.now(),
     };
     rooms.set(code, room);
+    return room;
+  }
+
+  // Un canard fictif prend une couleur libre. Son jeton existe mais n'est donné à personne.
+  function seatBot(room, lang) {
+    const taken = room.game.players.map((p) => p.color);
+    const free = PAWNS.filter((c) => !taken.includes(c));
+    if (!free.length) throw new G.RuleError('La mare est pleine : 4 joueurs maximum.');
+    const color = free[crypto.randomInt(free.length)];
+    let name = (NAMES[lang] || NAMES.fr)[color];
+    if (room.game.players.some((p) => p.name.toLowerCase() === name.toLowerCase())) name += ' 2';
+    const pid = G.addPlayer(room.game, name, color);
+    room.tokens[pid] = crypto.randomUUID();
+    (room.bots ||= []).push(pid);
+  }
+  // Après chaque geste d'un vrai joueur, les canards fictifs font les leurs.
+  function playBots(room) {
+    if (!room.bots) return;
+    const g = room.game;
+    Bots.play(g, room.bots, { level: room.level });
+    if (g.phase !== 'market' || (room.talk && room.talk.year === g.year)) return;
+    room.talk = { year: g.year, lines: Bots.talk(g, room.bots, { level: room.level }) };
+    for (const { who, honest } of room.talk.lines) {
+      const h = ((room.honesty ||= {})[who] ||= { said: 0, bluffs: 0 });
+      h.said++;
+      if (!honest) h.bluffs++;
+    }
+  }
+  // Une partie en solo : un vrai joueur, deux canards fictifs, et Mamie.
+  function newSolo(body) {
+    if (!PAWNS.includes(body.color)) throw new G.RuleError('Choisis ton canard.');
+    const g = G.newGame(crypto.randomInt(2 ** 31));
+    G.addPlayer(g, body.name, body.color);
+    G.setYears(g, body.years);
+    G.setExtras(g, body.extras);
+    if (!Bots.LEVELS.includes(body.level)) throw new G.RuleError('Action inconnue.');
+    const room = newRoom();
+    Object.assign(room, { game: g, solo: true, level: body.level, tokens: [crypto.randomUUID()] });
+    seatBot(room, body.lang);
+    seatBot(room, body.lang);
+    G.start(g);
+    playBots(room);
     return room;
   }
 
@@ -97,9 +150,10 @@ function createServer({ saveFile = null } = {}) {
     if (isHost && body.type === 'extras') { G.setExtras(g, body.on); return {}; }
     if (isHost && body.type === 'years') { G.setYears(g, body.years); return {}; }
     if (isHost && body.type === 'guide') { G.setGuide(g, body.on); return {}; }
+    if (isHost && body.type === 'bot') { seatBot(room, body.lang); return {}; }
     if (isHost && body.type === 'handover') {
       // Un téléphone est tombé en panne : un nouveau lien pour reprendre ce canard.
-      if (!room.tokens[body.pid]) throw new G.RuleError('Joueur inconnu.');
+      if (!room.tokens[body.pid] || (room.bots || []).includes(body.pid)) throw new G.RuleError('Joueur inconnu.');
       room.tokens[body.pid] = crypto.randomUUID();
       return { token: room.tokens[body.pid] };
     }
@@ -152,6 +206,11 @@ function createServer({ saveFile = null } = {}) {
         save();
         return json(res, 200, { code: r.code, host: r.host });
       }
+      if (req.method === 'POST' && url.pathname === '/api/solo') {
+        const r = newSolo(await readBody(req));
+        save();
+        return json(res, 200, { code: r.code, host: r.host, token: r.tokens[0] });
+      }
       if (url.pathname === '/api/where') {
         // Sur le Mac, la page est ouverte en « localhost » : les téléphones ont besoin de l'adresse Wi-Fi.
         return json(res, 200, { lan: lanAddress(), port: server.address().port });
@@ -174,6 +233,7 @@ function createServer({ saveFile = null } = {}) {
       }
       if (req.method === 'POST' && url.pathname === '/api/act') {
         const out = act(room, await readBody(req));
+        playBots(room);
         room.touched = Date.now();
         save();
         json(res, 200, out);
@@ -190,6 +250,7 @@ function createServer({ saveFile = null } = {}) {
   function serveFile(name, res, range) {
     if (name === '/') name = '/tv.html';
     if (name === '/j') name = '/phone.html';
+    if (name === '/solo') name = '/solo.html';
     const file = path.join(PUBLIC, path.normalize(name));
     if (!file.startsWith(PUBLIC + path.sep) || !TYPES[path.extname(file)]) return json(res, 404, { error: 'Introuvable.' });
     if (path.extname(file) === '.mp4') return serveVideo(file, res, range);

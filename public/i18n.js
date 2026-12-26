@@ -25,7 +25,7 @@ const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 
 const FR = {
   game: 'Couac Street', tagline: 'Qui battra Mamie Colvert ?',
-  pitch: 'Des canards, des commerces et un renard.',
+  alone: 'Jouer seul', pitch: 'Des canards, des commerces et un renard.',
   shop: { moulin: 'Moulin', boulangerie: 'Boulangerie', glacier: 'Glacier', panier: 'Grand Panier' },
   becs: {
     vol: ['Pickpocket', 'Prends {steal} Couacs à un joueur.'], longuevue: ['Longue-vue', 'Lis la nouvelle secrète d’un joueur.'],
@@ -141,7 +141,7 @@ const FR = {
 
 const EN = {
   game: 'Quack Street', tagline: 'Who will beat Granny Mallard?',
-  pitch: 'Ducks, shops and one sly fox.',
+  alone: 'Play alone', pitch: 'Ducks, shops and one sly fox.',
   shop: { moulin: 'Windmill', boulangerie: 'Bakery', glacier: 'Ice cream stand', panier: 'Big Basket' },
   becs: {
     vol: ['Pickpocket', 'Take {steal} Quacks from a player.'], longuevue: ['Spyglass', 'Read a player’s secret news.'],

@@ -1,5 +1,7 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
+// Sur la page /solo, il n'y a pas de TV : solo.js montre ici tout ce qu'elle aurait montré.
+const solo = typeof Solo === 'undefined' ? null : Solo;
 const params = new URLSearchParams(location.search);
 const code = (params.get('code') || '').toUpperCase();
 const KEY = 'couac:' + code;
@@ -7,7 +9,7 @@ let tokens = [];
 try { tokens = JSON.parse(localStorage.getItem(KEY)) || []; } catch { /* stockage indisponible */ }
 if (params.get('t')) {
   tokens = [params.get('t')];
-  history.replaceState(null, '', `/j?code=${code}${LANG === 'en' ? '&lang=en' : ''}`);
+  history.replaceState(null, '', `${solo ? '/solo' : '/j'}?code=${code}${LANG === 'en' ? '&lang=en' : ''}`);
 }
 const remember = () => { try { localStorage.setItem(KEY, JSON.stringify(tokens)); } catch { /* idem */ } };
 remember();
@@ -39,6 +41,7 @@ function connect() {
   if (source) source.close();
   source = new EventSource(`/api/events?code=${code}&tokens=${tokens.join(',')}`);
   source.onmessage = (e) => {
+    const before = S;
     S = JSON.parse(e.data);
     if (S.me.includes(-1)) { // ce canard a été confié à un autre téléphone
       tokens = tokens.filter((_, i) => S.me[i] >= 0);
@@ -50,7 +53,7 @@ function connect() {
     const now = `${S.year}/${S.phase}/${S.lesson}/${S.stop ? S.stop.kind + S.stop.shop : ''}`;
     if (now !== stamp) {
       const pause = { weather: 5000, winter: 2700, closing: S.year === S.years ? 6000 : 11000 }[S.phase]; // la TV raconte d'abord
-      if (pause && stamp) { suspense = Date.now() + pause; setTimeout(render, pause + 50); }
+      if (pause && stamp && !solo) { suspense = Date.now() + pause; setTimeout(render, pause + 50); }
       stamp = now;
       forget();
     }
@@ -59,10 +62,12 @@ function connect() {
     const busy = (i) => !S.lesson && ((S.phase === 'spring' && S.extras.becs && !S.players[i].ready) || (S.phase === 'market' && !S.players[i].ordered) || (S.phase === 'foxvote' && !S.players[i].voted) || (S.phase === 'winter' && !S.players[i].ready) || (S.phase === 'bills' && S.bills.some((b) => b.who === i && b.paid === null)));
     const active = S.nextCard ? S.nextCard.owner : S.me.length > 1 && !busy(mine) && S.me.some(busy) ? S.me.find(busy) : null;
     if (S.me.length > 1 && S.me.includes(active) && S.me[tab] !== active) { tab = S.me.indexOf(active); forget(); }
+    if (solo) { solo.receive(before); return; }
     render();
     callMe(active);
   };
   source.onerror = () => {
+    if (solo && source.readyState === EventSource.CLOSED) { solo.lost(); return; }
     if (source.readyState === EventSource.CLOSED) show(message(T.gone, T.goneP));
   };
 }
@@ -282,7 +287,7 @@ function market() {
   }).join('');
   // L'argent qui reste ne quitte jamais l'écran, même en faisant défiler la page.
   const purse = `<div class="bourse planche ${left < 0 ? 'vide' : ''}"><span>${T.left}</span><strong>${amount(left)}</strong><small>${net ? T.before0(amount(p.cash)) : T.allLeft}</small></div>`;
-  return `${known()}${secret()}<h1>${owns ? T.investSell : T.invest}</h1>${purse}${rows}${p.canStudy ? training(left) : ''}${p.canBorrow ? loan() : ''}${p.school !== 'negociant' && ASSETS.some((a) => orders[a] < 0) ? `<p class="mot">${T.feeNote(S.rules.sellFee)}</p>` : ''}${foot(btn(left < 0 ? T.tooMuch : any ? T.okTrade : T.okNothing, 'trade', any ? '' : 'doux', left < 0))}`;
+  return `${known()}${secret()}${solo ? solo.table() : ''}<h1>${owns ? T.investSell : T.invest}</h1>${purse}${rows}${p.canStudy ? training(left) : ''}${p.canBorrow ? loan() : ''}${p.school !== 'negociant' && ASSETS.some((a) => orders[a] < 0) ? `<p class="mot">${T.feeNote(S.rules.sellFee)}</p>` : ''}${foot(btn(left < 0 ? T.tooMuch : any ? T.okTrade : T.okNothing, 'trade', any ? '' : 'doux', left < 0))}`;
 }
 
 // --- La récolte : un œuf par part, à toucher un par un ou en glissant le doigt.
@@ -330,7 +335,7 @@ for (const type of ['pointerup', 'pointercancel', 'blur']) addEventListener(type
 document.addEventListener('click', (e) => { const el = e.target.closest('.oeuf'); if (el) gather(el); }); // clavier
 
 function giveBox() {
-  if (S.phase !== 'market' || S.lesson || me().ordered || !S.seen.includes('secret')) return '';
+  if (solo || S.phase !== 'market' || S.lesson || me().ordered || !S.seen.includes('secret')) return '';
   const others = S.players.map((p, i) => [p, i]).filter(([, i]) => i !== pid());
   return `<details id="gift" ${gift.open ? 'open' : ''}><summary>${T.giveBox}</summary><div class="don"><div class="a">${others.map(([p, i]) => `<button data-a="to" data-i="${i}" class="${gift.to === i ? 'on' : ''}">${pawn(p.color)}${esc(p.name)}</button>`).join('')}</div><div class="pas"><button data-a="giveLess" aria-label="${T.less}">−</button><output>${gift.amount}</output><button data-a="giveMore" aria-label="${T.more}">+</button></div>${btn(T.giveBtn(gift.amount, gift.to === null ? '' : name(gift.to)), 'give', 'doux', gift.to === null)}</div></details>`;
 }
@@ -343,6 +348,8 @@ function glossary() {
 
 function phase() {
   const p = me();
+  const own = solo && solo.screen(p);
+  if (own) return own;
   if (S.lesson) {
     const [title, lines] = GUIDE.lessons[S.lesson];
     return `<h1>${title}</h1><div class="panneau planche rappel">${lines.map((l) => `<p>${l}</p>`).join('')}</div>${readyBtn(T.understood)}`;
@@ -448,7 +455,7 @@ function render() {
   if (S.phase === 'lobby') {
     const n = S.players.length;
     show(`${head}<h1>${n < 2 ? T.waitDuck : T.ducks(n)}</h1><div class="panneau planche" style="text-align:center">${pawn('mamie', 'content', 'vedette')}<p>${T.lobbyP}</p></div>${foot(btn(T.start, 'start', '', n < 2), n < 4 ? btn(T.add, 'add', 'doux') : '')}${soundLine()}`);
-  } else show(`${head}${phase()}${S.phase === 'end' || S.phase === 'market' || S.lesson || (S.phase === 'closing' && Date.now() < suspense) ? '' : portfolio(p)}${giveBox()}${glossary()}${soundLine()}`);
+  } else show(`${head}${solo ? solo.board() : ''}${phase()}${S.phase === 'end' || S.phase === 'market' || S.lesson || (S.phase === 'closing' && Date.now() < suspense) ? '' : portfolio(p)}${giveBox()}${glossary()}${solo ? solo.tools() : soundLine()}`);
 }
 
 document.addEventListener('input', (e) => { if (e.target.id === 'name') form.name = e.target.value; });
@@ -457,7 +464,7 @@ document.addEventListener('toggle', (e) => {
   if (e.target.id === 'trades') trades = e.target.open;
   if (e.target.id === 'help') help = e.target.open;
 }, true);
-document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'name') { if (form.color) join(); else e.target.blur(); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'name') { if (solo && !code) e.target.blur(); else if (form.color) join(); else e.target.blur(); } });
 async function join() {
   const r = await act({ type: 'join', name: form.name, color: form.color });
   if (!r) return;
@@ -472,6 +479,7 @@ document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-a]');
   if (!b || b.disabled || !b.dataset.a) return;
   const { a, k, i } = b.dataset;
+  if (solo && solo.click(a, k, i)) return;
   if (a === 'son') { Son.regle('bruits', Son.reglages.bruits ? 0 : 2); Son.joue('toc'); render(); return; }
   if (/more|less|lot/i.test(a)) Son.joue('tic'); else Son.joue(a === 'foxroll' ? 'des' : 'toc');
   if (a === 'color') { form.color = k; render(); }
@@ -504,5 +512,6 @@ document.addEventListener('click', async (e) => {
   } else act({ type: a });
 });
 
-show(message(code ? T.connecting : T.game, code ? '' : T.noCode));
+if (solo && !code) solo.home();
+else show(message(code ? T.connecting : T.game, code ? '' : T.noCode) + (code ? '' : `<a class="btn doux" href="/solo">${T.alone}</a>`));
 if (code) connect();
