@@ -25,7 +25,7 @@ const tape=(e,t,k)=>ecrase(e.classList.contains('o')?e.firstElementChild:e,t,k);
 const ouvre=(txt,s,fuite=T1-.05)=>{debut(s);const p=obj(`<div class="planche pancarte">${txt}</div>`,960,430,scenes);tombe(p,.12);tl.to(p,{y:-300,duration:.35,ease:'power2.in'},fuite);mamieEntre(.55);D.forEach((d,i)=>saute(d,.55+i*.07,45))};
 let FERME=[];
 // Le tableau de la vraie vie : le dessin d'abord, le mot juste quand Mamie le prononce.
-const vrai=(terme,cle,dessin,avant='Dans la vraie vie')=>{sort(FERME,TV-.3);tl.to(flouter,{opacity:.62,duration:.4},TV-.25);
+const vrai=(terme,cle,dessin,avant=LG('Dans la vraie vie','In real life'))=>{sort(FERME,TV-.3);tl.to(flouter,{opacity:.62,duration:.4},TV-.25);
   const p=obj(`<div class="vraie"><div class="dessin">${dessin}</div><small>${avant}</small><b>${terme}</b></div>`,960,480,scenes);tombe(p,TV-.1);mh.push([TV,'malin']);
   const d=$1('.dessin',p),b=$1('b',p),t=mot('vrai',cle)-.1;tl.fromTo(d,{scale:0},{scale:1,duration:.5,ease:'back.out(2)'},TV+.35);
   TICK.push(x=>{d.style.rotate=Math.sin((x-TV)*2.6)*3+'deg'});
